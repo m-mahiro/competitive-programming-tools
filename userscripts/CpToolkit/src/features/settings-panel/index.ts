@@ -13,7 +13,7 @@ import shortcutListCss from "./shortcut-list.css" with {type: "text"};
 import {createVersionStatus} from "./version-status";
 
 /** 設定画面のタブに並べるサイト。 */
-export type SettingsSite = {
+type SettingsSite = {
 	readonly id: string;
 	readonly name: string;
 };

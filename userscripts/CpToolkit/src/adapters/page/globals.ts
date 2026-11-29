@@ -2,7 +2,7 @@ import type {CreateJs} from "@adapters/atcoder/createjs";
 
 // ページの文脈にある値の型。サイト側のライブラリなので、使う範囲だけを宣言する。
 
-export type AceSession = {
+type AceSession = {
 	getValue(): string;
 	setValue(value: string): void;
 	getMode(): {$id?: string};
@@ -31,7 +31,7 @@ export type AceEditor = {
 	on(event: "paste", listener: (event: {text: string}) => void): void;
 };
 
-export type MonacoModel = {
+type MonacoModel = {
 	getValue(): string;
 	getValueInRange(range: unknown): string;
 	setValue(value: string): void;
@@ -109,5 +109,5 @@ export type PageGlobals = {
 };
 
 export function pageGlobals(): PageGlobals {
-	return unsafeWindow as unknown as PageGlobals;
+	return unsafeWindow;
 }

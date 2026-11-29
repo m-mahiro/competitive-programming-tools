@@ -12,12 +12,12 @@ export function parseStoredObject<T extends Record<string, unknown>>(raw: unknow
 	if (typeof raw === "string") {
 		const parsed: unknown = safeJsonParse(raw, null);
 		if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-			return parsed as Partial<T>;
+			return parsed;
 		}
 		return {};
 	}
 	if (typeof raw === "object" && !Array.isArray(raw)) {
-		return raw as Partial<T>;
+		return raw;
 	}
 	return {};
 }

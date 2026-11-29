@@ -1,6 +1,6 @@
 import type {CommentSyntax} from "@domain/source/comment";
 
-export type LanguageFamily = {
+type LanguageFamily = {
 	readonly id: string;
 	readonly name: string;
 	readonly match: readonly string[];

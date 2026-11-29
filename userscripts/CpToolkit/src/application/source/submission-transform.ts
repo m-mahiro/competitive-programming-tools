@@ -63,7 +63,7 @@ export function languageSupport(family: string): LanguageSupport {
 export type SubmissionLanguage = JudgeLanguage & {readonly family: string};
 
 /** Local Runner で変換できなかったときの診断。 */
-export type SubmissionFailure = {
+type SubmissionFailure = {
 	readonly diagnosticSource?: string;
 	readonly diagnostics: string;
 	readonly items: readonly CompilerDiagnostic[];

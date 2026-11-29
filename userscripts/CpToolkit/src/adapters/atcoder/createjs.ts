@@ -1,6 +1,6 @@
 // サイトが読み込む createjs のうち、レーティンググラフの描画で使う範囲の型。
 
-export type Graphics = {
+type Graphics = {
 	beginFill(color: string): Graphics;
 	beginStroke(color: string): Graphics;
 	setStrokeStyle(width: number): Graphics;
@@ -19,7 +19,7 @@ export type Graphics = {
 	dc(x: number, y: number, radius: number): Graphics;
 };
 
-export type DisplayObject = {
+type DisplayObject = {
 	x: number;
 	y: number;
 	alpha: number;
@@ -44,7 +44,7 @@ export type Text = DisplayObject & {
 	maxWidth: number | null;
 };
 
-export type Shadow = object;
+type Shadow = object;
 
 export type Container = DisplayObject & {
 	shadow: Shadow | null;

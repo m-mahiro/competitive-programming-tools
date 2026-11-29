@@ -32,7 +32,7 @@ import {GmKeyValueStore} from "@adapters/userscript/gm-key-value-store";
 import {GmClipboard, GmHttpClient, GmNotifier} from "@adapters/userscript/gm-services";
 import {localRunner as localRunnerFeature} from "@features/local-runner/index";
 
-export function createTranslate(): Translate {
+function createTranslate(): Translate {
 	return createTranslator(detectLocale);
 }
 
