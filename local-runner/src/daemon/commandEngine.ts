@@ -295,7 +295,7 @@ export class CommandEngine {
 			let template = language.run;
 			if (language.setup === "builtin:kotlin-runtime") {
 				program.runTemplate ??= kotlinRunArguments(template, dir, this.options.compileTimeoutMs,
-					arg => expandArguments([arg], this.placeholders(language, dir))[0]!).catch(error => {
+					arg => expandArguments([arg], this.placeholders(language, dir))[0]).catch(error => {
 					delete program.runTemplate;
 					throw error;
 				});

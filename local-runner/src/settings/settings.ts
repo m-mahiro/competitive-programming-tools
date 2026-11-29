@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import schema from "../../settings.schema.json";
 import defaults from "./defaults.json";
-import {isPlainObject, joinSettingName, type SchemaNode, validateAgainstSchema} from "./schema";
+import {isPlainObject, joinSettingName, validateAgainstSchema} from "./schema";
 
 /** 常駐する JVM で動かす Java。 */
-export type JavaLanguageSettings = {
+type JavaLanguageSettings = {
 	family: string;
 	name: string;
 	match?: string[];
@@ -115,7 +115,7 @@ function throwIfInvalid(errors: readonly string[], file: string): void {
 }
 
 function assertValidSettings(user: UserSettings, file: string): void {
-	throwIfInvalid(validateAgainstSchema(user, schema as SchemaNode), file);
+	throwIfInvalid(validateAgainstSchema(user, schema), file);
 }
 
 /** 設定ファイルを書く。正しくない内容は書かずに SettingsError にする。 */
@@ -131,7 +131,7 @@ export function setSetting(user: UserSettings, keys: readonly string[], value: u
 		if (!isPlainObject(node[key])) node[key] = {};
 		node = node[key] as UserSettings;
 	}
-	node[keys[keys.length - 1]!] = value;
+	node[keys[keys.length - 1]] = value;
 }
 
 /** 入れ子の項目を消す。空になった階層も消す。 */

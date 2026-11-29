@@ -84,7 +84,7 @@ export const TARGET_JAVA_VERSION = String(SETTINGS.languages.java.release);
 export function resolveSubmissionHeaderFile(name: string): string | null {
 	if (!isHeaderName(name)) throw new Error(`Invalid header name: "${name}"`);
 	const headers = loadSettings(SETTINGS_FILE).headers;
-	return Object.hasOwn(headers, name) ? resolveConfiguredPath(headers[name]!) : null;
+	return Object.hasOwn(headers, name) ? resolveConfiguredPath(headers[name]) : null;
 }
 
 export const CLI_CONFIG = {

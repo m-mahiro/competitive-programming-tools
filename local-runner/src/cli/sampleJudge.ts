@@ -12,7 +12,7 @@ import {requestRunner} from "../runnerClient";
  * 改行(CRLF/CR→LF)を揃え、各行の行末空白と末尾の空行を無視する（行構造自体は保持する）。
  * ジャッジ(AC/WA)・差分表示・不一致集計で必ず同じ規則を使うため 1 か所へ集約する。
  */
-export function toComparableLines(text: string): string[] {
+function toComparableLines(text: string): string[] {
 	const normalized = (text || "")
 		.replace(/\r\n?/g, "\n")
 		.replace(/[ \t]+$/gm, "")
@@ -21,7 +21,7 @@ export function toComparableLines(text: string): string[] {
 }
 
 /** 行単位・行末空白許容の完全一致判定。トークン分割ではないので改行の違いも WA として検出する。 */
-export function judgeByLines(expected: string, actual: string): boolean {
+function judgeByLines(expected: string, actual: string): boolean {
 	const exp = toComparableLines(expected);
 	const act = toComparableLines(actual);
 	if (exp.length !== act.length) return false;

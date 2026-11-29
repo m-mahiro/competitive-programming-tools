@@ -10,6 +10,7 @@ import * as color from "../utils/color";
 import * as logging from "../utils/logging";
 import * as compiler from "./compiler";
 import * as dispatcher from "./dispatcher";
+import * as javaTools from "./javaTools";
 import {
 	availableLanguages,
 	BadRequestError,
@@ -54,8 +55,8 @@ function statusResponse(): RunnerStatusInfo {
 		latestVersion: latestVersion(),
 		pid: process.pid,
 		uptimeMs: Date.now() - serverStartedAt,
-		javaVersion: compiler.JAVA_VERSION,
-		runnerLabel: compiler.RUNNER_LABEL,
+		javaVersion: javaTools.JAVA_VERSION,
+		runnerLabel: javaTools.RUNNER_LABEL,
 		dispatcherRunning: dispatcher.isDispatcherRunning(),
 		librarySource: loadedLibrarySource(),
 		languages: availableLanguages().map(({name}) => name),

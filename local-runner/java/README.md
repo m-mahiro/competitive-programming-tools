@@ -35,7 +35,7 @@ Local Runner の **実行バックエンド**です。 JVM を 1 つ起動しっ
 
 ## ビルド
 
-配布用の実行ファイルは同梱の Dispatcher JAR を使います。ソースから起動するときは `src/daemon/compiler.ts` が `WarmUp.java` を除く Dispatcher のソースを外部 `javac` でコンパイルし、ソースに更新がなければ既存のクラスを再利用します。手動でコンパイルするには次のコマンドを使います。
+配布用の実行ファイルは同梱の Dispatcher JAR を使います。ソースから起動するときは `src/daemon/javaTools.ts` が `WarmUp.java` を除く Dispatcher のソースを外部 `javac` でコンパイルし、ソースに更新がなければ既存のクラスを再利用します。手動でコンパイルするには次のコマンドを使います。
 
 ```bash
 javac -encoding UTF-8 -d /tmp/out src/*.java

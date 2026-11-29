@@ -4,9 +4,7 @@ import type {CompilerDiagnostic, LocalRunnerTransformSummary} from "@atcoder-too
 import type {CompileEntry, DispatcherRunResult} from "../types";
 import {RUNNER_CONFIG, SETTINGS} from "../config";
 import * as logging from "../utils/logging";
-import * as compiler from "./compiler";
-import {EMBEDDED_FILES, readEmbeddedText} from "./embedded";
-import fs from "node:fs";
+import * as javaTools from "./javaTools";
 
 export interface DispatcherCompileResult {
 	kind: "compile";
@@ -53,32 +51,12 @@ const dispatcherState: {
 	nextRequestId: 0,
 };
 
-let hasDispatcherWarmedUp = false;
-
 function encodeField(value: string) {
 	return Buffer.from(value ?? "", "utf8").toString("base64");
 }
 
 function decodeField(value: string) {
 	return Buffer.from(value, "base64").toString("utf8");
-}
-
-async function buildWarmUpSourceCode() {
-	let sourceCode: string;
-	try {
-		sourceCode = await readEmbeddedText(EMBEDDED_FILES.warmUpSource) ?? fs.readFileSync(RUNNER_CONFIG.warmUpSourceFile, "utf8");
-	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
-		throw new Error(`failed to load ${RUNNER_CONFIG.warmUpSourceFile}: ${message}`);
-	}
-
-	const classDeclarationPattern = new RegExp(
-		`public\\s+final\\s+class\\s+${RUNNER_CONFIG.warmUpSourceClassName}\\b`,
-	);
-	if (!classDeclarationPattern.test(sourceCode)) {
-		throw new Error(`class declaration not found in ${RUNNER_CONFIG.warmUpSourceFile}`);
-	}
-	return sourceCode;
 }
 
 /** 常駐 Dispatcher(JVM) が起動中かどうか（status 表示用）。 */
@@ -171,14 +149,14 @@ function handleDispatcherResponse(line: string) {
 }
 
 async function startDispatcher() {
-	const classpath = await compiler.prepareDispatcherClasspath();
+	const classpath = await javaTools.prepareDispatcherClasspath();
 	await new Promise<void>((resolve, reject) => {
-		const proc = spawn(compiler.JAVA_PATH, ["-cp", classpath, "Dispatcher"], {
+		const proc = spawn(javaTools.JAVA_PATH, ["-cp", classpath, "Dispatcher"], {
 			cwd: RUNNER_CONFIG.dispatcherBuildDir,
 			// 常駐 JVM へは、設定から決めた値を環境変数で渡す。
 			env: {
-				...compiler.JAVA_ENV,
-				LOCAL_RUNNER_JAVAC_RELEASE: compiler.JAVAC_RELEASE,
+				...javaTools.JAVA_ENV,
+				LOCAL_RUNNER_JAVAC_RELEASE: javaTools.JAVAC_RELEASE,
 				LOCAL_RUNNER_RUN_STACK_BYTES: String(RUNNER_CONFIG.runStackBytes),
 				LOCAL_RUNNER_CAPTURE_LIMIT_BYTES: String(RUNNER_CONFIG.outputLimitBytes),
 				LOCAL_RUNNER_LIBRARY_LAST: SETTINGS.languages.java.libraryLast.join(","),
@@ -278,36 +256,6 @@ export async function ensureDispatcherReady() {
 		});
 	}
 	await dispatcherState.startupPromise;
-}
-
-export async function warmUpDispatcher(librarySourceRoot: string) {
-	if (hasDispatcherWarmedUp) {
-		return;
-	}
-	logging.logInfo(
-		`Warm up dispatcher and common I/O... repeat=${RUNNER_CONFIG.warmUpRepeatCount} timeout=${RUNNER_CONFIG.warmUpRunTimeoutMs}ms`,
-	);
-	const warmupSourceCode = await buildWarmUpSourceCode();
-	const transformed = await queueDispatcherTransform(warmupSourceCode, librarySourceRoot, false, "", false);
-	if (transformed.exitCode !== 0) {
-		throw new Error(`[WarmUp] transform failed: ${firstLine(transformed.diagnostics) || "unknown error"}`);
-	}
-	const warmupEntry = await compiler.getCompiledEntry(transformed.sourceCode);
-	if (warmupEntry.status !== "compiled") {
-		throw new Error(`[WarmUp] compile failed: ${firstLine(warmupEntry.error) || "unknown error"}`);
-	}
-	for (let i = 1; i <= RUNNER_CONFIG.warmUpRepeatCount; i++) {
-		const result = await queueDispatcherRun(warmupEntry, RUNNER_CONFIG.warmUpStdin, RUNNER_CONFIG.warmUpRunTimeoutMs);
-		if (result.timedOut) {
-			throw new Error(`[WarmUp] run ${i}/${RUNNER_CONFIG.warmUpRepeatCount} timeout ${RUNNER_CONFIG.warmUpRunTimeoutMs}ms`);
-		}
-		if (result.exitCode !== 0) {
-			const err = firstLine(result.stderr);
-			throw new Error(`[WarmUp] run ${i}/${RUNNER_CONFIG.warmUpRepeatCount} runtime error${err ? `: ${logging.trimForLog(err)}` : ""}`);
-		}
-		logging.logInfo(`[WarmUp] run ${i}/${RUNNER_CONFIG.warmUpRepeatCount} done ${result.time}ms`);
-	}
-	hasDispatcherWarmedUp = true;
 }
 
 export function logCaptureAndBodySizeBalance() {
@@ -432,9 +380,4 @@ export function queueDispatcherTransform(
 		diagnostics: `Transformation timed out after ${timeoutMs}ms.`,
 		timedOut: true,
 	}));
-}
-
-function firstLine(text: string | null | undefined) {
-	if (!text) return "";
-	return String(text).replace(/\r\n?/g, "\n").split("\n")[0].trim();
 }

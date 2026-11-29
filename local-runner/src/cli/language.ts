@@ -36,7 +36,7 @@ export function findLanguage(settings: Settings, name: string): SourceLanguage {
 export function languageForFile(settings: Settings, sourceFile: string, lang?: string): SourceLanguage {
 	if (lang !== undefined) return findLanguage(settings, lang);
 	const extension = path.extname(sourceFile).toLowerCase();
-	const name = Object.hasOwn(settings.extensions, extension) ? settings.extensions[extension]! : undefined;
+	const name = Object.hasOwn(settings.extensions, extension) ? settings.extensions[extension] : undefined;
 	if (name === undefined) {
 		throw new Error(`No language is set for "${extension || path.basename(sourceFile)}" files. Add it to "extensions" in the settings or use --lang=<name>.`);
 	}
@@ -52,7 +52,7 @@ function candidateExtensions(settings: Settings, lang?: string): string[] {
 	if (lang === undefined) return extensions;
 	const {family} = findLanguage(settings, lang);
 	const sameFamily = extensions.filter((extension) => {
-		const language = settings.languages[settings.extensions[extension]!];
+		const language = settings.languages[settings.extensions[extension]];
 		return language?.family === family;
 	});
 	return sameFamily.length > 0 ? sameFamily : extensions;
@@ -85,5 +85,5 @@ export function resolveSourceFile(settings: Settings, sourceArg: string, cwd: st
 		.map((name) => path.join(dir, name));
 	if (found.length > 1) throw ambiguous(found);
 	if (found.length === 0) throw new Error(`Source file not found from current directory: ${sourceArg}`);
-	return found[0]!;
+	return found[0];
 }

@@ -35,7 +35,7 @@ const CRC_TABLE = (() => {
 
 function crc32(data: Buffer): number {
 	let crc = 0xffffffff;
-	for (let index = 0; index < data.length; index++) crc = CRC_TABLE[(crc ^ data[index]!) & 0xff]! ^ (crc >>> 8);
+	for (let index = 0; index < data.length; index++) crc = CRC_TABLE[(crc ^ data[index]) & 0xff] ^ (crc >>> 8);
 	return (crc ^ 0xffffffff) >>> 0;
 }
 

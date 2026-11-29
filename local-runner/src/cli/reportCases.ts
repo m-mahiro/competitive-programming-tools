@@ -31,7 +31,7 @@ export async function reportCases<T>(
 	async function run(index: number) {
 		active++;
 		try {
-			const report = await evaluate(cases[index]!);
+			const report = await evaluate(cases[index]);
 			ready.set(index, report);
 			const {status, execTime} = report.result;
 			counts.set(status, (counts.get(status) ?? 0) + 1);

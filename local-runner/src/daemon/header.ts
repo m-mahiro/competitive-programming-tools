@@ -30,7 +30,7 @@ function resolveSubmissionHeaderEntry(header: LocalRunnerHeaderOption, languageK
 }
 
 /** ヘッダーを読む。読めなければ、その理由を返す。空白だけのヘッダーは付けないので null にする。 */
-export function readSubmissionHeader(header: LocalRunnerHeaderOption, languageKeys: readonly string[]): {text: string | null; name: string} | {error: string} {
+function readSubmissionHeader(header: LocalRunnerHeaderOption, languageKeys: readonly string[]): {text: string | null; name: string} | {error: string} {
 	try {
 		const entry = resolveSubmissionHeaderEntry(header, languageKeys);
 		return entry !== null && entry.text.trim() ? entry : {text: null, name: ""};

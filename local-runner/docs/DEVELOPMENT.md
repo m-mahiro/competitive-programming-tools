@@ -12,7 +12,8 @@ local-runner/
 │   ├── daemon/        # main.ts(ソースから動かすときの入口)、lifecycle.ts(起動と終了)、server.ts(HTTP API)、
 │   │                  # execution.ts(言語ごとの経路の振り分け)、runResponse.ts(実行の応答の組み立て)、
 │   │                  # javaEngine.ts(Java の変換、コンパイル、実行)、dispatcher.ts(常駐 JVM との連携)、
-│   │                  # compiler.ts(javac のキャッシュ)、embedded.ts(実行ファイルに埋め込んだファイル)、
+│   │                  # compiler.ts(javac のキャッシュ)、javaTools.ts(JDK の場所とバージョン、常駐 JVM のクラスパス)、
+│   │                  # warmUp.ts(常駐 JVM の準備運動)、embedded.ts(実行ファイルに埋め込んだファイル)、
 │   │                  # languages.ts(使える言語)、preparationQueue.ts(コンパイルの順番待ち)、
 │   │                  # commandEngine.ts(コマンドで動かす言語)、processRunner.ts(プロセスの起動と計測)、
 │   │                  # programCache.ts(コンパイルしたプログラムの記憶)、headerUnit.ts(C++ の header unit)、

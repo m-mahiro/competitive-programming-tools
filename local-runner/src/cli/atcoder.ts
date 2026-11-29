@@ -68,7 +68,7 @@ export async function httpGetText(url: string, cookieHeader = "", maxAttempts = 
 }
 
 /** その問題の自分の提出のうち、after より新しい最大の ID を返す。after が空なら最新の ID。無ければ空。 */
-export async function fetchLatestSubmissionId(task: Task, cookieHeader: string, after = "") {
+async function fetchLatestSubmissionId(task: Task, cookieHeader: string, after = "") {
 	const listUrl = shared.buildAtCoderSubmissionsMeUrl(task.contestId, {task: task.taskScreenName});
 	const html = await httpGetText(listUrl, cookieHeader, POLL_ATTEMPTS_ON_429);
 	return parser.findNewestSubmissionId(html, task.contestId, task.taskScreenName, after);

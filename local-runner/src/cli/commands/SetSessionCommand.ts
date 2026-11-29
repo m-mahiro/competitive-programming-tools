@@ -46,7 +46,7 @@ async function readPipedLine(): Promise<string> {
 }
 
 /** 貼り付けた値から、Cookie の名前や区切りを除く。 */
-export function normalizeSession(input: string): string {
+function normalizeSession(input: string): string {
 	return input.trim().replace(/^REVEL_SESSION=/i, "").replace(/;$/, "").trim();
 }
 

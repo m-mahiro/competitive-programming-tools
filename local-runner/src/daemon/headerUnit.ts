@@ -20,7 +20,7 @@ const building = new Map<string, Promise<string[]>>();
 export function headerUnitArguments(compileTemplate: readonly string[]): string[] {
 	const kept: string[] = [];
 	for (let index = 0; index < compileTemplate.length; index++) {
-		const argument = compileTemplate[index]!;
+		const argument = compileTemplate[index];
 		if (argument === "-o") {
 			index++;
 			continue;

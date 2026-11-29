@@ -41,7 +41,7 @@ async function jarMainClass(file: string, java: string, timeoutMs: number): Prom
 	});
 	if (listing.exitCode === 0 && !listing.stdoutTruncated) {
 		const matches = listing.stdout.split(/^}/m).filter(block => /public static (?:final )?void main\(java\.lang\.String\[\]\)/.test(block));
-		if (matches.length === 1) return matches[0]!.match(/\bclass ([^\s<{]+)/)?.[1] ?? main;
+		if (matches.length === 1) return matches[0].match(/\bclass ([^\s<{]+)/)?.[1] ?? main;
 	}
 	return main;
 }
@@ -49,7 +49,7 @@ async function jarMainClass(file: string, java: string, timeoutMs: number): Prom
 export async function kotlinRunArguments(args: readonly string[], dir: string, timeoutMs: number, expand: (arg: string) => string): Promise<readonly string[]> {
 	const jar = args.at(-1)?.match(/^\{mainClass:(.+)\}$/)?.[1];
 	if (!jar) return args;
-	const main = await jarMainClass(path.resolve(dir, expand(jar)), expand(args[0]!), timeoutMs);
+	const main = await jarMainClass(path.resolve(dir, expand(jar)), expand(args[0]), timeoutMs);
 	// main のない正常な JAR には、標準の java -jar の診断を返す。
 	return main ? [...args.slice(0, -1), main] : [...args.slice(0, -3), "-jar", jar];
 }

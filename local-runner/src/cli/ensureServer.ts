@@ -72,7 +72,7 @@ export async function ensureLocalRunnerReady(startIfStopped = SETTINGS.server.au
 	try {
 		if (!status) startServer();
 	} catch (e) {
-		throw new Error(`Could not start Local Runner: ${e instanceof Error ? e.message : String(e)}`);
+		throw new Error(`Could not start Local Runner: ${e instanceof Error ? e.message : String(e)}`, {cause: e});
 	}
 
 	const deadline = Date.now() + READY_TIMEOUT_MS;
