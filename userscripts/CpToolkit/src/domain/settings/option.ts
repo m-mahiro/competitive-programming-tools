@@ -21,7 +21,16 @@ export type OptionCondition = {
 	readonly value: string | boolean;
 };
 
-export type BooleanOption<L extends string = string> = OptionBase<boolean, L> & {readonly kind: "boolean"};
+export type BooleanOption<L extends string = string> = OptionBase<boolean, L> & {
+	readonly kind: "boolean";
+	/** 指定すると、チェックボックスではなく、2つの状態の名前を並べたボタンで選ぶ。 */
+	readonly buttons?: ToggleLabels<L>;
+};
+
+export type ToggleLabels<L extends string = string> = {
+	readonly off: L;
+	readonly on: L;
+};
 export type TextOption<L extends string = string> = OptionBase<string, L> & {readonly kind: "text"};
 export type ColorOption<L extends string = string> = OptionBase<string, L> & {readonly kind: "color"};
 export type NumberOption<L extends string = string> = OptionBase<number, L> & {
@@ -148,6 +157,11 @@ export const option = {
 		};
 	},
 };
+
+/** ON/OFF の項目を、状態の名前を並べたボタンで選ぶものにする。保存する値は変わらない。 */
+export function asButtons<L extends string>(definition: BooleanOption<L>, buttons: ToggleLabels<L>): BooleanOption<L> {
+	return {...definition, buttons};
+}
 
 /** 項目を、指定したサイトの設定画面だけに表示する。 */
 export function onSites<D extends OptionDefinition>(definition: D, sites: readonly string[]): D {

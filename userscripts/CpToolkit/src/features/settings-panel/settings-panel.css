@@ -182,10 +182,35 @@ dialog {
 	flex: 1 1 auto;
 }
 
-:is(.field-text, .field-number, .field-select) > :is(input, select) {
+:is(.field-text, .field-number, .field-select) > :is(input, select, .segmented) {
 	flex: 0 0 240px;
 	max-width: 100%;
 	margin-left: auto;
+}
+
+/* 2つの状態をつなげて並べ、選んでいる方を塗る */
+.segmented {
+	display: flex;
+}
+
+.segmented > button {
+	flex: 1;
+	border-radius: 0;
+}
+
+.segmented > button:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+.segmented > button:last-child {
+	margin-left: -1px;
+	border-radius: 0 6px 6px 0;
+}
+
+.segmented > button[aria-pressed="true"] {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
 }
 
 /* 組で使う文字の欄は、入力欄が残りの幅を使う */

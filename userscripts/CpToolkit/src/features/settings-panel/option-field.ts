@@ -1,6 +1,6 @@
 import type {MessageKey, Translate} from "@catalog/messages";
 import type {OptionDefinition, ShortcutOption} from "@domain/settings/option";
-import {createField} from "@ui/form/controls";
+import {createField, createToggleButtons} from "@ui/form/controls";
 import {h} from "@ui/element";
 
 type FieldHandlers = {
@@ -21,6 +21,10 @@ function createControl(
 ) {
 	switch (definition.kind) {
 		case "boolean": {
+			if (definition.buttons) {
+				const {off, on} = definition.buttons;
+				return createToggleButtons({off: translate(off), on: translate(on)}, value === true, commit);
+			}
 			const input = h("input", {type: "checkbox", checked: value === true});
 			input.addEventListener("change", () => commit(input.checked));
 			return input;
@@ -75,8 +79,9 @@ export function createOptionField({definition, value, translate, onChange}: Opti
 	});
 	const invalidMessage = translate(definition.invalidMessage ?? "settings.invalidValue");
 	const field = createField(translate(definition.label), control, invalidMessage);
-	// 並べ方は種類で変える
-	field.element.classList.add(`field-${definition.kind}`);
+	// 並べ方は種類で変える。ボタンで選ぶ項目は、選択欄と同じく項目名の右に置く
+	const layout = definition.kind === "boolean" && definition.buttons ? "select" : definition.kind;
+	field.element.classList.add(`field-${layout}`);
 	// 条件付きで出す文字の項目は、前後の文字列のように組で使うので、横に並べる
 	if (definition.kind === "text" && definition.shownWhen) field.element.classList.add("field-paired");
 	return field.element;

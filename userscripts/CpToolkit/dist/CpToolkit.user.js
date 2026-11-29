@@ -2861,6 +2861,10 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		},
 	};
 
+	function asButtons(definition, buttons) {
+		return {...definition, buttons};
+	}
+
 	function onSites(definition, sites) {
 		return {...definition, sites};
 	}
@@ -3478,13 +3482,35 @@ ${css}`,
 		};
 	}
 
+	function createToggleButtons(labels, checked, onChange) {
+		const buttons = [false, true].map((value) => {
+			const button = h("button", {type: "button", textContent: value ? labels.on : labels.off});
+			button.setAttribute("aria-pressed", String(value === checked));
+			button.addEventListener("click", () => {
+				for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+				onChange(value);
+			});
+			return button;
+		});
+		const group = h("span", {className: "segmented"}, ...buttons);
+		group.setAttribute("role", "group");
+		return group;
+	}
+
 	function createField(label, control, errorMessage) {
 		const error = h("span", {className: "field-error", textContent: errorMessage, hidden: true});
 		const caption = h("span", {className: "field-label", textContent: label});
 		const leading =
 			control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "color");
+		const grouped = control.getAttribute("role") === "group";
+		if (grouped) control.setAttribute("aria-label", label);
 		return {
-			element: h("label", {className: "field"}, ...(leading ? [control, caption] : [caption, control]), error),
+			element: h(
+				grouped ? "div" : "label",
+				{className: "field"},
+				...(leading ? [control, caption] : [caption, control]),
+				error,
+			),
 			setInvalid(invalid) {
 				control.setAttribute("aria-invalid", String(invalid));
 				error.hidden = !invalid;
@@ -3496,6 +3522,10 @@ ${css}`,
 	function createControl(definition, value, translate, {validate, commit}) {
 		switch (definition.kind) {
 			case "boolean": {
+				if (definition.buttons) {
+					const {off, on} = definition.buttons;
+					return createToggleButtons({off: translate(off), on: translate(on)}, value === true, commit);
+				}
 				const input = h("input", {type: "checkbox", checked: value === true});
 				input.addEventListener("change", () => commit(input.checked));
 				return input;
@@ -3546,7 +3576,8 @@ ${css}`,
 		});
 		const invalidMessage = translate(definition.invalidMessage ?? "settings.invalidValue");
 		const field = createField(translate(definition.label), control, invalidMessage);
-		field.element.classList.add(`field-${definition.kind}`);
+		const layout = definition.kind === "boolean" && definition.buttons ? "select" : definition.kind;
+		field.element.classList.add(`field-${layout}`);
 		if (definition.kind === "text" && definition.shownWhen) field.element.classList.add("field-paired");
 		return field.element;
 	}
@@ -3924,10 +3955,35 @@ dialog {
 	flex: 1 1 auto;
 }
 
-:is(.field-text, .field-number, .field-select) > :is(input, select) {
+:is(.field-text, .field-number, .field-select) > :is(input, select, .segmented) {
 	flex: 0 0 240px;
 	max-width: 100%;
 	margin-left: auto;
+}
+
+/* 2つの状態をつなげて並べ、選んでいる方を塗る */
+.segmented {
+	display: flex;
+}
+
+.segmented > button {
+	flex: 1;
+	border-radius: 0;
+}
+
+.segmented > button:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+.segmented > button:last-child {
+	margin-left: -1px;
+	border-radius: 0 6px 6px 0;
+}
+
+.segmented > button[aria-pressed="true"] {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
 }
 
 /* 組で使う文字の欄は、入力欄が残りの幅を使う */
@@ -4969,7 +5025,7 @@ a:focus > .cp-settings-entry {
 		"tessokuDifficulty.sortById": "Sort by task number",
 		"ratingGraph.title": "Performance on the rating graph",
 		"ratingGraph.description": "Overlay performance from rated contests on a user's rating graph.",
-		"ratingGraph.recentByDefault": "Show only recent results when the graph opens",
+		"ratingGraph.recentByDefault": "Default view",
 		"ratingGraph.recentRange": "Recent range (e.g. 20 for the last 20 contests, 50% for the latest half)",
 		"ratingGraph.recentRangeInvalid": "Enter a whole number of 1 or more, or a percentage from 1% to 100%.",
 		"ratingGraph.togglePerformance": "Toggle performance",
@@ -5288,7 +5344,7 @@ a:focus > .cp-settings-entry {
 		"ratingGraph.title": "レーティンググラフにパフォーマンスを表示",
 		"ratingGraph.description":
 			"ユーザーページのレーティンググラフに、Rated 参加時のパフォーマンスを重ねて表示します。",
-		"ratingGraph.recentByDefault": "グラフを開いたときは、直近の結果だけを表示する",
+		"ratingGraph.recentByDefault": "デフォルトの表示",
 		"ratingGraph.recentRange": "直近の結果の範囲（例：20 で直近20回、50% で直近の半分）",
 		"ratingGraph.recentRangeInvalid": "1 以上の整数か、1% から 100% の割合を入力してください。",
 		"ratingGraph.togglePerformance": "パフォーマンスの ON/OFF",
@@ -12433,7 +12489,10 @@ ${efficient_layout_default}`);
 		routes: ["atcoder:user"],
 		phase: "load",
 		options: {
-			recentByDefault: option.boolean(true, "ratingGraph.recentByDefault"),
+			recentByDefault: asButtons(option.boolean(true, "ratingGraph.recentByDefault"), {
+				off: "ratingGraph.showAll",
+				on: "ratingGraph.showRecent",
+			}),
 			recentRange: option.text("20", "ratingGraph.recentRange", {
 				validate: (value) => parseRecentRange(value) !== null,
 				invalidMessage: "ratingGraph.recentRangeInvalid",

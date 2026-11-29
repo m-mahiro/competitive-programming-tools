@@ -1,6 +1,6 @@
 import {safeJsonParse} from "@atcoder-tools/shared";
 import {type ContestHistoryEntry, parseRecentRange, ratedPerformances} from "@domain/rating/history";
-import {option} from "@domain/settings/option";
+import {asButtons, option} from "@domain/settings/option";
 import {defineFeature} from "@application/feature/definition";
 import {h} from "@ui/element";
 
@@ -27,7 +27,10 @@ export const ratingGraph = defineFeature({
 	routes: ["atcoder:user"],
 	phase: "load",
 	options: {
-		recentByDefault: option.boolean(true, "ratingGraph.recentByDefault"),
+		recentByDefault: asButtons(option.boolean(true, "ratingGraph.recentByDefault"), {
+			off: "ratingGraph.showAll",
+			on: "ratingGraph.showRecent",
+		}),
 		recentRange: option.text("20", "ratingGraph.recentRange", {
 			validate: (value) => parseRecentRange(value) !== null,
 			invalidMessage: "ratingGraph.recentRangeInvalid",

@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, mock, test} from "bun:test";
 import {judges} from "@catalog/judges";
 import {createTranslator} from "@catalog/messages";
 import {matchPage} from "@domain/page/route";
-import {onSites, option, sharedAcrossSites, shownWhen} from "@domain/settings/option";
+import {asButtons, onSites, option, sharedAcrossSites, shownWhen} from "@domain/settings/option";
 import {defineFeature, type Feature} from "@application/feature/definition";
 import {FeatureRuntime} from "@application/feature/runtime";
 import {SettingsService} from "@application/settings/settings-service";
@@ -263,6 +263,32 @@ describe("設定画面", () => {
 		checkbox.checked = true;
 		checkbox.dispatchEvent(new Event("change", {bubbles: true}));
 		expect(prefix.hidden).toBe(false);
+	});
+
+	test("ボタンで選ぶ ON/OFF の項目は、押した方を保存し、項目名では切り替えない", async () => {
+		const root = await openPanel([defineFeature({
+			...metadata,
+			id: "toggle",
+			title: "wideLayout.title",
+			options: {
+				recent: asButtons(option.boolean(true, "ratingGraph.recentByDefault"), {
+					off: "ratingGraph.showAll",
+					on: "ratingGraph.showRecent",
+				}),
+			},
+			live: true,
+			start: () => () => {
+			},
+		})]);
+		const [all, recent] = [...root.querySelectorAll<HTMLButtonElement>(".segmented button")];
+		expect(recent?.getAttribute("aria-pressed")).toBe("true");
+		query<HTMLElement>(root, ".feature-fields .field-label").click();
+		expect(settings.storedOptions("toggle")).toBeUndefined();
+
+		all?.click();
+		expect(all?.getAttribute("aria-pressed")).toBe("true");
+		expect(recent?.getAttribute("aria-pressed")).toBe("false");
+		expect(settings.storedOptions("toggle")).toEqual({recent: false});
 	});
 
 	test("機能が用意した案内があれば、不正な値のときに表示する", async () => {
