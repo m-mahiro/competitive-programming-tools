@@ -24,11 +24,11 @@ export type FieldControl = {
 
 export function createField(label: string, control: HTMLElement, errorMessage: string): FieldControl {
 	const error = h("span", {className: "field-error", textContent: errorMessage, hidden: true});
+	const caption = h("span", {className: "field-label", textContent: label});
+	// チェックボックスと色の見本は小さいので、見出しの前に置いて1行にする
+	const leading = control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "color");
 	return {
-		element: h("label", {className: "field"}, h("span", {
-			className: "field-label",
-			textContent: label,
-		}), control, error),
+		element: h("label", {className: "field"}, ...leading ? [control, caption] : [caption, control], error),
 		setInvalid(invalid) {
 			control.setAttribute("aria-invalid", String(invalid));
 			error.hidden = !invalid;

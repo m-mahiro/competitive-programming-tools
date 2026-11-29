@@ -86,8 +86,8 @@ stringCopy.single: Single quotes (')
 stringCopy.double: Double quotes (")
 stringCopy.mixed: "' for one digit, \" otherwise"
 stringCopy.custom: Custom
-stringCopy.customBefore: Custom prefix
-stringCopy.customAfter: Custom suffix
+stringCopy.customBefore: Prefix
+stringCopy.customAfter: Suffix
 stringCopy.clickToCopy: Copy on click
 stringCopy.hint: Click to copy
 

@@ -12,6 +12,13 @@ type OptionBase<T, L extends string> = {
 	readonly sites?: readonly string[];
 	/** 全サイトで同じ値を使う(Local Runner の URL など)。省略するとサイトごとに値を持つ。 */
 	readonly shared?: boolean;
+	/** 同じ機能の別の項目がこの値のときだけ、設定画面に表示する。省略すると常に表示する。 */
+	readonly shownWhen?: OptionCondition;
+};
+
+export type OptionCondition = {
+	readonly key: string;
+	readonly value: string | boolean;
 };
 
 export type BooleanOption<L extends string = string> = OptionBase<boolean, L> & {readonly kind: "boolean"};
@@ -145,6 +152,11 @@ export const option = {
 /** 項目を、指定したサイトの設定画面だけに表示する。 */
 export function onSites<D extends OptionDefinition>(definition: D, sites: readonly string[]): D {
 	return {...definition, sites};
+}
+
+/** 項目を、別の項目が指定の値のときだけ設定画面に表示する。 */
+export function shownWhen<D extends OptionDefinition>(definition: D, key: string, value: string | boolean): D {
+	return {...definition, shownWhen: {key, value}};
 }
 
 /** 項目を、全サイトで同じ値を使うものにする。 */

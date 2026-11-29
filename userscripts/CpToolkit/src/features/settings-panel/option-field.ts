@@ -75,5 +75,9 @@ export function createOptionField({definition, value, translate, onChange}: Opti
 	});
 	const invalidMessage = translate(definition.invalidMessage ?? "settings.invalidValue");
 	const field = createField(translate(definition.label), control, invalidMessage);
+	// 並べ方は種類で変える
+	field.element.classList.add(`field-${definition.kind}`);
+	// 条件付きで出す文字の項目は、前後の文字列のように組で使うので、横に並べる
+	if (definition.kind === "text" && definition.shownWhen) field.element.classList.add("field-paired");
 	return field.element;
 }

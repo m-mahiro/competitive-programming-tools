@@ -19,9 +19,13 @@ export function textKindOf(text: string): TextKind {
 	return text.length === 1 && text.charCodeAt(0) < 0x80 ? "character" : "string";
 }
 
+/** 種類ごとの囲み方。custom は、囲み方がカスタムのときに使う。 */
+export type QuoteRules = Readonly<Record<TextKind, {readonly style: QuoteStyle; readonly custom: Wrapper}>>;
+
 /** 文字列を、その種類の囲み方で囲むときの前後の文字列。 */
-export function wrapperOf(text: string, styles: Readonly<Record<TextKind, QuoteStyle>>, custom: Wrapper): Wrapper {
-	switch (styles[textKindOf(text)]) {
+export function wrapperOf(text: string, rules: QuoteRules): Wrapper {
+	const {style, custom} = rules[textKindOf(text)];
+	switch (style) {
 		case "none":
 			return NONE;
 		case "single":

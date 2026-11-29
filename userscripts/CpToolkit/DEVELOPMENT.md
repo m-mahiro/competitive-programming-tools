@@ -146,7 +146,7 @@ YAML の型は `scripts/gen-data-types.ts` が `<name>.d.yaml.ts` として生�
 
 貼り付けたコードを加工する機能は、`editor.onPaste` ではなく `paste.add` に登録します。加工の順番が結果に影響するので、`order` の小さいものから順に実行します。
 
-設定画面は `options` の宣言から自動で生成します。
+設定画面は `options` の宣言から自動で生成します。`shownWhen` を付けた項目は、同じ機能の別の項目が指定の値のときだけ表示します。
 
 `phase: "ready"` の機能は、サイト自身の `DOMContentLoaded` の処理が終わってから起動します。AtCoder はこの時点で問題文の Copy ボタンや数式の描画を行うので、それより前に DOM を変えないようにします。
 

@@ -2865,6 +2865,10 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		return {...definition, sites};
 	}
 
+	function shownWhen(definition, key, value) {
+		return {...definition, shownWhen: {key, value}};
+	}
+
 	function sharedAcrossSites(definition) {
 		return {...definition, shared: true};
 	}
@@ -3370,8 +3374,8 @@ ${css}`,
 	position: relative;
 	display: inline-flex;
 	flex: none;
-	width: 36px;
-	height: 20px;
+	width: 44px;
+	height: 24px;
 }
 
 .switch input {
@@ -3384,7 +3388,7 @@ ${css}`,
 
 .switch span {
 	width: 100%;
-	border-radius: 10px;
+	border-radius: 12px;
 	background: var(--cp-border);
 	transition: background 120ms;
 }
@@ -3394,8 +3398,8 @@ ${css}`,
 	position: absolute;
 	top: 2px;
 	left: 2px;
-	width: 16px;
-	height: 16px;
+	width: 20px;
+	height: 20px;
 	border-radius: 50%;
 	background: var(--cp-surface);
 	transition: transform 120ms;
@@ -3406,7 +3410,7 @@ ${css}`,
 }
 
 .switch input:checked + span::after {
-	transform: translateX(16px);
+	transform: translateX(20px);
 }
 
 .switch input:focus-visible + span {
@@ -3435,6 +3439,22 @@ ${css}`,
 	font: inherit;
 }
 
+.field input[type="checkbox"] {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.field input[type="color"] {
+	flex: none;
+	width: 44px;
+	height: 28px;
+	padding: 0 2px;
+	cursor: pointer;
+}
+
 .field input[aria-invalid="true"] {
 	border-color: var(--cp-danger);
 }
@@ -3460,17 +3480,11 @@ ${css}`,
 
 	function createField(label, control, errorMessage) {
 		const error = h("span", {className: "field-error", textContent: errorMessage, hidden: true});
+		const caption = h("span", {className: "field-label", textContent: label});
+		const leading =
+			control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "color");
 		return {
-			element: h(
-				"label",
-				{className: "field"},
-				h("span", {
-					className: "field-label",
-					textContent: label,
-				}),
-				control,
-				error,
-			),
+			element: h("label", {className: "field"}, ...(leading ? [control, caption] : [caption, control]), error),
 			setInvalid(invalid) {
 				control.setAttribute("aria-invalid", String(invalid));
 				error.hidden = !invalid;
@@ -3532,6 +3546,8 @@ ${css}`,
 		});
 		const invalidMessage = translate(definition.invalidMessage ?? "settings.invalidValue");
 		const field = createField(translate(definition.label), control, invalidMessage);
+		field.element.classList.add(`field-${definition.kind}`);
+		if (definition.kind === "text" && definition.shownWhen) field.element.classList.add("field-paired");
 		return field.element;
 	}
 
@@ -3650,17 +3666,29 @@ ${css}`,
 			isOptionOnSite(definition, settings.site),
 		);
 		if (definitions.length === 0) return null;
-		const values = normalizeOptions(feature.options, settings.storedOptions(feature.id));
+		const values = {...normalizeOptions(feature.options, settings.storedOptions(feature.id))};
 		const fields = [];
 		const shortcuts = [];
+		const conditional = [];
+		const showMatching = () => {
+			for (const {field, condition} of conditional) field.hidden = values[condition.key] !== condition.value;
+		};
 		for (const [key, definition] of definitions) {
 			const onChange = (value) => {
 				if (definition.shared) settings.setSharedOption(feature.id, key, value);
 				else settings.setOption(feature.id, key, value);
+				values[key] = value;
+				showMatching();
 			};
-			if (definition.kind === "shortcut") shortcuts.push({definition, value: String(values[key]), onChange});
-			else fields.push(createOptionField({definition, value: values[key], translate, onChange}));
+			if (definition.kind === "shortcut") {
+				shortcuts.push({definition, value: String(values[key]), onChange});
+				continue;
+			}
+			const field = createOptionField({definition, value: values[key], translate, onChange});
+			if (definition.shownWhen) conditional.push({field, condition: definition.shownWhen});
+			fields.push(field);
 		}
+		showMatching();
 		if (shortcuts.length > 0) {
 			fields.push(
 				createShortcutList({entries: shortcuts, site: settings.site, translate, dialog: shortcutDialog}),
@@ -3712,7 +3740,13 @@ ${css}`,
 	}
 
 	// CpToolkit/src/features/settings-panel/settings-panel.css
-	var settings_panel_default = `.notice {
+	var settings_panel_default = `/* 押しやすいように、この画面のボタンは高くする */
+button {
+	min-height: 36px;
+	padding: 6px 16px;
+}
+
+.notice {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -3734,7 +3768,7 @@ ${css}`,
 
 .site-tabs button {
 	margin-bottom: -1px;
-	padding: 6px 10px;
+	padding: 6px 12px;
 	font-size: 13px;
 	border: 1px solid transparent;
 	border-radius: 6px 6px 0 0;
@@ -3822,7 +3856,7 @@ ${css}`,
 }
 
 .feature-options {
-	padding: 0 12px 10px;
+	padding: 0 12px 4px;
 }
 
 .feature-options summary {
@@ -3831,10 +3865,70 @@ ${css}`,
 	cursor: pointer;
 }
 
+/* 「詳細設定」の見出しは、上下の余白まで押せるようにする */
+.feature-options > summary {
+	padding: 6px 0;
+}
+
+/* 詳細設定が縦に長くならないよう、小さな項目は2列にする */
 .feature-fields {
 	display: grid;
-	gap: 12px;
-	margin-top: 8px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 16px;
+	padding: 4px 0 8px;
+}
+
+.feature-fields > * {
+	grid-column: 1 / -1;
+}
+
+.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+	grid-column: auto;
+}
+
+/* チェックボックスと色は、見出しを右に添える */
+.field.field-boolean,
+.field.field-color {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	cursor: pointer;
+}
+
+.field-boolean .field-label,
+.field-color .field-label {
+	color: var(--cp-text);
+}
+
+/* そのほかの項目は、見出しと入力欄を横に並べる */
+.field-text,
+.field-number,
+.field-select {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	column-gap: 16px;
+}
+
+.field.field-paired {
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 8px;
+}
+
+.field-error {
+	grid-column: 1 / -1;
+}
+
+@media (max-width: 520px) {
+	.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+		grid-column: 1 / -1;
+	}
+
+	.field-text,
+	.field-number,
+	.field-select {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .backup-actions {
@@ -4715,8 +4809,8 @@ a:focus > .cp-settings-entry {
 		"stringCopy.double": 'Double quotes (")',
 		"stringCopy.mixed": `' for one digit, " otherwise`,
 		"stringCopy.custom": "Custom",
-		"stringCopy.customBefore": "Custom prefix",
-		"stringCopy.customAfter": "Custom suffix",
+		"stringCopy.customBefore": "Prefix",
+		"stringCopy.customAfter": "Suffix",
 		"stringCopy.clickToCopy": "Copy on click",
 		"stringCopy.hint": "Click to copy",
 		"efficientLayout.title": "Side-by-side samples",
@@ -5040,8 +5134,8 @@ a:focus > .cp-settings-entry {
 		"stringCopy.double": 'ダブルクォーテーション（"）',
 		"stringCopy.mixed": `1桁は '、ほかは "`,
 		"stringCopy.custom": "カスタム",
-		"stringCopy.customBefore": "カスタムで前に付ける文字列",
-		"stringCopy.customAfter": "カスタムで後ろに付ける文字列",
+		"stringCopy.customBefore": "前に付ける文字列",
+		"stringCopy.customAfter": "後ろに付ける文字列",
 		"stringCopy.clickToCopy": "クリックでコピーする",
 		"stringCopy.hint": "クリックでコピー",
 		"efficientLayout.title": "サンプルの横並び",
@@ -11250,8 +11344,16 @@ pre code {tab-size: 4;}`;
 				{value: "auto", label: "efficientLayout.widthModeAuto"},
 				{value: "fixed", label: "efficientLayout.widthModeFixed"},
 			]),
-			sampleWidth: option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}),
-			maxSampleWidth: option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}),
+			sampleWidth: shownWhen(
+				option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}),
+				"widthMode",
+				"fixed",
+			),
+			maxSampleWidth: shownWhen(
+				option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}),
+				"widthMode",
+				"auto",
+			),
 		},
 		start({options, translate}) {
 			for (const ioStyle of document.querySelectorAll(".io-style")) {
@@ -13538,8 +13640,9 @@ ${statement_highlight_default}`);
 		return text.length === 1 && text.charCodeAt(0) < 128 ? "character" : "string";
 	}
 
-	function wrapperOf(text, styles, custom) {
-		switch (styles[textKindOf(text)]) {
+	function wrapperOf(text, rules) {
+		const {style, custom} = rules[textKindOf(text)];
+		switch (style) {
 			case "none":
 				return NONE;
 			case "single":
@@ -13606,25 +13709,37 @@ ${statement_highlight_default}`);
 		phase: "ready",
 		options: {
 			numberStyle: option.select("none", "stringCopy.numberStyle", NUMBER_CHOICES),
+			numberBefore: shownWhen(option.text("", "stringCopy.customBefore"), "numberStyle", "custom"),
+			numberAfter: shownWhen(option.text("", "stringCopy.customAfter"), "numberStyle", "custom"),
 			characterStyle: option.select("single", "stringCopy.characterStyle", CHOICES),
+			characterBefore: shownWhen(option.text("", "stringCopy.customBefore"), "characterStyle", "custom"),
+			characterAfter: shownWhen(option.text("", "stringCopy.customAfter"), "characterStyle", "custom"),
 			stringStyle: option.select("double", "stringCopy.stringStyle", CHOICES),
-			customBefore: option.text("", "stringCopy.customBefore"),
-			customAfter: option.text("", "stringCopy.customAfter"),
+			stringBefore: shownWhen(option.text("", "stringCopy.customBefore"), "stringStyle", "custom"),
+			stringAfter: shownWhen(option.text("", "stringCopy.customAfter"), "stringStyle", "custom"),
 			clickToCopy: option.boolean(true, "stringCopy.clickToCopy"),
 		},
 		live: true,
 		start({options, clipboard, translate}) {
 			const style = injectStyle(string_copy_default);
 			const controller = new AbortController();
-			const styles = {
-				number: options.numberStyle,
-				character: options.characterStyle,
-				string: options.stringStyle,
+			const rules = {
+				number: {
+					style: options.numberStyle,
+					custom: {before: options.numberBefore, after: options.numberAfter},
+				},
+				character: {
+					style: options.characterStyle,
+					custom: {before: options.characterBefore, after: options.characterAfter},
+				},
+				string: {
+					style: options.stringStyle,
+					custom: {before: options.stringBefore, after: options.stringAfter},
+				},
 			};
-			const custom = {before: options.customBefore, after: options.customAfter};
 			const codes = [...document.querySelectorAll(CODES)].filter(isInlineText);
 			for (const code of codes) {
-				const {before, after} = wrapperOf(code.textContent ?? "", styles, custom);
+				const {before, after} = wrapperOf(code.textContent ?? "", rules);
 				code.classList.add(CLASS);
 				code.dataset["cpBefore"] = before;
 				code.dataset["cpAfter"] = after;

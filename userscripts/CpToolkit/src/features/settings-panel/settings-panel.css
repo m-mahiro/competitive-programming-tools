@@ -1,3 +1,9 @@
+/* 押しやすいように、この画面のボタンは高くする */
+button {
+	min-height: 36px;
+	padding: 6px 16px;
+}
+
 .notice {
 	display: flex;
 	align-items: center;
@@ -20,7 +26,7 @@
 
 .site-tabs button {
 	margin-bottom: -1px;
-	padding: 6px 10px;
+	padding: 6px 12px;
 	font-size: 13px;
 	border: 1px solid transparent;
 	border-radius: 6px 6px 0 0;
@@ -108,7 +114,7 @@
 }
 
 .feature-options {
-	padding: 0 12px 10px;
+	padding: 0 12px 4px;
 }
 
 .feature-options summary {
@@ -117,10 +123,70 @@
 	cursor: pointer;
 }
 
+/* 「詳細設定」の見出しは、上下の余白まで押せるようにする */
+.feature-options > summary {
+	padding: 6px 0;
+}
+
+/* 詳細設定が縦に長くならないよう、小さな項目は2列にする */
 .feature-fields {
 	display: grid;
-	gap: 12px;
-	margin-top: 8px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 16px;
+	padding: 4px 0 8px;
+}
+
+.feature-fields > * {
+	grid-column: 1 / -1;
+}
+
+.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+	grid-column: auto;
+}
+
+/* チェックボックスと色は、見出しを右に添える */
+.field.field-boolean,
+.field.field-color {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	cursor: pointer;
+}
+
+.field-boolean .field-label,
+.field-color .field-label {
+	color: var(--cp-text);
+}
+
+/* そのほかの項目は、見出しと入力欄を横に並べる */
+.field-text,
+.field-number,
+.field-select {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	column-gap: 16px;
+}
+
+.field.field-paired {
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 8px;
+}
+
+.field-error {
+	grid-column: 1 / -1;
+}
+
+@media (max-width: 520px) {
+	.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+		grid-column: 1 / -1;
+	}
+
+	.field-text,
+	.field-number,
+	.field-select {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .backup-actions {

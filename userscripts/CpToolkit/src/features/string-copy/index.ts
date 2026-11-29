@@ -1,4 +1,4 @@
-import {option} from "@domain/settings/option";
+import {option, shownWhen} from "@domain/settings/option";
 import {wrapperOf} from "@domain/statement/quote";
 import {defineFeature} from "@application/feature/definition";
 import {injectStyle} from "@ui/element";
@@ -33,22 +33,32 @@ export const stringCopy = defineFeature({
 	phase: "ready",
 	options: {
 		numberStyle: option.select("none", "stringCopy.numberStyle", NUMBER_CHOICES),
+		numberBefore: shownWhen(option.text("", "stringCopy.customBefore"), "numberStyle", "custom"),
+		numberAfter: shownWhen(option.text("", "stringCopy.customAfter"), "numberStyle", "custom"),
 		characterStyle: option.select("single", "stringCopy.characterStyle", CHOICES),
+		characterBefore: shownWhen(option.text("", "stringCopy.customBefore"), "characterStyle", "custom"),
+		characterAfter: shownWhen(option.text("", "stringCopy.customAfter"), "characterStyle", "custom"),
 		stringStyle: option.select("double", "stringCopy.stringStyle", CHOICES),
-		customBefore: option.text("", "stringCopy.customBefore"),
-		customAfter: option.text("", "stringCopy.customAfter"),
+		stringBefore: shownWhen(option.text("", "stringCopy.customBefore"), "stringStyle", "custom"),
+		stringAfter: shownWhen(option.text("", "stringCopy.customAfter"), "stringStyle", "custom"),
 		clickToCopy: option.boolean(true, "stringCopy.clickToCopy"),
 	},
 	live: true,
 	start({options, clipboard, translate}) {
 		const style = injectStyle(css);
 		const controller = new AbortController();
-		const styles = {number: options.numberStyle, character: options.characterStyle, string: options.stringStyle};
-		const custom = {before: options.customBefore, after: options.customAfter};
+		const rules = {
+			number: {style: options.numberStyle, custom: {before: options.numberBefore, after: options.numberAfter}},
+			character: {
+				style: options.characterStyle,
+				custom: {before: options.characterBefore, after: options.characterAfter},
+			},
+			string: {style: options.stringStyle, custom: {before: options.stringBefore, after: options.stringAfter}},
+		};
 		const codes = [...document.querySelectorAll<HTMLElement>(CODES)].filter(isInlineText);
 
 		for (const code of codes) {
-			const {before, after} = wrapperOf(code.textContent ?? "", styles, custom);
+			const {before, after} = wrapperOf(code.textContent ?? "", rules);
 			// 囲みは CSS で描く。本文を書き換えないので、問題文のコピーなどに混ざらない
 			code.classList.add(CLASS);
 			code.dataset["cpBefore"] = before;

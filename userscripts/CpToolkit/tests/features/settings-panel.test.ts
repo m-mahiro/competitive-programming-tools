@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, mock, test} from "bun:test";
 import {judges} from "@catalog/judges";
 import {createTranslator} from "@catalog/messages";
 import {matchPage} from "@domain/page/route";
-import {onSites, option, sharedAcrossSites} from "@domain/settings/option";
+import {onSites, option, sharedAcrossSites, shownWhen} from "@domain/settings/option";
 import {defineFeature, type Feature} from "@application/feature/definition";
 import {FeatureRuntime} from "@application/feature/runtime";
 import {SettingsService} from "@application/settings/settings-service";
@@ -240,6 +240,29 @@ describe("設定画面", () => {
 		input.dispatchEvent(new Event("input", {bubbles: true}));
 		expect(error.hidden).toBe(true);
 		expect(settings.storedOptions("live")).toBeUndefined();
+	});
+
+	test("チェックボックスは見出しの前に置き、条件付きの項目は指定の値のときだけ出す", async () => {
+		const root = await openPanel([defineFeature({
+			...metadata,
+			id: "conditional",
+			title: "wideLayout.title",
+			options: {
+				custom: option.boolean(false, "stringCopy.clickToCopy"),
+				prefix: shownWhen(option.text("", "stringCopy.customBefore"), "custom", true),
+			},
+			live: true,
+			start: () => () => {
+			},
+		})]);
+		const checkbox = query<HTMLInputElement>(root, ".field-boolean input");
+		const prefix = query<HTMLElement>(root, ".field-paired");
+		expect(checkbox.nextElementSibling?.textContent).toBe(translate("stringCopy.clickToCopy"));
+		expect(prefix.hidden).toBe(true);
+
+		checkbox.checked = true;
+		checkbox.dispatchEvent(new Event("change", {bubbles: true}));
+		expect(prefix.hidden).toBe(false);
 	});
 
 	test("機能が用意した案内があれば、不正な値のときに表示する", async () => {

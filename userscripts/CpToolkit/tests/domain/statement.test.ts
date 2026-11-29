@@ -44,6 +44,7 @@ describe("問題文の字句分割", () => {
 
 describe("文字列の囲み方", () => {
 	const custom = {before: "<", after: ">"};
+	const unused = {before: "?", after: "?"};
 
 	test("数値、1文字、そのほかの文字列に分ける", () => {
 		expect(["-12", "2.5", "1e-6"].map(textKindOf)).toEqual(["number", "number", "number"]);
@@ -52,10 +53,14 @@ describe("文字列の囲み方", () => {
 	});
 
 	test("種類ごとの指定で囲み、mixed は1桁だけをシングルにする", () => {
-		const styles = {number: "mixed", character: "custom", string: "none"} as const;
-		expect(wrapperOf("7", styles, custom)).toEqual({before: "'", after: "'"});
-		expect(wrapperOf("12", styles, custom)).toEqual({before: '"', after: '"'});
-		expect(wrapperOf("#", styles, custom)).toEqual(custom);
-		expect(wrapperOf("Yes", styles, custom)).toEqual({before: "", after: ""});
+		const rules = {
+			number: {style: "mixed", custom: unused},
+			character: {style: "custom", custom},
+			string: {style: "none", custom: unused},
+		} as const;
+		expect(wrapperOf("7", rules)).toEqual({before: "'", after: "'"});
+		expect(wrapperOf("12", rules)).toEqual({before: '"', after: '"'});
+		expect(wrapperOf("#", rules)).toEqual(custom);
+		expect(wrapperOf("Yes", rules)).toEqual({before: "", after: ""});
 	});
 });

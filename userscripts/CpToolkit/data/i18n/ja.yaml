@@ -87,8 +87,8 @@ stringCopy.single: シングルクォーテーション（'）
 stringCopy.double: ダブルクォーテーション（"）
 stringCopy.mixed: 1桁は '、ほかは "
 stringCopy.custom: カスタム
-stringCopy.customBefore: カスタムで前に付ける文字列
-stringCopy.customAfter: カスタムで後ろに付ける文字列
+stringCopy.customBefore: 前に付ける文字列
+stringCopy.customAfter: 後ろに付ける文字列
 stringCopy.clickToCopy: クリックでコピーする
 stringCopy.hint: クリックでコピー
 

@@ -31,12 +31,17 @@ describe("stringCopy", () => {
 		expect(write.mock.calls).toEqual([['"Yes"']]);
 	});
 
-	test("カスタムの前後の文字列で囲める", async () => {
+	test("カスタムの前後の文字列は、種類ごとに指定できる", async () => {
 		renderStatement();
-		const {write} = await run({stringStyle: "custom", customBefore: "「", customAfter: "」"});
+		const {write} = await run({
+			stringStyle: "custom", stringBefore: "「", stringAfter: "」",
+			characterStyle: "custom", characterBefore: "<", characterAfter: ">",
+		});
 		element("word").click();
+		element("character").click();
 
-		expect(write.mock.calls).toEqual([["「Yes」"]]);
+		expect(write.mock.calls).toEqual([["「Yes」"], ["<#>"]]);
+		expect(wrapper("number")).toEqual(["", ""]);
 	});
 
 	test("クリックのコピーを切ると囲むだけにし、後始末で戻す", async () => {
