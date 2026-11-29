@@ -120,7 +120,8 @@ class EasyTest {
 			);
 		}
 		if (sideButtons instanceof Element) {
-			sideButtons.append(h("a", {
+			sideButtons.append(h("button", {
+				type: "button",
 				className: "btn btn-danger btn-sm",
 				textContent: translate("easyTest.restore"),
 				onclick: () => this.restore(),

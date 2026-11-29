@@ -63,7 +63,8 @@ export function createDock({css, toggleLabel, closeLabel}: DockOptions): Dock {
 		};
 		tabs.setPointerCapture(event.pointerId);
 		tabs.addEventListener("pointermove", onMove);
-		tabs.addEventListener("pointerup", () => tabs.removeEventListener("pointermove", onMove), {once: true});
+		// 中断(pointercancel)では pointerup が起きないので、どちらでも起きる捕捉の終わりで外す
+		tabs.addEventListener("lostpointercapture", () => tabs.removeEventListener("pointermove", onMove), {once: true});
 	});
 
 	const entries = new Set<DockEntry>();
@@ -78,7 +79,8 @@ export function createDock({css, toggleLabel, closeLabel}: DockOptions): Dock {
 
 	return {
 		addTab(label, pane, {closable = false} = {}) {
-			const tab = h("div", {className: "dock-tab", textContent: label});
+			// 閉じるボタンを中に持つので、タブ全体ではなくラベルをボタンにして、キーボードで選べるようにする
+			const tab = h("div", {className: "dock-tab"}, h("button", {type: "button", className: "dock-tab-label", textContent: label}));
 			const entry = {tab, pane};
 			const select = (): void => activate(entry);
 			const show = (): void => {

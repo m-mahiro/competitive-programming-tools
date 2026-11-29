@@ -109,7 +109,7 @@ export function createResultRow(total: number, closeLabel: string, onClose: () =
 	return {
 		element,
 		track(result, onShow) {
-			const label = h("div", {className: "cp-et-label", textContent: "WJ", onclick: onShow});
+			const label = h("button", {type: "button", className: "cp-et-label", textContent: "WJ", onclick: onShow});
 			element.append(label);
 			void result.then(({status}) => {
 				label.textContent = status;

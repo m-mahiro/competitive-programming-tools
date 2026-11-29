@@ -1,5 +1,6 @@
 import {isIdentifier, isJavaQualifiedName} from "@atcoder-tools/shared";
 import type {Translate} from "@catalog/messages";
+import {SUBMISSION_ROUTES} from "@domain/page/route";
 import {isWholeCode} from "@domain/source/comment";
 import {option, sharedAcrossSites} from "@domain/settings/option";
 import {defineFeature} from "@application/feature/definition";
@@ -51,8 +52,7 @@ export const submissionHelper = defineFeature({
 	description: "submissionHelper.description",
 	category: "category.execution",
 	defaultEnabled: false,
-	// AtCoder でエディタがあるのはこの3種類だけ。順位表などで探し続けないよう絞る
-	routes: ["atcoder:task", "atcoder:submit", "atcoder:customTest", "codeforces:page", "aoj:page", "libraryChecker:page", "paiza:page", "yukicoder:problem"],
+	routes: SUBMISSION_ROUTES,
 	phase: "ready",
 	options: {
 		debugFlag: sharedAcrossSites(option.text("", "submissionHelper.debugFlag", {

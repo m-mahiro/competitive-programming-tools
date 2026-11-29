@@ -2,7 +2,7 @@
 // @name           CP Toolkit
 // @name:en        CP Toolkit
 // @namespace      https://github.com/nsubaru11/atcoder-java-tools/tree/main/userscripts
-// @version        3.1.0
+// @version        3.1.1
 // @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
 // @description:en 27 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
 // @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
@@ -271,6 +271,16 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 
 (() => {
 	// CpToolkit/src/domain/page/route.ts
+	var SUBMISSION_ROUTES = [
+		"atcoder:task",
+		"atcoder:submit",
+		"atcoder:customTest",
+		"codeforces:page",
+		"aoj:page",
+		"libraryChecker:page",
+		"paiza:page",
+		"yukicoder:problem",
+	];
 	var PATH_AND_QUERY_PATTERN = /^[a-z]+:\/\/[^/?#]+([^#]*)/i;
 	var CONTEST_PATH_PATTERN = /^\/contests\/([^/?#]+)/;
 
@@ -4228,9 +4238,11 @@ ${shortcut_list_default}`,
 	white-space: nowrap;
 }
 
-.cp-settings-entry::before {
-	content: "\\2699\\FE0E";
+/* 歯車は AtCoder が読み込む Bootstrap のアイコン。文字より大きいので小さくする。
+   上下の位置は、Bootstrap の指定(1px 下げる)で文字と揃う */
+.cp-settings-entry > .glyphicon {
 	margin-right: 4px;
+	font-size: 11px;
 }
 
 a:hover > .cp-settings-entry,
@@ -4299,7 +4311,8 @@ a:focus > .cp-settings-entry {
 			.find((element) => element !== null);
 		if (!list) return;
 		injectStyle(navigation_entry_default);
-		const link = h("a", {href: "#"}, h("span", {className: "cp-settings-entry", textContent: label}));
+		const gear = h("span", {className: "glyphicon glyphicon-cog", ariaHidden: "true"});
+		const link = h("a", {href: "#"}, h("span", {className: "cp-settings-entry"}, gear, label));
 		link.addEventListener("click", (event) => {
 			event.preventDefault();
 			onOpen();
@@ -9599,6 +9612,15 @@ ${inner}
 	background: #eee;
 }
 
+/* 見た目はタブのまま。共通のボタンの指定を打ち消す */
+.dock-tab-label {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	line-height: inherit;
+}
+
 .dock-tab-close {
 	margin-right: -6px;
 	padding: 0 0 0 6px;
@@ -9653,7 +9675,9 @@ ${css}`,
 			};
 			tabs.setPointerCapture(event.pointerId);
 			tabs.addEventListener("pointermove", onMove);
-			tabs.addEventListener("pointerup", () => tabs.removeEventListener("pointermove", onMove), {once: true});
+			tabs.addEventListener("lostpointercapture", () => tabs.removeEventListener("pointermove", onMove), {
+				once: true,
+			});
 		});
 		const entries = new Set();
 		let active;
@@ -9666,7 +9690,11 @@ ${css}`,
 		};
 		return {
 			addTab(label, pane, {closable = false} = {}) {
-				const tab = h("div", {className: "dock-tab", textContent: label});
+				const tab = h(
+					"div",
+					{className: "dock-tab"},
+					h("button", {type: "button", className: "dock-tab-label", textContent: label}),
+				);
 				const entry = {tab, pane};
 				const select = () => activate(entry);
 				const show = () => {
@@ -10057,9 +10085,11 @@ summary {
 	display: inline-block;
 	margin: 3px;
 	padding: 0.2em 0.6em 0.3em;
+	border: 0;
 	border-radius: 0.25em;
 	background: #777;
 	color: #fff;
+	font-family: inherit;
 	font-size: 75%;
 	font-weight: 700;
 	line-height: 1;
@@ -10209,7 +10239,12 @@ summary {
 		return {
 			element,
 			track(result, onShow) {
-				const label = h("div", {className: "cp-et-label", textContent: "WJ", onclick: onShow});
+				const label = h("button", {
+					type: "button",
+					className: "cp-et-label",
+					textContent: "WJ",
+					onclick: onShow,
+				});
 				element.append(label);
 				result.then(({status}) => {
 					label.textContent = status;
@@ -10420,7 +10455,8 @@ summary {
 			}
 			if (sideButtons instanceof Element) {
 				sideButtons.append(
-					h("a", {
+					h("button", {
+						type: "button",
 						className: "btn btn-danger btn-sm",
 						textContent: translate("easyTest.restore"),
 						onclick: () => this.restore(),
@@ -11112,7 +11148,7 @@ ${efficient_layout_default}`);
 				window.open(url, "_blank", "noopener");
 				return true;
 			};
-			const target = judge?.submission;
+			const target = SUBMISSION_ROUTES.some((route) => isOnRoute(route)) ? judge?.submission : undefined;
 			if (target) {
 				let form = null;
 				let editor = null;
@@ -11345,16 +11381,7 @@ ${efficient_layout_default}`);
 		description: "submissionHelper.description",
 		category: "category.execution",
 		defaultEnabled: false,
-		routes: [
-			"atcoder:task",
-			"atcoder:submit",
-			"atcoder:customTest",
-			"codeforces:page",
-			"aoj:page",
-			"libraryChecker:page",
-			"paiza:page",
-			"yukicoder:problem",
-		],
+		routes: SUBMISSION_ROUTES,
 		phase: "ready",
 		options: {
 			debugFlag: sharedAcrossSites(
@@ -12448,16 +12475,7 @@ ${efficient_layout_default}`);
 		description: "sourceComments.description",
 		category: "category.submission",
 		defaultEnabled: true,
-		routes: [
-			"atcoder:task",
-			"atcoder:submit",
-			"atcoder:customTest",
-			"codeforces:page",
-			"aoj:page",
-			"libraryChecker:page",
-			"paiza:page",
-			"yukicoder:problem",
-		],
+		routes: SUBMISSION_ROUTES,
 		phase: "ready",
 		options: {
 			style: option.select("line", "sourceComments.style", [

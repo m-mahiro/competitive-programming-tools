@@ -88,6 +88,15 @@
 	background: #eee;
 }
 
+/* 見た目はタブのまま。共通のボタンの指定を打ち消す */
+.dock-tab-label {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	line-height: inherit;
+}
+
 .dock-tab-close {
 	margin-right: -6px;
 	padding: 0 0 0 6px;

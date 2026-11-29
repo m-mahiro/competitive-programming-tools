@@ -1,7 +1,7 @@
 import {includesSubmissionHeader, normalizeNewlines} from "@atcoder-tools/shared";
 import {languageCatalog} from "@catalog/tables";
 import {commentSyntaxOf} from "@domain/execution/language";
-import {contestIdOf} from "@domain/page/route";
+import {contestIdOf, SUBMISSION_ROUTES} from "@domain/page/route";
 import {option, sharedAcrossSites} from "@domain/settings/option";
 import {type CommentSyntax, fillVariables, headerOffset, insertFooter, insertHeader, isWholeCode, replaceBlock, toComment} from "@domain/source/comment";
 import {LocalRunnerError} from "@application/execution/local-runner";
@@ -21,7 +21,7 @@ export const sourceComments = defineFeature({
 	description: "sourceComments.description",
 	category: "category.submission",
 	defaultEnabled: true,
-	routes: ["atcoder:task", "atcoder:submit", "atcoder:customTest", "codeforces:page", "aoj:page", "libraryChecker:page", "paiza:page", "yukicoder:problem"],
+	routes: SUBMISSION_ROUTES,
 	phase: "ready",
 	options: {
 		style: option.select("line", "sourceComments.style", [

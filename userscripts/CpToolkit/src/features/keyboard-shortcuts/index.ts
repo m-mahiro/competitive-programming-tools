@@ -1,5 +1,6 @@
 import type {MessageKey} from "@catalog/messages";
 import {type ContestPages, contestPagesOf, type ContestTaskLink, neighborTask} from "@domain/contest/pages";
+import {SUBMISSION_ROUTES} from "@domain/page/route";
 import {onSites, option, type ShortcutGroup} from "@domain/settings/option";
 import {normalizeModifiers, normalizeShortcut} from "@domain/settings/shortcut";
 import {defineFeature} from "@application/feature/definition";
@@ -159,7 +160,7 @@ export const keyboardShortcuts = defineFeature({
 			return true;
 		};
 
-		const target = judge?.submission;
+		const target = SUBMISSION_ROUTES.some((route) => isOnRoute(route)) ? judge?.submission : undefined;
 		if (target) {
 			// 提出欄とエディタはページの読み込み後に作られることがあるので、押したときに探す
 			let form: SubmissionForm | null = null;

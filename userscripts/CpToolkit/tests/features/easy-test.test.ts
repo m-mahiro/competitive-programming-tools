@@ -505,7 +505,9 @@ describe("easyTest", () => {
 		await start(createSite(), echo);
 		button("Test All Samples")?.click();
 		await wait(30);
-		document.querySelectorAll<HTMLElement>(".cp-et-label")[1]?.click();
+		const label = document.querySelectorAll<HTMLButtonElement>(".cp-et-label")[1];
+		expect(label?.type).toBe("button");
+		label?.click();
 		expect(activeTab()).toBe("#2 Sample 2");
 		expect(dock()?.querySelector<HTMLElement>(".dock-panel")?.hidden).toBe(false);
 	});
@@ -562,7 +564,7 @@ describe("easyTest", () => {
 			await start(createSite({setSourceCode}), echo, {state});
 			button("Test All Samples")?.click();
 			await wait(30);
-			[...document.querySelectorAll<HTMLElement>("a")].find(({textContent}) => textContent === "Restore Last Code")?.click();
+			button("Restore Last Code")?.click();
 			expect(setSourceCode).toHaveBeenCalledWith("code");
 		} finally {
 			window.confirm = originalConfirm;
@@ -573,7 +575,9 @@ describe("easyTest", () => {
 		await start(createSite(), () => new Promise(() => undefined));
 		button("Test All Samples")?.click();
 		await wait();
-		const restore = [...document.querySelectorAll("a")].find(({textContent}) => textContent === "Restore Last Code");
+		const restore = button("Restore Last Code");
+		// キーボードで操作でき、提出のフォームは送らない
+		expect(restore?.type).toBe("button");
 		expect(restore?.classList.contains("disabled")).toBe(false);
 	});
 });
