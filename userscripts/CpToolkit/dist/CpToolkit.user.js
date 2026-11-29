@@ -437,10 +437,22 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	}
 
 	// ../shared/src/atcoder-samples.ts
+	var SAMPLE_HEADINGS = [
+		{input: true, pattern: /^(?:入力例|Sample Input|Input Example)\s*#?\s*(\d*)$/i},
+		{
+			input: false,
+			pattern: /^(?:出力例|Sample Output|Output Example|Output for (?:the )?Sample Input)\s*#?\s*(\d*)$/i,
+		},
+		{input: false, pattern: /^入力例\s*#?\s*(\d*)\s*に対する出力例$/},
+	];
+
 	function atCoderSampleHeading(text) {
-		const match = /^(入力例|出力例|Sample Input|Sample Output)\s*(\d*)$/i.exec(text.trim());
-		if (!match) return null;
-		return {input: /^(入力例|Sample Input)$/i.test(match[1]), number: match[2] ? Number(match[2]) : undefined};
+		const heading = text.normalize("NFKC").trim();
+		for (const {input, pattern} of SAMPLE_HEADINGS) {
+			const match = pattern.exec(heading);
+			if (match) return {input, number: match[1] ? Number(match[1]) : undefined};
+		}
+		return null;
 	}
 
 	// ../shared/src/query.ts
@@ -2348,7 +2360,7 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	// CpToolkit/data/statement.yaml
 	var statement_default = {
 		targetHeadings: ["問題文", "Problem Statement", "制約", "Constraints"],
-		sampleHeadings: ["入力例", "出力例", "Sample Input", "Sample Output"],
+		sampleHeadings: ["入力例", "出力例", "Sample Input", "Sample Output", "Input Example", "Output Example"],
 		timeLimitKeywords: ["Time Limit", "実行時間制限"],
 		memoryLimitKeywords: ["Memory Limit", "メモリ制限"],
 		commonTimeLimit: 2,
@@ -6116,6 +6128,25 @@ ${reason}`
 		}
 	}
 
+	// CpToolkit/src/adapters/page/pre-text.ts
+	function preText(node, render = () => null) {
+		if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+		if (node.nodeType !== Node.ELEMENT_NODE) return "";
+		const element = node;
+		const rendered = render(element);
+		if (rendered !== null) return rendered;
+		if (element.tagName === "BR")
+			return `
+`;
+		const lines = element.tagName === "OL" && element.classList.contains("linenums");
+		const parts = [...(lines ? element.children : element.childNodes)].map((child) => preText(child, render));
+		return lines
+			? `${parts.join(`
+`)}
+`
+			: parts.join("");
+	}
+
 	// CpToolkit/src/adapters/judges/languages.ts
 	function toLanguage({value, text}) {
 		const label = text.trim();
@@ -6168,12 +6199,7 @@ ${reason}`
 
 	// CpToolkit/src/adapters/judges/atcoder.ts
 	function sample(index, input, output, anchor) {
-		return {
-			title: `Sample ${index + 1}`,
-			input: input.textContent ?? "",
-			output: output.textContent ?? "",
-			anchors: [anchor],
-		};
+		return {title: `Sample ${index + 1}`, input: preText(input), output: preText(output), anchors: [anchor]};
 	}
 
 	function parseSamplesIn(root) {
@@ -6203,6 +6229,7 @@ ${reason}`
 		}
 		if (input) return null;
 		if (samples.length) return samples;
+		if (root.querySelector(".part") && !root.querySelector(".io-style")) return samples;
 		for (const {selector, container, insideIoStyle} of atcoderSampleSelectors) {
 			const elements = [...root.querySelectorAll(selector)].filter((element) => {
 				if (insideIoStyle) return element.childElementCount === 0;
@@ -8958,6 +8985,14 @@ ${texOf(element, "")}
 $$`;
 	}
 
+	function codeOf(pre) {
+		return preText(pre, (element) => {
+			if (element.classList.contains("katex-display")) return displayMath(element);
+			if (element.tagName !== "VAR" && !element.classList.contains("katex")) return null;
+			return inlineMath(element, element.textContent ?? "");
+		}).trim();
+	}
+
 	function hasClass(node, className) {
 		return isElement(node) && node.classList.contains(className);
 	}
@@ -8965,6 +9000,7 @@ $$`;
 	function createTurndown() {
 		const service = new TurndownService({headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-"});
 		service.use(gfm);
+		service.remove(["script", "style", "noscript"]);
 		service.addRule("math", {
 			filter: (node) => node.nodeName === "VAR" || hasClass(node, "katex"),
 			replacement: (content, node) => (isElement(node) ? inlineMath(node, content) : content),
@@ -8982,9 +9018,9 @@ ${displayMath(node)}
 		});
 		service.addRule("pre", {
 			filter: "pre",
-			replacement: (content) => `
+			replacement: (_content, node) => `
 \`\`\`text
-${content.trim()}
+${codeOf(node)}
 \`\`\`
 `,
 		});
@@ -9043,7 +9079,7 @@ ${displayMath(node)}
 		if (tag === "CODE") return `\`${node.textContent ?? ""}\``;
 		if (tag === "PRE")
 			return `
-${(node.textContent ?? "").trim()}
+${codeOf(node)}
 `;
 		const inner = [...node.childNodes].map(plainTextOf).join("");
 		if (tag === "H3")
@@ -12796,7 +12832,8 @@ ${efficient_layout_default}`);
 
 	// CpToolkit/src/features/statement-copy/index.ts
 	var COPIED_LABEL_MS = 1500;
-	var EXCLUDED_FROM_COPY = ".btn, .btn-copy, .btn-pre, .div-btn-copy, .pull-right, .cp-title-control";
+	var EXCLUDED_FROM_COPY =
+		".btn, .btn-copy, .btn-pre, .div-btn-copy, .source-code-for-copy, .pull-right, .cp-title-control";
 
 	function isSampleHeading(section) {
 		return isSampleTitle(statementCatalog.sampleHeadings, section.querySelector("h3")?.textContent ?? "");
@@ -12811,6 +12848,13 @@ ${efficient_layout_default}`);
 	function findVisibleStatement(container) {
 		const languages = [...container.querySelectorAll(".lang-ja, .lang-en")];
 		return languages.find((element) => getComputedStyle(element).display !== "none") ?? container;
+	}
+
+	function partsToCopy(statement) {
+		const sections = [...statement.querySelectorAll(".part section")];
+		const firstSample = sections.findIndex(isSampleHeading);
+		if (firstSample >= 0) return sections.slice(0, firstSample);
+		return statement.querySelector(".io-style") ? sections : [statement];
 	}
 
 	var statementCopy = defineFeature({
@@ -12865,11 +12909,9 @@ ${efficient_layout_default}`);
 			const title = document.querySelector(".h2") ?? document.querySelector("h2");
 			if (title) {
 				const copyAll = () => {
-					const sections = [...findVisibleStatement(container).querySelectorAll(".part section")];
 					const heading =
 						withoutControls(title).textContent?.trim() || translate("statementCopy.defaultTitle");
-					const firstSample = sections.findIndex(isSampleHeading);
-					const body = (firstSample < 0 ? sections : sections.slice(0, firstSample)).map(convert).join(`
+					const body = partsToCopy(findVisibleStatement(container)).map(convert).join(`
 
 `);
 					const prefix = options.format === "plain" ? heading : `# ${heading}`;

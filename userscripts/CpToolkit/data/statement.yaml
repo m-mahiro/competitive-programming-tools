@@ -1,6 +1,6 @@
 # 問題文の見出しと制限の表記。日本語と英語の両方を持つ
 targetHeadings: [問題文, Problem Statement, 制約, Constraints]
-sampleHeadings: [入力例, 出力例, Sample Input, Sample Output]
+sampleHeadings: [入力例, 出力例, Sample Input, Sample Output, Input Example, Output Example]
 timeLimitKeywords: [Time Limit, 実行時間制限]
 memoryLimitKeywords: [Memory Limit, メモリ制限]
 

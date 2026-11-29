@@ -19,6 +19,28 @@ describe("問題文の変換", () => {
 		expect(markdown).not.toContain("描画結果");
 	});
 
+	const parse = (source: string) => new DOMParser().parseFromString(source, "text/html").body.firstElementChild!;
+
+	test("コードの欄の記号には、Markdown の打ち消しの記号を足さない", () => {
+		const code = parse("<div><pre>#include &lt;a_b&gt;\n- [x] *p</pre></div>");
+		expect(converter.toMarkdown(code)).toContain("```text\n#include <a_b>\n- [x] *p\n```");
+	});
+
+	test("整形で行ごとに分かれたコードは、改行を戻す", () => {
+		const code = parse(`<div><pre class="prettyprint linenums"><ol class="linenums"><li><span>int main() {</span></li><li><span>  return 0;</span></li><li><span>}</span></li></ol></pre></div>`);
+		for (const text of [converter.toMarkdown(code), converter.toPlainText(code)]) {
+			expect(text).toContain("int main() {\n  return 0;\n}");
+		}
+	});
+
+	test("コードの欄の数式は、元の TeX にする", () => {
+		const format = parse(`<div><pre><var>${katex("N")}</var>\n<var>${katex("A_1")}</var></pre></div>`);
+		for (const text of [converter.toMarkdown(format), converter.toPlainText(format)]) {
+			expect(text).toContain("$N$\n$A_1$");
+			expect(text).not.toContain("描画結果");
+		}
+	});
+
 	test("テキストでも同じように変換する", () => {
 		const text = converter.toPlainText(statement);
 		expect(text).toContain("$N$");

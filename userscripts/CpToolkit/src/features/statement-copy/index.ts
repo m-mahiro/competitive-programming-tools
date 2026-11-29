@@ -7,7 +7,7 @@ import {h} from "@ui/element";
 import {addTooltip} from "@ui/tooltip/tooltip";
 
 const COPIED_LABEL_MS = 1500;
-const EXCLUDED_FROM_COPY = ".btn, .btn-copy, .btn-pre, .div-btn-copy, .pull-right, .cp-title-control";
+const EXCLUDED_FROM_COPY = ".btn, .btn-copy, .btn-pre, .div-btn-copy, .source-code-for-copy, .pull-right, .cp-title-control";
 
 function isSampleHeading(section: Element): boolean {
 	return isSampleTitle(statementCatalog.sampleHeadings, section.querySelector("h3")?.textContent ?? "");
@@ -22,6 +22,17 @@ function withoutControls(element: Element): HTMLElement {
 function findVisibleStatement(container: Element): Element {
 	const languages = [...container.querySelectorAll(".lang-ja, .lang-en")];
 	return languages.find((element) => getComputedStyle(element).display !== "none") ?? container;
+}
+
+/**
+ * まとめてコピーする要素。入出力例の項目があれば、その前の項目を返す。
+ * 入出力例の項目も入出力形式の欄もないページ（講座など）は、項目の外にも本文があるので、全体を返す。
+ */
+function partsToCopy(statement: Element): readonly Element[] {
+	const sections = [...statement.querySelectorAll(".part section")];
+	const firstSample = sections.findIndex(isSampleHeading);
+	if (firstSample >= 0) return sections.slice(0, firstSample);
+	return statement.querySelector(".io-style") ? sections : [statement];
 }
 
 export const statementCopy = defineFeature({
@@ -76,10 +87,8 @@ export const statementCopy = defineFeature({
 		if (title) {
 			const copyAll = (): string => {
 				// 言語の表示は起動後に切り替わるので、コピーする時点で判定する
-				const sections = [...findVisibleStatement(container).querySelectorAll(".part section")];
 				const heading = withoutControls(title).textContent?.trim() || translate("statementCopy.defaultTitle");
-				const firstSample = sections.findIndex(isSampleHeading);
-				const body = (firstSample < 0 ? sections : sections.slice(0, firstSample)).map(convert).join("\n\n");
+				const body = partsToCopy(findVisibleStatement(container)).map(convert).join("\n\n");
 				const prefix = options.format === "plain" ? heading : `# ${heading}`;
 				return `${prefix}\n\nURL: ${location.href}\n\n${body}`.trim();
 			};

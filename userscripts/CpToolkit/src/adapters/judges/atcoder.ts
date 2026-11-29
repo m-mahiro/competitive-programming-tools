@@ -4,10 +4,11 @@ import type {JudgeMounts, SampleCase} from "@application/ports/judge-site";
 import type {PageBridge} from "@application/ports/page-bridge";
 import type {HttpClient} from "@application/ports/services";
 import {pageGlobals} from "@adapters/page/globals";
+import {preText} from "@adapters/page/pre-text";
 import {JudgeSiteBase} from "./site-base";
 
 function sample(index: number, input: Element, output: Element, anchor: Element): SampleCase {
-	return {title: `Sample ${index + 1}`, input: input.textContent ?? "", output: output.textContent ?? "", anchors: [anchor]};
+	return {title: `Sample ${index + 1}`, input: preText(input), output: preText(output), anchors: [anchor]};
 }
 
 /** 見出しの次の本文を、その入力例・出力例に対応付ける。片方でも欠けていれば null。 */
@@ -34,6 +35,8 @@ function parseSamplesIn(root: Element): SampleCase[] | null {
 	}
 	if (input) return null;
 	if (samples.length) return samples;
+	// 節に分かれていて入出力形式の欄がないページは講座などで、本文のコードがサンプルに見えるので読まない。
+	if (root.querySelector(".part") && !root.querySelector(".io-style")) return samples;
 
 	// 見出しがない旧書式は、対応するセレクタで入出力を順に読む。
 	for (const {selector, container, insideIoStyle} of atcoderSampleSelectors) {
