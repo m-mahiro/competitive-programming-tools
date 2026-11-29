@@ -1,6 +1,6 @@
 <div align="center">
 <h1>CP Toolkit</h1>
-<p><strong>27の機能を1本にまとめた競技プログラミング用 UserScript</strong></p>
+<p><strong>32の機能を1本にまとめた競技プログラミング用 UserScript</strong></p>
 <p>AtCoder の入出力例を横に並べる、提出結果を通知する、「問題」タブから各問題へ移動するなど、使いたい機能だけを有効にできます。</p>
 <p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><img src="https://img.shields.io/greasyfork/v/603262?label=Greasy%20Fork&color=670000" alt="Greasy Fork の版"></a>
 <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/greasyfork/l/603262" alt="ライセンス"></a></p>
@@ -38,7 +38,7 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 </thead>
 <tbody><tr>
 <td>AtCoder&emsp;</td>
-<td>paiza の言語選択を除く26機能</td>
+<td>paiza の言語選択を除く31機能</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td>yukicoder&emsp;</td>
@@ -106,6 +106,10 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/statement-copy.md"><strong>問題文のコピー</strong></a>&emsp;</td>
 <td>問題文や制約などを項目ごとに、またはまとめてコピーできます。</td>
 </tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/string-copy.md"><strong>文字列形式でコピー</strong></a> <sub>既定で OFF</sub>&emsp;</td>
+<td>問題文のコードを引用符などで囲んで表示し、クリックでコピーできます。</td>
+</tr>
 </tbody></table>
 
 ### 4.3 提出
@@ -169,12 +173,28 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 <td>解説一覧で、各解説の本文をリンクの下に展開します。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/editorial-dropdown.md"><strong>解説のドロップダウン</strong></a>&emsp;</td>
+<td>「解説」タブから、解説のある問題の解説ページへ移動できます。</td>
+</tr>
+<tr>
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/tessoku-difficulty.md"><strong>鉄則本の難易度表示</strong></a>&emsp;</td>
 <td>『競技プログラミングの鉄則』の問題一覧に、書籍の難易度を表示します。</td>
 </tr>
-<tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/virtual-timer.md"><strong>バーチャル参加のタイマー</strong></a>&emsp;</td>
 <td>バーチャル参加の開始までの時間と、競技中の残り時間を表示します。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/first-task-button.md"><strong>最初の問題へのボタン</strong></a>&emsp;</td>
+<td>コンテスト開始時のポップアップから、最初の問題を開けます。</td>
+</tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/task-title.md"><strong>タブのタイトルにコンテスト名</strong></a>&emsp;</td>
+<td>問題ページのタイトルの先頭に、コンテスト名を追加します。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/standings-lap.md"><strong>順位表のラップタイム</strong></a>&emsp;</td>
+<td>順位表の解いた時刻の横に、直前の AC からの時間を表示します。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/clar-notifier.md"><strong>Clar の通知</strong></a>&emsp;</td>
@@ -263,6 +283,8 @@ KaTeX、Prettify、Pyodide、AtCoder Library は、版を固定して読み込�
 <li><strong>提出結果による問題の色分け</strong>: 問題一覧を開いたときと、ドロップダウンを初めて開いたときに、自分の提出一覧を全ページ順に取得します。開始から5分は取得しません。</li>
 <li><strong>問題のドロップダウン</strong>: コンテストごとに1回取得し、10日間記憶します。</li>
 <li><strong>解説の一覧表示</strong>: 画面に表示された解説だけを、0.5秒間隔で取得します。</li>
+<li><strong>解説のドロップダウン</strong>: メニューを初めて開いたときに、解説一覧を1回取得します。</li>
+<li><strong>最初の問題へのボタン</strong>: ボタンを押したときに問題一覧を取得します。記憶した一覧があれば取得しません。</li>
 <li><strong>次のコンテスト</strong>: 「次のコンテスト」を開いたときだけ取得し、1時間記憶します。</li>
 <li><strong>レーティンググラフにパフォーマンスを表示</strong>: ユーザーのページを開いたときに1回取得します。</li>
 <li><strong>Easy Test+</strong> は、提出ページで入出力例を取得します。AtCoder のコードテストで実行するときはコードと入力を送ります。</li>

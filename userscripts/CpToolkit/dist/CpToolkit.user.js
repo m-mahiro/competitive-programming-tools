@@ -3,9 +3,9 @@
 // @name:en        CP Toolkit
 // @namespace      https://github.com/nsubaru11/atcoder-java-tools/tree/main/userscripts
 // @version        3.2.0
-// @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
-// @description:en 27 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
-// @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
+// @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
+// @description:en 32 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
+// @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
 // @author         nsubaru
 // @license        MIT AND Apache-2.0 AND 0BSD
 // @homepageURL    https://github.com/nsubaru11/competitive-programming-tools/tree/main/userscripts/CpToolkit
@@ -1761,6 +1761,45 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	var contests_default = {
 		regularPrefixes: ["abc", "arc", "agc", "ahc", "past", "joi", "jag"],
 		permanentPrefixes: ["practice", "APG4b", "abs", "practice2", "typical90", "math-and-algorithm", "tessoku-book"],
+		titleSeries: [
+			{
+				prefix: "abc",
+				numbered: true,
+			},
+			{
+				prefix: "arc",
+				numbered: true,
+			},
+			{
+				prefix: "agc",
+				numbered: true,
+			},
+			{
+				prefix: "adt",
+				numbered: false,
+			},
+			{
+				prefix: "awc",
+				numbered: true,
+			},
+			{
+				prefix: "ahc",
+				numbered: true,
+			},
+			{
+				prefix: "past",
+				numbered: true,
+			},
+			{
+				prefix: "joi",
+				numbered: false,
+			},
+			{
+				prefix: "jag",
+				numbered: false,
+			},
+		],
+		lapExcludedPrefixes: ["ahc"],
 		maxTabsAtOnce: 20,
 		taskCacheDays: 10,
 		latest: {
@@ -4439,6 +4478,7 @@ a:focus > .cp-settings-entry {
 			submissions: "^/contests/[^/]+/submissions(/me)?/?(\\?|$)",
 			submissionDetail: "^/contests/[^/]+/submissions/\\d+",
 			editorial: "^/contests/[^/]+/(tasks/[^/?#]+/)?editorial/?(\\?|$)",
+			standings: "^/contests/[^/]+/standings(/virtual)?/?(\\?|$)",
 			virtual: "^/contests/[^/]+/virtual/?(\\?|$)",
 			user: "^/users/[^/?#]+/?(\\?(?!.*graph=(rank|dist)).*)?$",
 		},
@@ -4664,6 +4704,21 @@ a:focus > .cp-settings-entry {
 		"statementCopy.copyAll": "Copy All",
 		"statementCopy.copied": "Copied!",
 		"statementCopy.defaultTitle": "Task",
+		"stringCopy.title": "Copy as string",
+		"stringCopy.description":
+			"Show inline code in task statements with quotes or other wrappers, and copy it with a click.",
+		"stringCopy.numberStyle": "Wrapper for numbers",
+		"stringCopy.characterStyle": "Wrapper for single characters",
+		"stringCopy.stringStyle": "Wrapper for other strings",
+		"stringCopy.none": "None",
+		"stringCopy.single": "Single quotes (')",
+		"stringCopy.double": 'Double quotes (")',
+		"stringCopy.mixed": `' for one digit, " otherwise`,
+		"stringCopy.custom": "Custom",
+		"stringCopy.customBefore": "Custom prefix",
+		"stringCopy.customAfter": "Custom suffix",
+		"stringCopy.clickToCopy": "Copy on click",
+		"stringCopy.hint": "Click to copy",
 		"efficientLayout.title": "Side-by-side samples",
 		"efficientLayout.description":
 			"Show samples side by side, with each pair's width fitted to its contents automatically.",
@@ -4760,6 +4815,22 @@ a:focus > .cp-settings-entry {
 		"taskDropdown.tabLimit": "Note: up to {count} tabs can be opened at once.",
 		"editorialList.title": "All editorials",
 		"editorialList.description": "Read editorials directly below their links on the editorials page.",
+		"editorialDropdown.title": "Editorial dropdown",
+		"editorialDropdown.description":
+			"Open the editorial page of a task that has editorials from the Editorial tab.",
+		"editorialDropdown.all": "All editorials",
+		"editorialDropdown.loading": "Loading...",
+		"editorialDropdown.loadFailed": "(Failed to load)",
+		"firstTaskButton.title": "First task button",
+		"firstTaskButton.description":
+			"Add a button that opens the first task to the popup shown when a contest starts.",
+		"firstTaskButton.open": "Open the first task",
+		"firstTaskButton.failed": "Could not open the task",
+		"taskTitle.title": "Contest name in the tab title",
+		"taskTitle.description": 'Prefix task page titles with a contest name such as "ABC486".',
+		"taskTitle.series": "Contests (comma-separated contest ID prefixes)",
+		"standingsLap.title": "Lap times in standings",
+		"standingsLap.description": "Show the time since the previous AC next to each solve time in the standings.",
 		"variableHover.title": "Highlight hovered variables and numbers",
 		"variableHover.description":
 			"Hover over a variable or number in a formula to highlight matching occurrences in the same task.",
@@ -4959,6 +5030,20 @@ a:focus > .cp-settings-entry {
 		"statementCopy.copyAll": "Copy All",
 		"statementCopy.copied": "Copied!",
 		"statementCopy.defaultTitle": "問題",
+		"stringCopy.title": "文字列形式でコピー",
+		"stringCopy.description": "問題文のコードを引用符などで囲んで表示し、クリックでコピーできるようにします。",
+		"stringCopy.numberStyle": "数値の囲み方",
+		"stringCopy.characterStyle": "1文字の囲み方",
+		"stringCopy.stringStyle": "そのほかの文字列の囲み方",
+		"stringCopy.none": "そのまま",
+		"stringCopy.single": "シングルクォーテーション（'）",
+		"stringCopy.double": 'ダブルクォーテーション（"）',
+		"stringCopy.mixed": `1桁は '、ほかは "`,
+		"stringCopy.custom": "カスタム",
+		"stringCopy.customBefore": "カスタムで前に付ける文字列",
+		"stringCopy.customAfter": "カスタムで後ろに付ける文字列",
+		"stringCopy.clickToCopy": "クリックでコピーする",
+		"stringCopy.hint": "クリックでコピー",
 		"efficientLayout.title": "サンプルの横並び",
 		"efficientLayout.description": "入出力例を横に並べ、幅は内容に合わせて自動で決めます。",
 		"efficientLayout.widthMode": "サンプル1組の幅の決め方",
@@ -5051,6 +5136,20 @@ a:focus > .cp-settings-entry {
 		"taskDropdown.tabLimit": "※一度に開けるタブは {count} 個までです。",
 		"editorialList.title": "解説の一覧表示",
 		"editorialList.description": "解説一覧で、各解説の本文をリンクの下に展開します。",
+		"editorialDropdown.title": "解説のドロップダウン",
+		"editorialDropdown.description": "「解説」タブから、解説のある問題の解説ページへ移動できます。",
+		"editorialDropdown.all": "解説一覧",
+		"editorialDropdown.loading": "読み込み中...",
+		"editorialDropdown.loadFailed": "（読み込み失敗）",
+		"firstTaskButton.title": "最初の問題へのボタン",
+		"firstTaskButton.description": "コンテスト開始時のポップアップに、最初の問題を開くボタンを追加します。",
+		"firstTaskButton.open": "最初の問題を開く",
+		"firstTaskButton.failed": "問題を開けませんでした",
+		"taskTitle.title": "タブのタイトルにコンテスト名",
+		"taskTitle.description": "問題ページのタイトルの先頭に、「ABC486」などのコンテスト名を追加します。",
+		"taskTitle.series": "対象のコンテスト（コンテスト ID の先頭をカンマで区切る）",
+		"standingsLap.title": "順位表のラップタイム",
+		"standingsLap.description": "順位表の解いた時刻の横に、直前の AC からの時間を表示します。",
 		"variableHover.title": "ホバーした変数と数値の強調",
 		"variableHover.description":
 			"数式の変数や数値にマウスカーソルを重ねると、同じ問題内の同じ変数・数値を強調します。",
@@ -9221,7 +9320,7 @@ ${inner}
 		const getContestTasks = () => {
 			contestTasks ??= loadTasks().catch(() => null);
 			contestTasks.then((tasks) => {
-				if (tasks === null) contestTasks = null;
+				if (!tasks?.length) contestTasks = null;
 			});
 			return contestTasks;
 		};
@@ -10876,6 +10975,103 @@ summary {
 		},
 	});
 
+	// CpToolkit/src/ui/dropdown/tab-menu.css
+	var tab_menu_default = `.cp-tab-menu {
+	max-height: 70vh;
+	overflow: visible auto;
+}
+`;
+
+	// CpToolkit/src/ui/dropdown/tab-menu.ts
+	function attachTabMenu(tab, menuClass) {
+		injectStyle(tab_menu_default);
+		tab.append(h("span", {className: "caret"}));
+		const menu = h("ul", {className: `dropdown-menu cp-tab-menu ${menuClass}`});
+		const item = tab.parentElement;
+		item?.classList.add("dropdown");
+		item?.append(menu);
+		item?.addEventListener("mouseenter", () => item.classList.add("open"));
+		item?.addEventListener("mouseleave", () => item.classList.remove("open"));
+		return menu;
+	}
+
+	// CpToolkit/src/features/editorial-dropdown/editorial-index.ts
+	var TASK_HEADINGS = "#main-container > div.row > div:nth-child(2) > h3";
+
+	function parseEditorialIndex(html) {
+		const page = new DOMParser().parseFromString(html, "text/html");
+		return [...page.querySelectorAll(TASK_HEADINGS)].flatMap((heading) => {
+			const href = heading.querySelector('a[href*="/tasks/"]')?.getAttribute("href");
+			const taskId = href?.split("?")[0]?.split("/").at(-1);
+			if (!taskId || !heading.nextElementSibling?.querySelector("li")) return [];
+			return [{taskId, title: heading.textContent?.trim() || taskId}];
+		});
+	}
+
+	// CpToolkit/src/features/editorial-dropdown/index.ts
+	var LANGUAGE_PARAMETERS = ["lang", "editorialLang"];
+
+	function languageQuery() {
+		const current = new URLSearchParams(location.search);
+		const query = new URLSearchParams(
+			LANGUAGE_PARAMETERS.flatMap((name) => {
+				const value = current.get(name);
+				return value === null ? [] : [[name, value]];
+			}),
+		).toString();
+		return query === "" ? "" : `?${query}`;
+	}
+
+	function menuLink(href, text) {
+		return h("li", {}, h("a", {href, textContent: text}));
+	}
+
+	var editorialDropdown = defineFeature({
+		id: "editorial-dropdown",
+		title: "editorialDropdown.title",
+		description: "editorialDropdown.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:contest"],
+		phase: "ready",
+		options: {},
+		start({site, translate}) {
+			const contestId = contestIdOf(location.pathname);
+			const editorialPath = `/contests/${contestId}/editorial`;
+			const tab = [...document.querySelectorAll("#contest-nav-tabs a")].find((link) =>
+				link.getAttribute("href")?.split("?")[0]?.endsWith(editorialPath),
+			);
+			if (!contestId || !tab) return;
+			const query = languageQuery();
+			const menu = attachTabMenu(tab, "cp-editorial-menu");
+			const status = h("li", {className: "dropdown-header"});
+			menu.append(menuLink(`${editorialPath}${query}`, translate("editorialDropdown.all")), status);
+			const load = async () => {
+				const response = await site.send({url: `${editorialPath}${query}`});
+				if (response.status !== 200) throw new Error(`Failed to load ${editorialPath}`);
+				const tasks = parseEditorialIndex(response.text);
+				status.remove();
+				if (tasks.length === 0) return;
+				menu.append(
+					h("li", {className: "divider"}),
+					...tasks.map(({taskId, title}) => {
+						return menuLink(`/contests/${contestId}/tasks/${taskId}/editorial${query}`, title);
+					}),
+				);
+			};
+			let requested = false;
+			tab.parentElement?.addEventListener("mouseenter", () => {
+				if (requested) return;
+				requested = true;
+				status.textContent = translate("editorialDropdown.loading");
+				load().catch(() => {
+					status.textContent = translate("editorialDropdown.loadFailed");
+					requested = false;
+				});
+			});
+		},
+	});
+
 	// CpToolkit/src/features/editorial-list/index.ts
 	var EDITORIAL_LINK_PATTERN = /\/contests\/[^/]+\/editorial\/\d+$/;
 	var EDITORIAL_BODY = "#main-container > div.row > div:nth-child(2)";
@@ -11072,6 +11268,83 @@ ${efficient_layout_default}`);
 					row.style.width = `calc(var(--cp-sample-width) * ${row.children.length})`;
 				else row.style.setProperty("--cp-sample-count", String(row.children.length));
 			}
+		},
+	});
+
+	// CpToolkit/src/features/first-task-button/first-task-button.css
+	var first_task_button_default = `/* AC の色の仲間で、白い文字が読める濃い緑にする(コントラスト比 5.1:1) */
+.cp-first-task.btn-success {
+	border-color: #2e7d32;
+	background-color: #2e7d32;
+}
+
+.cp-first-task.btn-success:hover,
+.cp-first-task.btn-success:focus,
+.cp-first-task.btn-success:active {
+	border-color: #1b5e20;
+	background-color: #1b5e20;
+}
+
+.cp-first-task-failure {
+	margin-right: 10px;
+	color: #a94442;
+}
+`;
+
+	// CpToolkit/src/features/first-task-button/index.ts
+	var START_FOOTER = "#modal-contest-start .modal-footer";
+	var USER_MENU_LINKS = "#navbar-collapse .navbar-right > li > a";
+	var GUEST_PATTERN = /\(Guest\)\s*$/;
+
+	function isGuest() {
+		return [...document.querySelectorAll(USER_MENU_LINKS)].some((link) =>
+			GUEST_PATTERN.test(link.textContent ?? ""),
+		);
+	}
+
+	var firstTaskButton = defineFeature({
+		id: "first-task-button",
+		title: "firstTaskButton.title",
+		description: "firstTaskButton.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:contest"],
+		phase: "ready",
+		options: {},
+		live: true,
+		start({contestTasks, page, translate}) {
+			const footer = document.querySelector(START_FOOTER);
+			if (!footer || !page.isLoggedIn() || isGuest())
+				return () => {
+					return;
+				};
+			const style = injectStyle(first_task_button_default);
+			const failure = h("span", {
+				className: "cp-first-task-failure",
+				textContent: translate("firstTaskButton.failed"),
+				hidden: true,
+			});
+			const button = h("button", {
+				type: "button",
+				className: "btn btn-success cp-first-task",
+				textContent: translate("firstTaskButton.open"),
+			});
+			const open = async () => {
+				button.disabled = true;
+				failure.hidden = true;
+				const first = (await contestTasks())?.[0];
+				button.disabled = false;
+				if (first) location.assign(first.url);
+				else failure.hidden = false;
+			};
+			button.addEventListener("click", () => void open());
+			footer.prepend(failure);
+			footer.append(button);
+			return () => {
+				failure.remove();
+				button.remove();
+				style.remove();
+			};
 		},
 	});
 
@@ -12830,6 +13103,124 @@ ${efficient_layout_default}`);
 		},
 	});
 
+	// CpToolkit/src/domain/contest/laps.ts
+	var ELAPSED_PATTERN = /^(\d+):(\d{2})$/;
+
+	function parseElapsed(text) {
+		const match = ELAPSED_PATTERN.exec(text);
+		return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+	}
+
+	function formatElapsed(seconds) {
+		return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+	}
+
+	function lapTimes(solvedAt) {
+		const order = solvedAt
+			.flatMap((time, index) => (time === null ? [] : [{time, index}]))
+			.toSorted((a, b) => a.time - b.time);
+		const laps = solvedAt.map(() => null);
+		let previous = 0;
+		for (const {time, index} of order) {
+			laps[index] = time - previous;
+			previous = time;
+		}
+		return laps;
+	}
+
+	// CpToolkit/src/features/standings-lap/standings-lap.css
+	var standings_lap_default = `.cp-lap {
+	margin-left: 4px;
+	color: #777;
+	font-weight: normal;
+	white-space: nowrap;
+}
+`;
+
+	// CpToolkit/src/features/standings-lap/index.ts
+	var ROWS = "#standings-tbody tr:not(.standings-fa):not(.standings-statistics)";
+	var LAP_CLASS = "cp-lap";
+	var UPDATE_DELAY_MS = 100;
+
+	function timeParagraphs(row) {
+		return [...row.querySelectorAll("td.standings-result")].slice(1).flatMap((cell) => {
+			const paragraph = [...cell.querySelectorAll("p")].at(-1);
+			return paragraph ? [paragraph] : [];
+		});
+	}
+
+	function solvedAt(paragraph) {
+		const texts = [...paragraph.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE);
+		return parseElapsed(
+			texts
+				.map((node) => node.textContent ?? "")
+				.join("")
+				.trim(),
+		);
+	}
+
+	function showLap(paragraph, lap) {
+		const shown = paragraph.querySelector(`.${LAP_CLASS}`);
+		if (lap === null) {
+			shown?.remove();
+			return;
+		}
+		const text = `(${formatElapsed(lap)})`;
+		if (!shown) paragraph.append(h("span", {className: LAP_CLASS, textContent: text}));
+		else if (shown.textContent !== text) shown.textContent = text;
+	}
+
+	function showLaps() {
+		for (const row of document.querySelectorAll(ROWS)) {
+			const paragraphs = timeParagraphs(row);
+			const laps = lapTimes(paragraphs.map(solvedAt));
+			paragraphs.forEach((paragraph, index) => showLap(paragraph, laps[index] ?? null));
+		}
+	}
+
+	var standingsLap = defineFeature({
+		id: "standings-lap",
+		title: "standingsLap.title",
+		description: "standingsLap.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:standings"],
+		phase: "ready",
+		options: {},
+		live: true,
+		start() {
+			const contestId = contestIdOf(location.pathname);
+			const excluded = contestCatalog.lapExcludedPrefixes.some((prefix) => contestId?.startsWith(prefix));
+			if (excluded)
+				return () => {
+					return;
+				};
+			const style = injectStyle(standings_lap_default);
+			let timer;
+			const schedule = () => {
+				if (timer !== undefined) return;
+				timer = setTimeout(() => {
+					timer = undefined;
+					showLaps();
+					observer.takeRecords();
+				}, UPDATE_DELAY_MS);
+			};
+			const observer = new MutationObserver(schedule);
+			observer.observe(document.getElementById("main-container") ?? document.body, {
+				childList: true,
+				subtree: true,
+				characterData: true,
+			});
+			schedule();
+			return () => {
+				observer.disconnect();
+				clearTimeout(timer);
+				for (const lap of document.querySelectorAll(`.${LAP_CLASS}`)) lap.remove();
+				style.remove();
+			};
+		},
+	});
+
 	// CpToolkit/src/features/statement-copy/index.ts
 	var COPIED_LABEL_MS = 1500;
 	var EXCLUDED_FROM_COPY =
@@ -13131,6 +13522,134 @@ ${statement_highlight_default}`);
 			return () => {
 				observer.disconnect();
 				clearTimeout(timer);
+				style.remove();
+			};
+		},
+	});
+
+	// CpToolkit/src/domain/statement/quote.ts
+	var NUMBER_PATTERN3 = /^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/;
+	var NONE = {before: "", after: ""};
+	var SINGLE = {before: "'", after: "'"};
+	var DOUBLE = {before: '"', after: '"'};
+
+	function textKindOf(text) {
+		if (NUMBER_PATTERN3.test(text)) return "number";
+		return text.length === 1 && text.charCodeAt(0) < 128 ? "character" : "string";
+	}
+
+	function wrapperOf(text, styles, custom) {
+		switch (styles[textKindOf(text)]) {
+			case "none":
+				return NONE;
+			case "single":
+				return SINGLE;
+			case "double":
+				return DOUBLE;
+			case "mixed":
+				return /^\d$/.test(text) ? SINGLE : DOUBLE;
+			case "custom":
+				return custom;
+		}
+	}
+
+	// CpToolkit/src/features/string-copy/string-copy.css
+	var string_copy_default = `.cp-string::before {
+	content: attr(data-cp-before);
+}
+
+.cp-string::after {
+	content: attr(data-cp-after);
+}
+
+.cp-string-clickable {
+	cursor: pointer;
+}
+
+.cp-string-clickable:hover {
+	outline: 1px dashed rgba(0, 0, 0, .35);
+	outline-offset: 2px;
+}
+
+.cp-string-copied,
+.cp-string-copied:hover {
+	outline: 2px solid #2e7d32;
+	outline-offset: 2px;
+}
+`;
+
+	// CpToolkit/src/features/string-copy/index.ts
+	var CODES = "#task-statement code";
+	var CLASS = "cp-string";
+	var CLICKABLE_CLASS = "cp-string-clickable";
+	var COPIED_CLASS = "cp-string-copied";
+	var COPIED_MS = 500;
+	var CHOICES = [
+		{value: "none", label: "stringCopy.none"},
+		{value: "single", label: "stringCopy.single"},
+		{value: "double", label: "stringCopy.double"},
+		{value: "custom", label: "stringCopy.custom"},
+	];
+	var NUMBER_CHOICES = [...CHOICES, {value: "mixed", label: "stringCopy.mixed"}];
+
+	function isInlineText(code) {
+		return !code.closest("pre") && !code.querySelector(".katex, var") && (code.textContent ?? "") !== "";
+	}
+
+	var stringCopy = defineFeature({
+		id: "string-copy",
+		title: "stringCopy.title",
+		description: "stringCopy.description",
+		category: "category.statement",
+		defaultEnabled: false,
+		routes: ["atcoder:task"],
+		phase: "ready",
+		options: {
+			numberStyle: option.select("none", "stringCopy.numberStyle", NUMBER_CHOICES),
+			characterStyle: option.select("single", "stringCopy.characterStyle", CHOICES),
+			stringStyle: option.select("double", "stringCopy.stringStyle", CHOICES),
+			customBefore: option.text("", "stringCopy.customBefore"),
+			customAfter: option.text("", "stringCopy.customAfter"),
+			clickToCopy: option.boolean(true, "stringCopy.clickToCopy"),
+		},
+		live: true,
+		start({options, clipboard, translate}) {
+			const style = injectStyle(string_copy_default);
+			const controller = new AbortController();
+			const styles = {
+				number: options.numberStyle,
+				character: options.characterStyle,
+				string: options.stringStyle,
+			};
+			const custom = {before: options.customBefore, after: options.customAfter};
+			const codes = [...document.querySelectorAll(CODES)].filter(isInlineText);
+			for (const code of codes) {
+				const {before, after} = wrapperOf(code.textContent ?? "", styles, custom);
+				code.classList.add(CLASS);
+				code.dataset["cpBefore"] = before;
+				code.dataset["cpAfter"] = after;
+				if (!options.clickToCopy) continue;
+				code.classList.add(CLICKABLE_CLASS);
+				code.title = translate("stringCopy.hint");
+				code.addEventListener(
+					"click",
+					() => {
+						if (getSelection()?.isCollapsed === false) return;
+						clipboard.write(`${before}${code.textContent ?? ""}${after}`);
+						code.classList.add(COPIED_CLASS);
+						setTimeout(() => code.classList.remove(COPIED_CLASS), COPIED_MS);
+					},
+					{signal: controller.signal},
+				);
+			}
+			return () => {
+				controller.abort();
+				for (const code of codes) {
+					if (code.classList.contains(CLICKABLE_CLASS)) code.removeAttribute("title");
+					code.classList.remove(CLASS, CLICKABLE_CLASS, COPIED_CLASS);
+					delete code.dataset["cpBefore"];
+					delete code.dataset["cpAfter"];
+				}
 				style.remove();
 			};
 		},
@@ -13520,12 +14039,7 @@ button.primary {
 	}
 
 	// CpToolkit/src/features/task-dropdown/task-dropdown.css
-	var task_dropdown_default = `.cp-task-menu {
-	max-height: 70vh;
-	overflow: visible auto;
-}
-
-.cp-task-menu label {
+	var task_dropdown_default = `.cp-task-menu label {
 	width: 100%;
 	margin: 0;
 	padding: 3px 20px;
@@ -13556,14 +14070,7 @@ button.primary {
 		tab.setAttribute("role", "button");
 		tab.setAttribute("aria-haspopup", "true");
 		tab.setAttribute("aria-expanded", "false");
-		tab.append(h("span", {className: "caret"}));
-		const menu = h("ul", {className: "dropdown-menu cp-task-menu"});
-		const item = tab.parentElement;
-		item?.classList.add("dropdown");
-		item?.append(menu);
-		item?.addEventListener("mouseenter", () => item.classList.add("open"));
-		item?.addEventListener("mouseleave", () => item.classList.remove("open"));
-		return menu;
+		return attachTabMenu(tab, "cp-task-menu");
 	}
 
 	function createNewTabToggle(state, translate) {
@@ -13755,6 +14262,55 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 		},
 	});
 
+	// CpToolkit/src/domain/contest/title.ts
+	function parseSeriesList(text) {
+		return text
+			.toLowerCase()
+			.split(/[,、\s]+/)
+			.filter((prefix) => prefix !== "");
+	}
+
+	function contestLabelOf(contestId, targets, series) {
+		const id = contestId.toLowerCase();
+		const prefix = targets.find((target) => id.startsWith(target));
+		if (prefix === undefined) return null;
+		const numbered = series.some((entry) => entry.prefix === prefix && entry.numbered);
+		const number = numbered ? (/^\d*/.exec(id.slice(prefix.length))?.[0] ?? "") : "";
+		return `${prefix}${number}`.toUpperCase();
+	}
+
+	// CpToolkit/src/features/task-title/index.ts
+	var DEFAULT_SERIES = contestCatalog.titleSeries.map(({prefix}) => prefix).join(", ");
+	var taskTitle = defineFeature({
+		id: "task-title",
+		title: "taskTitle.title",
+		description: "taskTitle.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:task"],
+		phase: "ready",
+		options: {
+			series: option.text(DEFAULT_SERIES, "taskTitle.series"),
+		},
+		live: true,
+		start({options}) {
+			const contestId = contestIdOf(location.pathname);
+			const label = contestId
+				? contestLabelOf(contestId, parseSeriesList(options.series), contestCatalog.titleSeries)
+				: null;
+			const original = document.title;
+			if (label === null || original.startsWith(`${label} `))
+				return () => {
+					return;
+				};
+			const titled = `${label} ${original}`;
+			document.title = titled;
+			return () => {
+				if (document.title === titled) document.title = original;
+			};
+		},
+	});
+
 	// CpToolkit/src/features/tessoku-difficulty/index.ts
 	var TASK_LIST = "#main-container > div.row > div:nth-child(2)";
 	var tessokuDifficulty = defineFeature({
@@ -13847,7 +14403,7 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 	// CpToolkit/src/features/variable-hover/index.ts
 	var VARIABLES = ".katex-html .mathnormal";
 	var LEAVES = ".katex-html .mord";
-	var NUMBER_PATTERN3 = /^\d+(\.\d+)?$/;
+	var NUMBER_PATTERN4 = /^\d+(\.\d+)?$/;
 	var HIGHLIGHT_CLASS = "cp-variable";
 	var PINNED_CLASS = "cp-variable-pinned";
 
@@ -13861,7 +14417,7 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 	}
 
 	function isNumberLeaf(element) {
-		return isPlainLeaf(element) && NUMBER_PATTERN3.test(element.textContent ?? "");
+		return isPlainLeaf(element) && NUMBER_PATTERN4.test(element.textContent ?? "");
 	}
 
 	function containerOf(leaf) {
@@ -14201,6 +14757,7 @@ ${wide_layout_default}`);
 		statementHighlight,
 		variableHover,
 		statementCopy,
+		stringCopy,
 		efficientLayout,
 		submissionQuery,
 		submissionShortcuts,
@@ -14213,10 +14770,14 @@ ${wide_layout_default}`);
 		taskDropdown,
 		taskStatus,
 		editorialList,
+		editorialDropdown,
 		topLinks,
 		latestContests,
 		contestCalendar,
 		virtualTimer,
+		firstTaskButton,
+		taskTitle,
+		standingsLap,
 		tessokuDifficulty,
 		ratingGraph,
 		localRunner,

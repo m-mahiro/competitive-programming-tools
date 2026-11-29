@@ -47,6 +47,9 @@ CP Toolkit と機能が重ならないので、そのまま併用できます。
 | 問題のドロップダウン                     | [AtCoder Listing Tasks](https://github.com/luuguas/AtCoderListingTasks)、[AtCoder Dropdown Tasks](https://greasyfork.org/scripts/529085)、[atcoder_all_open](https://greasyfork.org/scripts/387471)                                                                                                |
 | 提出結果による問題の色分け               | [atcoder-tasks-page-colorize-during-contests](https://greasyfork.org/scripts/426049)、[atcoder-tasks-page-colorizer](https://greasyfork.org/scripts/380404)                                                                                                                                        |
 | 解説の一覧表示                           | [View All Editorials(解説ぜんぶ見る)](https://greasyfork.org/scripts/416554)                                                                                                                                                                                                                       |
+| 解説のドロップダウン                     | [atcoder_editorial_dropdown](https://greasyfork.org/scripts/591099)                                                                                                                                                                                                                                |
+| タブのタイトルにコンテスト名             | [AtCoder Title Changer](https://greasyfork.org/scripts/544199)                                                                                                                                                                                                                                     |
+| 順位表のラップタイム                     | [Atcoder AC Submission Duration](https://greasyfork.org/scripts/500705)                                                                                                                                                                                                                            |
 | トップページのコンテスト一覧             | [Add a link to the AtCoder contest description](https://greasyfork.org/scripts/579801)                                                                                                                                                                                                             |
 | 次のコンテスト                           | [AtCoder-RedirectRecentABC](https://greasyfork.org/scripts/508772)、[AtCoder AWC Tab](https://greasyfork.org/scripts/566748)                                                                                                                                                                       |
 | カレンダーへの登録                       | [AtCoder-Google-Calender](https://greasyfork.org/scripts/390758)                                                                                                                                                                                                                                   |
@@ -58,11 +61,12 @@ CP Toolkit と機能が重ならないので、そのまま併用できます。
 
 次の機能は最初からオフなので、そのままなら右の列のスクリプトと併用できます。オンにするときは、右の列のスクリプトを無効にしてください。
 
-| CP Toolkit の機能 | 同じ機能を持つスクリプト                                          | 補足                                                                 |
-|-------------------|-------------------------------------------------------------------|----------------------------------------------------------------------|
-| Easy Test+        | [AtCoder Easy Test v2](https://greasyfork.org/scripts/433152)     | 同時に有効にするとボタンが重なるので、どちらか片方を使ってください。 |
-| サンプルの横並び  | [AtCoder Efficient Layout](https://greasyfork.org/scripts/453117) |                                                                      |
-| 提出の予約        | [AtCoder Submission Timer](https://greasyfork.org/scripts/451696) |                                                                      |
+| CP Toolkit の機能  | 同じ機能を持つスクリプト                                            | 補足                                                                 |
+|--------------------|---------------------------------------------------------------------|----------------------------------------------------------------------|
+| Easy Test+         | [AtCoder Easy Test v2](https://greasyfork.org/scripts/433152)       | 同時に有効にするとボタンが重なるので、どちらか片方を使ってください。 |
+| サンプルの横並び   | [AtCoder Efficient Layout](https://greasyfork.org/scripts/453117)   |                                                                      |
+| 提出の予約         | [AtCoder Submission Timer](https://greasyfork.org/scripts/451696)   |                                                                      |
+| 文字列形式でコピー | [AtCoder Quote & Click Copy](https://greasyfork.org/scripts/564928) |                                                                      |
 
 ### 乗り換えるとき
 

@@ -2,6 +2,21 @@
 regularPrefixes: [abc, arc, agc, ahc, past, joi, jag]
 permanentPrefixes: [practice, APG4b, abs, practice2, typical90, math-and-algorithm, tessoku-book]
 
+# タブのタイトルに足すコンテスト名。ID の先頭がシリーズ名のコンテストが対象で、numbered は番号まで付ける
+titleSeries:
+  - {prefix: abc, numbered: true}
+  - {prefix: arc, numbered: true}
+  - {prefix: agc, numbered: true}
+  - {prefix: adt, numbered: false}
+  - {prefix: awc, numbered: true}
+  - {prefix: ahc, numbered: true}
+  - {prefix: past, numbered: true}
+  - {prefix: joi, numbered: false}
+  - {prefix: jag, numbered: false}
+
+# 順位表のラップタイムを出さないコンテスト(ID の先頭)。ヒューリスティックは、AC の間隔に意味がない
+lapExcludedPrefixes: [ahc]
+
 # 一度に開けるタブの上限
 maxTabsAtOnce: 20
 

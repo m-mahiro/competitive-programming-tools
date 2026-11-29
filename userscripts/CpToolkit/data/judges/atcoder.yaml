@@ -19,6 +19,7 @@ routes:
   submissions: '^/contests/[^/]+/submissions(/me)?/?(\?|$)'
   submissionDetail: '^/contests/[^/]+/submissions/\d+'
   editorial: '^/contests/[^/]+/(tasks/[^/?#]+/)?editorial/?(\?|$)'
+  standings: '^/contests/[^/]+/standings(/virtual)?/?(\?|$)'
   virtual: '^/contests/[^/]+/virtual/?(\?|$)'
   user: '^/users/[^/?#]+/?(\?(?!.*graph=(rank|dist)).*)?$'
 

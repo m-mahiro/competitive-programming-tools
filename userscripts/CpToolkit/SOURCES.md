@@ -10,7 +10,7 @@ CP Toolkit の機能の出典をまとめます。各機能は元のスクリプ
 | 参照 | 類似する公開スクリプト。動作や実装を読み比べました。                                                       |
 | 独自 | 手本がありません。                                                                                         |
 
-作者とライセンスの欄は Greasy Fork と GitHub の表記です(2026-11-01 に確認)。「記載なし」は表記がないもの、「不明」は確認できなかったものです。模倣と参照ではコードを含めないので、配布物のライセンスには影響しません。
+作者とライセンスの欄は Greasy Fork と GitHub の表記です(2026-11-01 に確認。文字列形式でコピー、解説のドロップダウン、タブのタイトルにコンテスト名、順位表のラップタイムは 2026-11-30)。「記載なし」は表記がないもの、「不明」は確認できなかったものです。模倣と参照ではコードを含めないので、配布物のライセンスには影響しません。
 
 ## 機能ごとの出典
 
@@ -35,6 +35,7 @@ CP Toolkit の機能の出典をまとめます。各機能は元のスクリプ
 | 問題文のコピー             | 移植 | [AtCoder Markdown Copier](https://greasyfork.org/scripts/580283)                                                                                                                          | nsubaru                    | MIT        |
 |                            | 模倣 | [AtCoder Question Copier](https://greasyfork.org/scripts/597743)(テキスト形式)                                                                                                            | Yuki Takemura (Twil3akine) | MIT        |
 |                            | 模倣 | [AtCoderProblemCopier](https://greasyfork.org/scripts/565854)(別行立ての数式を `$$` で囲む)                                                                                               | LIama                      | MIT        |
+| 文字列形式でコピー         | 模倣 | [AtCoder Quote & Click Copy](https://greasyfork.org/scripts/564928)                                                                                                                       | Not_Leonian                | MIT        |
 | サンプルの横並び           | 模倣 | [AtCoder Efficient Layout](https://greasyfork.org/scripts/453117)                                                                                                                         | magurofly                  | CC0-1.0    |
 
 ### 提出
@@ -64,11 +65,15 @@ CP Toolkit の機能の出典をまとめます。各機能は元のスクリプ
 | 提出結果による問題の色分け   | 模倣 | [atcoder-tasks-page-colorize-during-contests](https://greasyfork.org/scripts/426049)   | iilj           | MIT        |
 |                              | 参照 | [atcoder-tasks-page-colorizer](https://greasyfork.org/scripts/380404)                  | keymoon        | MIT        |
 | 解説の一覧表示               | 模倣 | [View All Editorials(解説ぜんぶ見る)](https://greasyfork.org/scripts/416554)           | w0mbat         | 記載なし   |
+| 解説のドロップダウン         | 模倣 | [atcoder_editorial_dropdown](https://greasyfork.org/scripts/591099)                    | tb158          | 記載なし   |
 | トップページのコンテスト一覧 | 模倣 | [Add a link to the AtCoder contest description](https://greasyfork.org/scripts/579801) | kirameku       | MIT        |
 | 次のコンテスト               | 模倣 | [AtCoder-RedirectRecentABC](https://greasyfork.org/scripts/508772)                     | PenguinCabinet | MIT        |
 |                              | 模倣 | [AtCoder AWC Tab](https://greasyfork.org/scripts/566748)                               | e6nlaq         | MIT        |
 | カレンダーへの登録           | 模倣 | [AtCoder-Google-Calender](https://greasyfork.org/scripts/390758)                       | penicillin0    | MIT        |
 | バーチャル参加のタイマー     | 模倣 | [AtCoderVirtualTimer](https://github.com/ocha98/AtCoderVirtualTimer)                   | ocha98         | MIT        |
+| 最初の問題へのボタン         | 独自 | なし                                                                                   | なし           | なし       |
+| タブのタイトルにコンテスト名 | 模倣 | [AtCoder Title Changer](https://greasyfork.org/scripts/544199)                         | ぱるま         | MIT        |
+| 順位表のラップタイム         | 模倣 | [Atcoder AC Submission Duration](https://greasyfork.org/scripts/500705)                | oginoshikibu   | MIT        |
 | 鉄則本の難易度表示           | 模倣 | [tessoku_display_difficulty](https://greasyfork.org/scripts/453352)                    | kuma807        | 記載なし   |
 
 鉄則本の難易度の値は、書籍「競技プログラミングの鉄則」を出典とします。

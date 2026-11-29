@@ -1,9 +1,12 @@
 import {type Guard, isNumber, isObjectOf} from "@domain/validation/guards";
 import type {LatestContestCatalog} from "./latest";
+import type {TitleSeries} from "./title";
 
 export type ContestCatalog = {
 	readonly regularPrefixes: readonly string[];
 	readonly permanentPrefixes: readonly string[];
+	readonly titleSeries: readonly TitleSeries[];
+	readonly lapExcludedPrefixes: readonly string[];
 	readonly maxTabsAtOnce: number;
 	readonly taskCacheDays: number;
 	readonly latest: LatestContestCatalog;

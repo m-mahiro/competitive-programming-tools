@@ -86,9 +86,9 @@ export function createServices(
 	};
 	const getContestTasks = (): Promise<readonly ContestTask[] | null> => {
 		contestTasks ??= loadTasks().catch(() => null);
-		// 取得に失敗したら、次に使うときに取り直す
+		// 取得に失敗するか、開始の前で一覧が空だったら、次に使うときに取り直す
 		void contestTasks.then((tasks) => {
-			if (tasks === null) contestTasks = null;
+			if (!tasks?.length) contestTasks = null;
 		});
 		return contestTasks;
 	};

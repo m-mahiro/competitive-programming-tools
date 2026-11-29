@@ -76,6 +76,21 @@ statementCopy.copyAll: Copy All
 statementCopy.copied: 'Copied!'
 statementCopy.defaultTitle: Task
 
+stringCopy.title: Copy as string
+stringCopy.description: Show inline code in task statements with quotes or other wrappers, and copy it with a click.
+stringCopy.numberStyle: Wrapper for numbers
+stringCopy.characterStyle: Wrapper for single characters
+stringCopy.stringStyle: Wrapper for other strings
+stringCopy.none: None
+stringCopy.single: Single quotes (')
+stringCopy.double: Double quotes (")
+stringCopy.mixed: "' for one digit, \" otherwise"
+stringCopy.custom: Custom
+stringCopy.customBefore: Custom prefix
+stringCopy.customAfter: Custom suffix
+stringCopy.clickToCopy: Copy on click
+stringCopy.hint: Click to copy
+
 efficientLayout.title: Side-by-side samples
 efficientLayout.description: Show samples side by side, with each pair's width fitted to its contents automatically.
 efficientLayout.widthMode: How to size each sample pair
@@ -174,6 +189,24 @@ taskDropdown.tabLimit: "Note: up to {count} tabs can be opened at once."
 
 editorialList.title: All editorials
 editorialList.description: Read editorials directly below their links on the editorials page.
+
+editorialDropdown.title: Editorial dropdown
+editorialDropdown.description: Open the editorial page of a task that has editorials from the Editorial tab.
+editorialDropdown.all: All editorials
+editorialDropdown.loading: "Loading..."
+editorialDropdown.loadFailed: (Failed to load)
+
+firstTaskButton.title: First task button
+firstTaskButton.description: Add a button that opens the first task to the popup shown when a contest starts.
+firstTaskButton.open: Open the first task
+firstTaskButton.failed: Could not open the task
+
+taskTitle.title: Contest name in the tab title
+taskTitle.description: Prefix task page titles with a contest name such as "ABC486".
+taskTitle.series: Contests (comma-separated contest ID prefixes)
+
+standingsLap.title: Lap times in standings
+standingsLap.description: Show the time since the previous AC next to each solve time in the standings.
 
 variableHover.title: Highlight hovered variables and numbers
 variableHover.description: Hover over a variable or number in a formula to highlight matching occurrences in the same task.

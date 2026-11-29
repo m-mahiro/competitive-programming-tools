@@ -77,6 +77,21 @@ statementCopy.copyAll: Copy All
 statementCopy.copied: 'Copied!'
 statementCopy.defaultTitle: 問題
 
+stringCopy.title: 文字列形式でコピー
+stringCopy.description: 問題文のコードを引用符などで囲んで表示し、クリックでコピーできるようにします。
+stringCopy.numberStyle: 数値の囲み方
+stringCopy.characterStyle: 1文字の囲み方
+stringCopy.stringStyle: そのほかの文字列の囲み方
+stringCopy.none: そのまま
+stringCopy.single: シングルクォーテーション（'）
+stringCopy.double: ダブルクォーテーション（"）
+stringCopy.mixed: 1桁は '、ほかは "
+stringCopy.custom: カスタム
+stringCopy.customBefore: カスタムで前に付ける文字列
+stringCopy.customAfter: カスタムで後ろに付ける文字列
+stringCopy.clickToCopy: クリックでコピーする
+stringCopy.hint: クリックでコピー
+
 efficientLayout.title: サンプルの横並び
 efficientLayout.description: 入出力例を横に並べ、幅は内容に合わせて自動で決めます。
 efficientLayout.widthMode: サンプル1組の幅の決め方
@@ -175,6 +190,24 @@ taskDropdown.tabLimit: "※一度に開けるタブは {count} 個までです�
 
 editorialList.title: 解説の一覧表示
 editorialList.description: 解説一覧で、各解説の本文をリンクの下に展開します。
+
+editorialDropdown.title: 解説のドロップダウン
+editorialDropdown.description: 「解説」タブから、解説のある問題の解説ページへ移動できます。
+editorialDropdown.all: 解説一覧
+editorialDropdown.loading: "読み込み中..."
+editorialDropdown.loadFailed: （読み込み失敗）
+
+firstTaskButton.title: 最初の問題へのボタン
+firstTaskButton.description: コンテスト開始時のポップアップに、最初の問題を開くボタンを追加します。
+firstTaskButton.open: 最初の問題を開く
+firstTaskButton.failed: 問題を開けませんでした
+
+taskTitle.title: タブのタイトルにコンテスト名
+taskTitle.description: 問題ページのタイトルの先頭に、「ABC486」などのコンテスト名を追加します。
+taskTitle.series: 対象のコンテスト（コンテスト ID の先頭をカンマで区切る）
+
+standingsLap.title: 順位表のラップタイム
+standingsLap.description: 順位表の解いた時刻の横に、直前の AC からの時間を表示します。
 
 variableHover.title: ホバーした変数と数値の強調
 variableHover.description: 数式の変数や数値にマウスカーソルを重ねると、同じ問題内の同じ変数・数値を強調します。

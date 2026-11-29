@@ -1,4 +1,5 @@
 import {describe, expect, test} from "bun:test";
+import {textKindOf, wrapperOf} from "@domain/statement/quote";
 import {isPureNumber, splitLimitValue, splitNumbers} from "@domain/statement/tokens";
 
 describe("問題文の字句分割", () => {
@@ -38,5 +39,23 @@ describe("問題文の字句分割", () => {
 
 	test("値が書かれていなければ null を返す", () => {
 		expect(splitLimitValue("実行時間制限について", "実行時間制限")).toBeNull();
+	});
+});
+
+describe("文字列の囲み方", () => {
+	const custom = {before: "<", after: ">"};
+
+	test("数値、1文字、そのほかの文字列に分ける", () => {
+		expect(["-12", "2.5", "1e-6"].map(textKindOf)).toEqual(["number", "number", "number"]);
+		expect([".", "#", " "].map(textKindOf)).toEqual(["character", "character", "character"]);
+		expect(["Yes", "あ", "1 2"].map(textKindOf)).toEqual(["string", "string", "string"]);
+	});
+
+	test("種類ごとの指定で囲み、mixed は1桁だけをシングルにする", () => {
+		const styles = {number: "mixed", character: "custom", string: "none"} as const;
+		expect(wrapperOf("7", styles, custom)).toEqual({before: "'", after: "'"});
+		expect(wrapperOf("12", styles, custom)).toEqual({before: '"', after: '"'});
+		expect(wrapperOf("#", styles, custom)).toEqual(custom);
+		expect(wrapperOf("Yes", styles, custom)).toEqual({before: "", after: ""});
 	});
 });
