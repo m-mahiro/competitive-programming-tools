@@ -235,8 +235,8 @@ tessokuDifficulty.sortById: 問題番号順で並べ替え
 
 ratingGraph.title: レーティンググラフにパフォーマンスを表示
 ratingGraph.description: ユーザーページのレーティンググラフに、Rated 参加時のパフォーマンスを重ねて表示します。
-ratingGraph.recentByDefault: 最初は最近の結果だけを表示する
-ratingGraph.recentRange: "最近の結果の範囲（例：20 で直近20回、50% で直近の半分）"
+ratingGraph.recentByDefault: グラフを開いたときは、直近の結果だけを表示する
+ratingGraph.recentRange: "直近の結果の範囲（例：20 で直近20回、50% で直近の半分）"
 ratingGraph.recentRangeInvalid: "1 以上の整数か、1% から 100% の割合を入力してください。"
 ratingGraph.togglePerformance: パフォーマンスの ON/OFF
 ratingGraph.showAll: all

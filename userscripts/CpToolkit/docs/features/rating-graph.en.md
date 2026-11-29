@@ -18,7 +18,7 @@ Open this feature’s “Detailed settings” in CP Toolkit.
 
 | Setting                                                                  | Default |
 |--------------------------------------------------------------------------|---------|
-| Show only recent results at first                                        | On      |
+| Show only recent results when the graph opens                            | On      |
 | Recent range (e.g. 20 for the last 20 contests, 50% for the latest half) | `20`    |
 
 ## Pages

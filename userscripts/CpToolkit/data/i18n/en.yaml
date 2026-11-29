@@ -234,7 +234,7 @@ tessokuDifficulty.sortById: Sort by task number
 
 ratingGraph.title: Performance on the rating graph
 ratingGraph.description: Overlay performance from rated contests on a user's rating graph.
-ratingGraph.recentByDefault: Show only recent results at first
+ratingGraph.recentByDefault: Show only recent results when the graph opens
 ratingGraph.recentRange: "Recent range (e.g. 20 for the last 20 contests, 50% for the latest half)"
 ratingGraph.recentRangeInvalid: "Enter a whole number of 1 or more, or a percentage from 1% to 100%."
 ratingGraph.togglePerformance: Toggle performance
