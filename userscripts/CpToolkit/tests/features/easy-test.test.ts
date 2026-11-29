@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, mock, test} from "bun:test";
+import {describe, expect, mock, test} from "bun:test";
 import {LocalRunnerClient} from "@application/execution/local-runner";
 import {type CodeRunner, RunnerCatalogService} from "@application/execution/runner-catalog";
 import type {JudgeSite, SampleCase} from "@application/ports/judge-site";
@@ -77,6 +77,7 @@ describe("easyTest", () => {
 	const tabLabels = () => tabs().map(({firstChild}) => firstChild?.textContent);
 	const activeTab = () => tabs().find(({dataset}) => dataset.active === "true")?.firstChild?.textContent;
 	const row = () => document.querySelector<HTMLElement>(".cp-et-row");
+	const warnings = () => shadowRoots().flatMap((root) => [...root.querySelectorAll('.toast[data-tone="warning"]')]);
 
 	/** ショートカットキーの機能でキーを割り当ててから起動する。 */
 	async function startWithKeys(site: JudgeSite, run: CodeRunner["run"], keys: Record<string, string> = {}) {
@@ -219,41 +220,32 @@ describe("easyTest", () => {
 	});
 
 	describe("サンプルがないとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		for (const [name, samples] of [
 			["0件", async () => []],
 			["取得に失敗", () => Promise.reject(new Error("offline"))],
 		] as const) {
 			test(`${name}なら提出せず知らせる`, async () => {
-				const alert = mock(() => undefined);
-				window.alert = alert;
 				const site = createSite({samples});
 				await start(site, echo);
 				button("Test & Submit")?.click();
 				await wait(30);
 				expect(site.submit).not.toHaveBeenCalled();
-				expect(alert).toHaveBeenCalledTimes(1);
+				expect(warnings()).toHaveLength(1);
 				expect(row()).toBeNull();
 				expect(button("Test & Submit")?.classList.contains("btn-info")).toBe(true);
 			});
 		}
 	});
 
+	test("保存したコードがないときは、画面の通知で知らせる", async () => {
+		await start(createSite(), echo);
+		button("Restore Last Code")?.click();
+		await wait();
+		expect(warnings()).toHaveLength(1);
+	});
+
 	describe("ソースが空のとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		test("実行も提出もせず知らせる", async () => {
-			const alert = mock(() => undefined);
-			window.alert = alert;
 			const run = mock(echo);
 			const site = createSite({sourceCode: () => ""});
 			await start(site, run);
@@ -261,22 +253,14 @@ describe("easyTest", () => {
 			await wait(30);
 			expect(run).not.toHaveBeenCalled();
 			expect(site.submit).not.toHaveBeenCalled();
-			expect(alert).toHaveBeenCalledTimes(1);
+			expect(warnings()).toHaveLength(1);
 			expect(row()).toBeNull();
 			expect(button("Test & Submit")?.classList.contains("btn-info")).toBe(true);
 		});
 	});
 
 	describe("許容誤差が数として読めないとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		test("欄を赤くし、実行も提出もせず知らせる", async () => {
-			const alert = mock(() => undefined);
-			window.alert = alert;
 			const run = mock(echo);
 			const site = createSite();
 			await start(site, run);
@@ -289,7 +273,7 @@ describe("easyTest", () => {
 			await wait(30);
 			expect(run).not.toHaveBeenCalled();
 			expect(site.submit).not.toHaveBeenCalled();
-			expect(alert).toHaveBeenCalledTimes(1);
+			expect(warnings()).toHaveLength(1);
 			expect(allowable.disabled).toBe(false);
 			allowable.value = "1e-6";
 			allowable.dispatchEvent(new Event("input"));
@@ -299,7 +283,6 @@ describe("easyTest", () => {
 		// 10 なら WA が AC に、読めない 10^-6 なら文字列の比較になって AC が WA に変わる
 		for (const [changed, expected, output, tone] of [["10", "1000.0", "1.0", "warning"], ["10^-6", "1.0", "1.0000001", "success"]] as const) {
 			test(`押した直後から許容誤差を固定し、スクリプトが欄を ${changed} に変えても当初の値で判定する`, async () => {
-				window.alert = mock(() => undefined);
 				const fetched = Promise.withResolvers<void>();
 				const release = Promise.withResolvers<void>();
 				// 起動時にもボタンを置くために読むので、Test & Submit が読む2回目で止める

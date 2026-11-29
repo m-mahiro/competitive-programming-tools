@@ -2,7 +2,7 @@
 // @name           CP Toolkit
 // @name:en        CP Toolkit
 // @namespace      https://github.com/nsubaru11/atcoder-java-tools/tree/main/userscripts
-// @version        3.1.1
+// @version        3.2.0
 // @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
 // @description:en 27 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
 // @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
@@ -10602,11 +10602,15 @@ summary {
 			);
 		}
 
-		changed() {
+		warn(detail) {
 			showActionWarning({
 				title: this.context.translate("easyTest.title"),
-				detail: this.context.translate("easyTest.submitChanged"),
+				detail: this.context.translate(detail),
 			});
+		}
+
+		changed() {
+			this.warn("easyTest.submitChanged");
 		}
 
 		async withPreparedRun(run) {
@@ -10615,7 +10619,7 @@ summary {
 			try {
 				const allowableError = this.panel.allowableError();
 				if (allowableError === null) {
-					window.alert(this.context.translate("easyTest.invalidAllowableError"));
+					this.warn("easyTest.invalidAllowableError");
 					return false;
 				}
 				if (!(await this.context.paste.settled()) || !this.hasSource()) return false;
@@ -10626,7 +10630,7 @@ summary {
 					return false;
 				}
 				if (!this.selection.candidates.some(({id}) => id === this.currentRunner)) {
-					window.alert(this.context.translate("easyTest.noEnvironment"));
+					this.warn("easyTest.noEnvironment");
 					return false;
 				}
 				return await run(this.snapshot(allowableError));
@@ -10658,7 +10662,7 @@ summary {
 
 		hasSource() {
 			if (this.site.sourceCode()) return true;
-			window.alert(this.context.translate("easyTest.noSource"));
+			this.warn("easyTest.noSource");
 			return false;
 		}
 
@@ -10685,7 +10689,7 @@ summary {
 		async runSamples(snapshot, onClose) {
 			const samples = await this.readSamples();
 			if (samples.length === 0) {
-				window.alert(this.context.translate("easyTest.noSamples"));
+				this.warn("easyTest.noSamples");
 				return false;
 			}
 			if (!this.matches(snapshot)) {
@@ -10728,7 +10732,7 @@ summary {
 			const {translate} = this.context;
 			const code = this.savedCodes.find(this.site.taskUri());
 			if (code === null) {
-				window.alert(translate("easyTest.noSavedCode"));
+				this.warn("easyTest.noSavedCode");
 			} else if (!this.site.sourceCode() || window.confirm(translate("easyTest.restoreConfirm"))) {
 				this.site.setSourceCode(code);
 			}
