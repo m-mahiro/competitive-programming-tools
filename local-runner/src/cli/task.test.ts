@@ -114,6 +114,26 @@ describe("ローカルからの AtCoder URL 復元", () => {
 		expectTask("abc042", "arc058_a", resolveShortTask(contestId, "c"));
 	});
 
+	test("表にない大文字と小文字が混ざる開催回は表記を保ち、問題IDの - を _ にする", () => {
+		const contestId = "AtCoderTalentQuest28-2";
+		const taskId = "AtCoderTalentQuest28_2_a";
+		expect(detectContestId(`atcoder/other/${contestId}/src/java`)).toBe(contestId);
+		expectTask(contestId, taskId, resolveShortTask(contestId, "A"));
+		expectTask(contestId, taskId, parseTask(taskId));
+	});
+
+	test("大文字か小文字だけの名前は小文字にし、_ を含む開催回は変えない", () => {
+		expect(detectContestId("atcoder/ABC463")).toBe("abc463");
+		expect(resolveTaskScreenName("new-contest", "a")).toBe("new_contest_a");
+		// 表にある開催回は、大文字と小文字が混ざった指定でも表の規則を使う
+		expect(resolveTaskScreenName("Typical90", "001")).toBe("typical90_a");
+		for (const [taskId, contestId] of [
+			["ttpc2024_1_a", "ttpc2024_1"],
+			["nadafes2022_day1_a", "nadafes2022_day1"],
+			["chokudai_S001_a", "chokudai_S001"],
+		]) expectTask(contestId, taskId, parseTask(taskId));
+	});
+
 	test("不正な完全指定を拒否する", () => {
 		for (const taskId of ["abc001", "abc001_", "../abc001_a", "abc001_a?lang=ja"]) {
 			expect(() => parseTask(taskId)).toThrow("Invalid taskScreenName");

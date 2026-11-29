@@ -16,10 +16,16 @@ function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined
 	return Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
-/** 公式コンテスト名の大文字・小文字を復元する。 */
+function isMixedCase(name: string): boolean {
+	return /[a-z]/.test(name) && /[A-Z]/.test(name);
+}
+
+/** 公式コンテスト名の大文字・小文字を復元する。表にない名前は、大文字と小文字が混ざっていれば正式な表記とみなす。 */
 export function resolveContestId(contestId: string): string {
 	const key = contestId.toLowerCase();
-	return own(contestNames, key) ?? key;
+	const official = own(contestNames, key);
+	if (official) return official;
+	return isMixedCase(contestId) && !own(contests, key) ? contestId : key;
 }
 
 /** ローカルで指定した問題記号を、実際の taskScreenName に復元する。通信は行わない。 */
@@ -27,7 +33,16 @@ export function resolveTaskScreenName(contestId: string, taskIndex: string): str
 	contestId = resolveContestId(contestId);
 	const index = taskIndex.toLowerCase();
 	const rule = own(contests, contestId);
-	return (rule?.tasks && own(rule.tasks, index)) ?? `${rule?.taskPrefix ?? contestId}_${index}`;
+	return (rule?.tasks && own(rule.tasks, index)) ?? `${rule?.taskPrefix ?? contestId.replaceAll("-", "_")}_${index}`;
+}
+
+/**
+ * 表にない接頭辞から開催回を決める。大文字と小文字が混ざる接頭辞だけ、_ を - に戻す。
+ * 小文字の接頭辞は、_ を含む開催回(ttpc2024_1 など)があるので変えない。
+ */
+function contestIdFromTaskPrefix(prefix: string): string {
+	const restoreHyphens = isMixedCase(prefix) && !own(contestNames, prefix.toLowerCase());
+	return resolveContestId(restoreHyphens ? prefix.replaceAll("_", "-") : prefix);
 }
 
 /** 正式なタスクIDを保ち、接頭辞と異なる開催回だけを JSON から復元する。 */
@@ -38,8 +53,7 @@ export function parseLocalTaskScreenName(taskScreenName: string): AtCoderTaskId 
 	const separator = taskScreenName.lastIndexOf("_");
 	if (separator <= 0 || separator === taskScreenName.length - 1) return null;
 	const prefix = taskScreenName.slice(0, separator);
-	const contestId = own(taskContestPrefixes, prefix)
-		?? resolveContestId(prefix);
+	const contestId = own(taskContestPrefixes, prefix) ?? contestIdFromTaskPrefix(prefix);
 	return {contestId, taskId: taskScreenName};
 }
 

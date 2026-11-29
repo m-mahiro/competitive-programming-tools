@@ -7,7 +7,7 @@
     },
     "local-runner": {
       "name": "@atcoder-tools/runner",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "dependencies": {
         "@atcoder-tools/shared": "workspace:*",
       },
