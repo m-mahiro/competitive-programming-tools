@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import * as config from "../config";
 import {EMBEDDED_FILES, extractEmbeddedFile} from "./embedded";
-import * as logging from "../utils/logging";
 import * as filesystem from "../utils/filesystem";
 import {isPathLike} from "../settings/settingPath";
 import {runCommand} from "./processRunner";
@@ -36,12 +35,6 @@ function listDispatcherSources(): string[] {
 /** 与えたソース群の最新 mtime（ミリ秒）を返す。 */
 function newestSourceMtime(sources: string[]): number {
 	return sources.reduce((max, file) => Math.max(max, fs.statSync(file).mtimeMs), 0);
-}
-
-export function warmUpJavaTools() {
-	logging.logInfo("Warm up javac/java...");
-	spawnSync(JAVA_PATH, ["-version"], {env: JAVA_ENV, stdio: "ignore"});
-	spawnSync(JAVAC_PATH, ["-version"], {env: JAVA_ENV, stdio: "ignore"});
 }
 
 function getJavaVersion() {

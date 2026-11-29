@@ -68,7 +68,6 @@ async function prepareLanguages(): Promise<void> {
 }
 
 async function prepareJava(): Promise<void> {
-	javaTools.warmUpJavaTools();
 	filesystem.ensureDirectory(config.RUNNER_CONFIG.dispatcherBuildDir);
 	await dispatcher.ensureDispatcherReady();
 	await warmUpDispatcher(resolveLibrarySourceRoot());
