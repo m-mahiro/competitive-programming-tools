@@ -8,6 +8,7 @@ const NOTICE_DURATION_MS = 20_000;
 export function notifyUpdate(scriptName: string, status: UpdateStatus, translate: Translate): void {
 	if (status.latest === null || status.downloadUrl === null) return;
 	showToast({
+		place: "inherit",
 		title: `${scriptName} v${status.latest}`,
 		detail: translate("update.notice"),
 		tone: "success",

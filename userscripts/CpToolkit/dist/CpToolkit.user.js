@@ -2646,6 +2646,209 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		}
 	}
 
+	// CpToolkit/src/domain/settings/shortcut.ts
+	var MODIFIERS2 = ["Ctrl", "Shift", "Alt", "Cmd"];
+	var MODIFIER_ALIASES = {
+		ctrl: "Ctrl",
+		shift: "Shift",
+		alt: "Alt",
+		option: "Alt",
+		cmd: "Cmd",
+		command: "Cmd",
+	};
+	var NAMED_KEYS = {
+		enter: "Enter",
+		escape: "Escape",
+		esc: "Escape",
+		space: " ",
+		tab: "Tab",
+		backspace: "Backspace",
+		delete: "Delete",
+		arrowleft: "ArrowLeft",
+		left: "ArrowLeft",
+		arrowright: "ArrowRight",
+		right: "ArrowRight",
+		arrowup: "ArrowUp",
+		up: "ArrowUp",
+		arrowdown: "ArrowDown",
+		down: "ArrowDown",
+	};
+	var LEGACY_NO_SHORTCUT = "none";
+	var SETTING_KEY_NAMES = {
+		" ": "Space",
+		ArrowLeft: "Left",
+		ArrowRight: "Right",
+		ArrowUp: "Up",
+		ArrowDown: "Down",
+	};
+
+	function normalizeShortcut(text) {
+		const parts = text.split("+");
+		const last = parts.pop() ?? "";
+		const key = last === " " ? "Space" : last.trim();
+		const modifiers = readModifiers(parts.map((part) => part.trim()));
+		if (!modifiers) return null;
+		const named = NAMED_KEYS[key.toLowerCase()];
+		const normalizedKey =
+			named ??
+			(/^\S$/u.test(key) ? key.toUpperCase() : /^F([1-9]|1[0-2])$/i.test(key) ? key.toUpperCase() : null);
+		if (!normalizedKey) return null;
+		return [...modifiers, normalizedKey].join("+");
+	}
+
+	function readModifiers(parts) {
+		const modifiers = new Set();
+		for (const part of parts) {
+			const modifier = MODIFIER_ALIASES[part.toLowerCase()];
+			if (!modifier) return null;
+			modifiers.add(modifier);
+		}
+		return MODIFIERS2.filter((name) => modifiers.has(name));
+	}
+
+	function normalizeModifiers(text) {
+		const modifiers = readModifiers(text.split("+").map((part) => part.trim()));
+		return modifiers && modifiers.length > 0 ? modifiers.join("+") : null;
+	}
+
+	function readShortcutSetting(text) {
+		if (isUnused(text)) return "";
+		const combo = normalizeShortcut(text);
+		if (combo === null) return;
+		const parts = combo.split("+");
+		const key = parts.pop() ?? "";
+		return [...parts, SETTING_KEY_NAMES[key] ?? key].join("+");
+	}
+
+	function readModifierSetting(text) {
+		return isUnused(text) ? "" : (normalizeModifiers(text) ?? undefined);
+	}
+
+	function isUnused(text) {
+		return text === "" || text.toLowerCase() === LEGACY_NO_SHORTCUT;
+	}
+
+	function matchesShortcut(value, pressed, suffixes) {
+		if (!suffixes) return value !== "" && normalizeShortcut(value) === pressed;
+		const modifiers = normalizeModifiers(value);
+		return (
+			modifiers !== null &&
+			(pressed === modifiers || suffixes.some((suffix) => pressed === `${modifiers}+${suffix}`))
+		);
+	}
+
+	// CpToolkit/src/domain/settings/option.ts
+	var SHORT_HEX_COLOR_PATTERN = /^#[0-9a-f]{3}$/;
+	var HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+
+	function normalizeColor(value) {
+		if (typeof value !== "string") return;
+		const color = value.trim().toLowerCase();
+		if (HEX_COLOR_PATTERN.test(color)) return color;
+		if (!SHORT_HEX_COLOR_PATTERN.test(color)) return;
+		return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
+	}
+
+	var option = {
+		boolean(defaultValue, label) {
+			return {
+				kind: "boolean",
+				defaultValue,
+				label,
+				normalize: (value) => (typeof value === "boolean" ? value : undefined),
+			};
+		},
+		text(defaultValue, label, {validate, invalidMessage} = {}) {
+			return {
+				kind: "text",
+				defaultValue,
+				label,
+				...(invalidMessage !== undefined && {invalidMessage}),
+				normalize(value) {
+					if (typeof value !== "string") return;
+					const text = value.trim();
+					return !validate || validate(text) ? text : undefined;
+				},
+			};
+		},
+		shortcut(defaultValue, label, {group, suffixes}) {
+			const read = suffixes ? readModifierSetting : readShortcutSetting;
+			return {
+				kind: "shortcut",
+				defaultValue,
+				label,
+				group,
+				...(suffixes !== undefined && {suffixes}),
+				normalize: (value) => (typeof value === "string" ? read(value.trim()) : undefined),
+			};
+		},
+		color(defaultValue, label) {
+			return {kind: "color", defaultValue, label, normalize: normalizeColor};
+		},
+		number(defaultValue, label, {min = -Infinity, max = Infinity, integer = false} = {}) {
+			return {
+				kind: "number",
+				defaultValue,
+				label,
+				min,
+				max,
+				integer,
+				normalize: (value) =>
+					typeof value === "number" && value >= min && value <= max && (!integer || Number.isInteger(value))
+						? value
+						: undefined,
+			};
+		},
+		select(defaultValue, label, choices) {
+			return {
+				kind: "select",
+				defaultValue,
+				label,
+				choices,
+				normalize: (value) => choices.find((choice) => choice.value === value)?.value,
+			};
+		},
+	};
+
+	function onSites(definition, sites) {
+		return {...definition, sites};
+	}
+
+	function sharedAcrossSites(definition) {
+		return {...definition, shared: true};
+	}
+
+	function isOptionOnSite(definition, site) {
+		return site === null || definition.sites === undefined || definition.sites.includes(site);
+	}
+
+	function normalizeOptions(schema, stored) {
+		const source = parseStoredObject(stored);
+		const entries = Object.entries(schema).map(([key, definition]) => {
+			return [key, definition.normalize(source[key]) ?? definition.defaultValue];
+		});
+		return Object.fromEntries(entries);
+	}
+
+	// CpToolkit/src/domain/settings/toast-place.ts
+	var TOAST_SETTINGS_ID = "toast";
+	var PLACES = [
+		{value: "top-left", label: "toast.topLeft"},
+		{value: "top-right", label: "toast.topRight"},
+		{value: "bottom-left", label: "toast.bottomLeft"},
+		{value: "bottom-right", label: "toast.bottomRight"},
+		{value: "off", label: "toast.off"},
+	];
+	var toastPlaceOption = option.select("top-left", "toast.place", PLACES);
+	var featureToastPlaceOption = option.select("inherit", "toast.place", [
+		{value: "inherit", label: "toast.inherit"},
+		...PLACES,
+	]);
+
+	function readToastPlace(stored) {
+		return normalizeOptions({place: toastPlaceOption}, stored).place;
+	}
+
 	// CpToolkit/src/ui/element.ts
 	function h(tagName, props, ...children) {
 		const element = document.createElement(tagName);
@@ -2725,10 +2928,9 @@ button:hover {
 `;
 
 	// CpToolkit/src/ui/toast/toast.css
-	var toast_default = `/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の左上に固定する */
+	var toast_default = `/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の隅に固定する */
 :host {
 	position: fixed;
-	inset: 120px auto auto 20px;
 	z-index: 2147483000;
 	width: min(360px, calc(100vw - 40px));
 	height: auto;
@@ -2737,6 +2939,22 @@ button:hover {
 	border: 0;
 	background: transparent;
 	overflow: visible;
+}
+
+:host([data-position="top-left"]) {
+	inset: 120px auto auto 20px;
+}
+
+:host([data-position="top-right"]) {
+	inset: 120px 20px auto auto;
+}
+
+:host([data-position="bottom-left"]) {
+	inset: auto auto 20px 20px;
+}
+
+:host([data-position="bottom-right"]) {
+	inset: auto 20px 20px auto;
 }
 
 .toasts {
@@ -2844,9 +3062,8 @@ button:hover {
 		showToast({...warning, tone: "warning", durationMs: 15000});
 	}
 
-	var labels = {region: "Notifications", close: () => "Close"};
-	var host = null;
-	var container = null;
+	var labels = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+	var regions = new Map();
 	var blockers = new Set();
 	var waiting = [];
 
@@ -2854,11 +3071,13 @@ button:hover {
 		labels = next;
 	}
 
-	function ensureContainer() {
-		if (container?.isConnected) return container;
+	function ensureRegion(position) {
+		const current = regions.get(position);
+		if (current?.list.isConnected) return current;
 		const list = h("div", {className: "toasts"});
 		list.setAttribute("role", "region");
 		const element = h("div");
+		element.dataset.position = position;
 		if (typeof element.showPopover === "function") element.setAttribute("popover", "manual");
 		element.attachShadow({mode: "open"}).append(
 			h("style", {
@@ -2868,15 +3087,15 @@ ${toast_default}`,
 			list,
 		);
 		document.body.append(element);
-		host = element;
-		container = list;
-		return list;
+		const region = {host: element, list};
+		regions.set(position, region);
+		return region;
 	}
 
-	function syncVisibility() {
-		if (!host || !container || !host.hasAttribute("popover")) return;
+	function syncVisibility({host, list}) {
+		if (!host.hasAttribute("popover")) return;
 		const open = host.matches(":popover-open");
-		const needed = container.childElementCount > 0;
+		const needed = list.childElementCount > 0;
 		if (needed && !open) host.showPopover();
 		if (!needed && open) host.hidePopover();
 	}
@@ -2890,7 +3109,7 @@ ${toast_default}`,
 		);
 	}
 
-	function present({title, detail, tone, href, durationMs, more}) {
+	function present({title, detail, tone, href, durationMs, more, place}) {
 		const heading = href ? h("a", {href, target: "_blank", rel: "noopener", textContent: title}) : title;
 		const closeButton = h("button", {type: "button", className: "toast-close", textContent: "×"});
 		closeButton.setAttribute("aria-label", labels.close());
@@ -2908,10 +3127,11 @@ ${toast_default}`,
 		let startedAt = 0;
 		let timer;
 		let holds = 0;
+		const region = ensureRegion(place);
 		const dismiss = () => {
 			clearTimeout(timer);
 			toast.remove();
-			syncVisibility();
+			syncVisibility(region);
 		};
 		const start = () => {
 			startedAt = Date.now();
@@ -2932,10 +3152,17 @@ ${toast_default}`,
 		toast.addEventListener("click", (event) => {
 			if (!(event.target instanceof Element && event.target.closest(".toast-more"))) dismiss();
 		});
-		const list = ensureContainer();
-		list.setAttribute("aria-label", labels.region);
-		list.append(toast);
-		syncVisibility();
+		toast.addEventListener("mousedown", (event) => {
+			if (event.button === 1) event.preventDefault();
+		});
+		toast.addEventListener("auxclick", (event) => {
+			if (event.button !== 1) return;
+			event.preventDefault();
+			dismiss();
+		});
+		region.list.setAttribute("aria-label", labels.region);
+		region.list.append(toast);
+		syncVisibility(region);
 		start();
 	}
 
@@ -2961,7 +3188,9 @@ ${toast_default}`,
 	}
 
 	function showToast(toast) {
-		waiting.push(toast);
+		const place = toast.place === "inherit" ? labels.defaultPlace() : toast.place;
+		if (place === "off") return;
+		waiting.push({...toast, place});
 		flush();
 	}
 
@@ -3164,190 +3393,6 @@ ${css}`,
 	font-size: 12px;
 }
 `;
-
-	// CpToolkit/src/domain/settings/shortcut.ts
-	var MODIFIERS2 = ["Ctrl", "Shift", "Alt", "Cmd"];
-	var MODIFIER_ALIASES = {
-		ctrl: "Ctrl",
-		shift: "Shift",
-		alt: "Alt",
-		option: "Alt",
-		cmd: "Cmd",
-		command: "Cmd",
-	};
-	var NAMED_KEYS = {
-		enter: "Enter",
-		escape: "Escape",
-		esc: "Escape",
-		space: " ",
-		tab: "Tab",
-		backspace: "Backspace",
-		delete: "Delete",
-		arrowleft: "ArrowLeft",
-		left: "ArrowLeft",
-		arrowright: "ArrowRight",
-		right: "ArrowRight",
-		arrowup: "ArrowUp",
-		up: "ArrowUp",
-		arrowdown: "ArrowDown",
-		down: "ArrowDown",
-	};
-	var LEGACY_NO_SHORTCUT = "none";
-	var SETTING_KEY_NAMES = {
-		" ": "Space",
-		ArrowLeft: "Left",
-		ArrowRight: "Right",
-		ArrowUp: "Up",
-		ArrowDown: "Down",
-	};
-
-	function normalizeShortcut(text) {
-		const parts = text.split("+");
-		const last = parts.pop() ?? "";
-		const key = last === " " ? "Space" : last.trim();
-		const modifiers = readModifiers(parts.map((part) => part.trim()));
-		if (!modifiers) return null;
-		const named = NAMED_KEYS[key.toLowerCase()];
-		const normalizedKey =
-			named ??
-			(/^\S$/u.test(key) ? key.toUpperCase() : /^F([1-9]|1[0-2])$/i.test(key) ? key.toUpperCase() : null);
-		if (!normalizedKey) return null;
-		return [...modifiers, normalizedKey].join("+");
-	}
-
-	function readModifiers(parts) {
-		const modifiers = new Set();
-		for (const part of parts) {
-			const modifier = MODIFIER_ALIASES[part.toLowerCase()];
-			if (!modifier) return null;
-			modifiers.add(modifier);
-		}
-		return MODIFIERS2.filter((name) => modifiers.has(name));
-	}
-
-	function normalizeModifiers(text) {
-		const modifiers = readModifiers(text.split("+").map((part) => part.trim()));
-		return modifiers && modifiers.length > 0 ? modifiers.join("+") : null;
-	}
-
-	function readShortcutSetting(text) {
-		if (isUnused(text)) return "";
-		const combo = normalizeShortcut(text);
-		if (combo === null) return;
-		const parts = combo.split("+");
-		const key = parts.pop() ?? "";
-		return [...parts, SETTING_KEY_NAMES[key] ?? key].join("+");
-	}
-
-	function readModifierSetting(text) {
-		return isUnused(text) ? "" : (normalizeModifiers(text) ?? undefined);
-	}
-
-	function isUnused(text) {
-		return text === "" || text.toLowerCase() === LEGACY_NO_SHORTCUT;
-	}
-
-	function matchesShortcut(value, pressed, suffixes) {
-		if (!suffixes) return value !== "" && normalizeShortcut(value) === pressed;
-		const modifiers = normalizeModifiers(value);
-		return (
-			modifiers !== null &&
-			(pressed === modifiers || suffixes.some((suffix) => pressed === `${modifiers}+${suffix}`))
-		);
-	}
-
-	// CpToolkit/src/domain/settings/option.ts
-	var SHORT_HEX_COLOR_PATTERN = /^#[0-9a-f]{3}$/;
-	var HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
-
-	function normalizeColor(value) {
-		if (typeof value !== "string") return;
-		const color = value.trim().toLowerCase();
-		if (HEX_COLOR_PATTERN.test(color)) return color;
-		if (!SHORT_HEX_COLOR_PATTERN.test(color)) return;
-		return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
-	}
-
-	var option = {
-		boolean(defaultValue, label) {
-			return {
-				kind: "boolean",
-				defaultValue,
-				label,
-				normalize: (value) => (typeof value === "boolean" ? value : undefined),
-			};
-		},
-		text(defaultValue, label, {validate, invalidMessage} = {}) {
-			return {
-				kind: "text",
-				defaultValue,
-				label,
-				...(invalidMessage !== undefined && {invalidMessage}),
-				normalize(value) {
-					if (typeof value !== "string") return;
-					const text = value.trim();
-					return !validate || validate(text) ? text : undefined;
-				},
-			};
-		},
-		shortcut(defaultValue, label, {group, suffixes}) {
-			const read = suffixes ? readModifierSetting : readShortcutSetting;
-			return {
-				kind: "shortcut",
-				defaultValue,
-				label,
-				group,
-				...(suffixes !== undefined && {suffixes}),
-				normalize: (value) => (typeof value === "string" ? read(value.trim()) : undefined),
-			};
-		},
-		color(defaultValue, label) {
-			return {kind: "color", defaultValue, label, normalize: normalizeColor};
-		},
-		number(defaultValue, label, {min = -Infinity, max = Infinity, integer = false} = {}) {
-			return {
-				kind: "number",
-				defaultValue,
-				label,
-				min,
-				max,
-				integer,
-				normalize: (value) =>
-					typeof value === "number" && value >= min && value <= max && (!integer || Number.isInteger(value))
-						? value
-						: undefined,
-			};
-		},
-		select(defaultValue, label, choices) {
-			return {
-				kind: "select",
-				defaultValue,
-				label,
-				choices,
-				normalize: (value) => choices.find((choice) => choice.value === value)?.value,
-			};
-		},
-	};
-
-	function onSites(definition, sites) {
-		return {...definition, sites};
-	}
-
-	function sharedAcrossSites(definition) {
-		return {...definition, shared: true};
-	}
-
-	function isOptionOnSite(definition, site) {
-		return site === null || definition.sites === undefined || definition.sites.includes(site);
-	}
-
-	function normalizeOptions(schema, stored) {
-		const source = parseStoredObject(stored);
-		const entries = Object.entries(schema).map(([key, definition]) => {
-			return [key, definition.normalize(source[key]) ?? definition.defaultValue];
-		});
-		return Object.fromEntries(entries);
-	}
 
 	// CpToolkit/src/ui/form/controls.ts
 	function createSwitch(accessibleName, onChange) {
@@ -4156,8 +4201,22 @@ ${css}`,
 			if (visible.length === 0) {
 				content.append(h("p", {className: "empty", textContent: translate("settings.empty")}));
 			}
-			content.append(backup);
+			content.append(createToastSection(store), backup);
 			refresh();
+		};
+		const createToastSection = (store) => {
+			const field = createOptionField({
+				definition: toastPlaceOption,
+				value: readToastPlace(store.storedOptions(TOAST_SETTINGS_ID)),
+				translate,
+				onChange: (value) => store.setOption(TOAST_SETTINGS_ID, "place", value),
+			});
+			return h(
+				"section",
+				{className: "category toast-settings"},
+				h("h3", {textContent: translate("category.notification")}),
+				field,
+			);
 		};
 		const importFile = async (file) => {
 			const imported = settings.importJson(await file.text());
@@ -4326,6 +4385,7 @@ a:focus > .cp-settings-entry {
 	function notifyUpdate(scriptName, status, translate) {
 		if (status.latest === null || status.downloadUrl === null) return;
 		showToast({
+			place: "inherit",
 			title: `${scriptName} v${status.latest}`,
 			detail: translate("update.notice"),
 			tone: "success",
@@ -4561,6 +4621,14 @@ a:focus > .cp-settings-entry {
 		"category.contest": "Contest",
 		"category.rating": "Results",
 		"category.execution": "Testing and submission tools",
+		"category.notification": "Notifications",
+		"toast.place": "On-page notifications",
+		"toast.inherit": "Use the common setting",
+		"toast.topLeft": "Show at top left",
+		"toast.topRight": "Show at top right",
+		"toast.bottomLeft": "Show at bottom left",
+		"toast.bottomRight": "Show at bottom right",
+		"toast.off": "Do not show",
 		"wideLayout.title": "Wider page",
 		"wideLayout.description": "Set the width of the main content column.",
 		"wideLayout.width": "Content width (e.g. 75% or 1200px, blank for the default)",
@@ -4850,6 +4918,14 @@ a:focus > .cp-settings-entry {
 		"category.contest": "コンテスト",
 		"category.rating": "成績",
 		"category.execution": "実行・提出の補助",
+		"category.notification": "通知",
+		"toast.place": "画面内の通知",
+		"toast.inherit": "共通の設定に従う",
+		"toast.topLeft": "左上に表示",
+		"toast.topRight": "右上に表示",
+		"toast.bottomLeft": "左下に表示",
+		"toast.bottomRight": "右下に表示",
+		"toast.off": "表示しない",
 		"wideLayout.title": "ページ幅の拡張",
 		"wideLayout.description": "ページ本文の表示幅を指定できます。",
 		"wideLayout.width": "表示幅（例：75%、1200px。空欄で標準の幅）",
@@ -9287,6 +9363,7 @@ ${inner}
 		phase: "ready",
 		options: {
 			desktop: option.boolean(true, "clarNotifier.desktop"),
+			notification: featureToastPlaceOption,
 		},
 		live: true,
 		start({options, notifier, page, site, state, ticker, translate}) {
@@ -9310,7 +9387,14 @@ ${inner}
 				const url = buildAtCoderClarificationsUrl(contestId);
 				const title = translate("clarNotifier.arrived").replace("{count}", String(added));
 				const text = document.querySelector(".contest-title")?.textContent?.trim() ?? contestId;
-				showToast({title, detail: text, tone: "warning", href: url, durationMs: TOAST_DURATION_MS});
+				showToast({
+					place: options.notification,
+					title,
+					detail: text,
+					tone: "warning",
+					href: url,
+					durationMs: TOAST_DURATION_MS,
+				});
 				if (options.desktop && !document.hasFocus())
 					notifier.notify({title, text, url, tag: `clar-notifier:${contestId}:${count}`});
 			};
@@ -10365,6 +10449,7 @@ summary {
 			validate: (value) => parseAllowableError(value) !== null,
 			invalidMessage: "easyTest.invalidAllowableError",
 		}),
+		notification: featureToastPlaceOption,
 	};
 
 	class EasyTest {
@@ -10604,6 +10689,7 @@ summary {
 
 		warn(detail) {
 			showActionWarning({
+				place: this.context.options.notification,
 				title: this.context.translate("easyTest.title"),
 				detail: this.context.translate(detail),
 			});
@@ -11096,11 +11182,11 @@ ${efficient_layout_default}`);
 			"yukicoder:problem",
 		],
 		phase: "ready",
-		options: featureOptions3,
+		options: {...featureOptions3, notification: featureToastPlaceOption},
 		start(services) {
 			const {options, judge, openSettings, shortcuts, isOnRoute, translate} = services;
 			const notice = (title, tone) => {
-				showToast({title, detail: "", tone, durationMs: NOTICE_DURATION_MS2});
+				showToast({place: options.notification, title, detail: "", tone, durationMs: NOTICE_DURATION_MS2});
 			};
 			const handlers = {};
 			const prefixHandlers = {};
@@ -11349,13 +11435,14 @@ ${efficient_layout_default}`);
 	var PASTE_ORDER = 10;
 	var LOCAL_RUNNER_GUIDE_URL = "https://github.com/nsubaru11/competitive-programming-tools/tree/main/local-runner";
 
-	function notifyTransformProblem(code, {family}, {failure, via}, options, translate) {
+	function notifyTransformProblem(code, {family}, {failure, via}, options, translate, place) {
 		const support = languageSupport(family);
 		if (failure) {
 			if (failure.notify === false) return;
 			const imports = support.unresolvedImports?.(failure.diagnosticSource ?? code, failure.items) ?? [];
 			const firstError = failure.items.find((item) => item.kind === "ERROR");
 			showActionWarning({
+				place,
 				title: translate(
 					via === "fallback"
 						? "submissionHelper.fallbackFailed"
@@ -11380,6 +11467,7 @@ ${efficient_layout_default}`);
 			});
 		} else if (via !== "localRunner" && support.needsLocalRunner?.(code, options)) {
 			showActionWarning({
+				place,
 				title: translate("submissionHelper.localRunnerRequired").replace("{package}", options.libraryPackage),
 				detail: translate("submissionHelper.localRunnerGuide"),
 				href: LOCAL_RUNNER_GUIDE_URL,
@@ -11409,6 +11497,7 @@ ${efficient_layout_default}`);
 				}),
 			),
 			foldOnPaste: option.boolean(false, "submissionHelper.foldOnPaste"),
+			notification: featureToastPlaceOption,
 		},
 		async start(services) {
 			const {options, judge, editors, localRunner, paste, translate, submissionForm} = services;
@@ -11416,7 +11505,11 @@ ${efficient_layout_default}`);
 			if (!target) return;
 			const form = await submissionForm(target);
 			form.holdSubmitWhile(paste, () =>
-				showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}),
+				showActionWarning({
+					place: options.notification,
+					title: translate("submissionHelper.submitChanged"),
+					detail: "",
+				}),
 			);
 			const languageOf = (editor) => {
 				const language = form.language(editor);
@@ -11439,7 +11532,7 @@ ${efficient_layout_default}`);
 					if (!language) return code;
 					const result = await transformSubmission(code, language, localRunner, fallbackOptions);
 					if (!isCurrent()) return code;
-					notifyTransformProblem(code, language, result, fallbackOptions, translate);
+					notifyTransformProblem(code, language, result, fallbackOptions, translate, options.notification);
 					if (result.failure) throw new Error(result.failure.diagnostics);
 					return result.sourceCode;
 				},
@@ -12064,6 +12157,7 @@ ${efficient_layout_default}`);
 		phase: "ready",
 		options: {
 			desktop: option.boolean(true, "resultNotifier.desktop"),
+			notification: featureToastPlaceOption,
 		},
 		live: true,
 		start({options, isOnRoute, notifier, site, state, ticker}) {
@@ -12076,6 +12170,7 @@ ${efficient_layout_default}`);
 				const url = buildAtCoderSubmissionUrl(submission.contestId, submission.id);
 				const title = `${status}: ${submission.taskName}`;
 				showToast({
+					place: options.notification,
 					title,
 					detail,
 					tone: status === "AC" ? "success" : "warning",
@@ -12469,6 +12564,7 @@ ${efficient_layout_default}`);
 			setUnsupported(unsupported) {
 				if (unsupported && warning.hidden) {
 					showToast({
+						place: options.notification,
 						title: translate("sourceComments.notInserted"),
 						detail: translate("sourceComments.unsupported"),
 						tone: "warning",
@@ -12505,6 +12601,7 @@ ${efficient_layout_default}`);
 					invalidMessage: "sourceComments.runnerHeaderNameInvalid",
 				}),
 			),
+			notification: featureToastPlaceOption,
 		},
 		async start(services) {
 			const {options, judge, localRunner, editors, paste, state, translate, submissionForm} = services;
@@ -12518,7 +12615,11 @@ ${efficient_layout_default}`);
 			const button = form.submitButton();
 			if (!mount && !button) return;
 			form.holdSubmitWhile(paste, () =>
-				showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}),
+				showActionWarning({
+					place: options.notification,
+					title: translate("submissionHelper.submitChanged"),
+					detail: "",
+				}),
 			);
 			const comments = new SourceComments(state);
 			const defaultMultiline = options.style === "block";
@@ -12642,6 +12743,7 @@ ${efficient_layout_default}`);
 					if (error instanceof LocalRunnerError && error.status !== 0) {
 						if (context.isCurrent() && error.notify !== false)
 							showActionWarning({
+								place: options.notification,
 								title: translate("sourceComments.runnerHeaderFailed"),
 								detail: error.message,
 							});
@@ -12670,6 +12772,7 @@ ${efficient_layout_default}`);
 				translate,
 				task: form.task,
 				defaultMultiline,
+				notification: options.notification,
 				onChange: refresh,
 				onApply: () => {
 					paste.apply(editor, manual);
@@ -14095,7 +14198,11 @@ ${wide_layout_default}`);
 		const siteSettings = settings.forSite(page?.judge.id ?? null);
 		let panel = null;
 		const services = createServices(page, siteSettings, () => panel?.open());
-		configureToasts({region: host.name, close: () => services.translate("settings.close")});
+		configureToasts({
+			region: host.name,
+			close: () => services.translate("settings.close"),
+			defaultPlace: () => readToastPlace(siteSettings.storedOptions(TOAST_SETTINGS_ID)),
+		});
 		const runtime = new FeatureRuntime({
 			features,
 			page,

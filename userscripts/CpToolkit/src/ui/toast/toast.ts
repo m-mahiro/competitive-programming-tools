@@ -2,7 +2,13 @@ import {h} from "@ui/element";
 import themeCss from "@ui/theme.css" with {type: "text"};
 import toastCss from "./toast.css" with {type: "text"};
 
+export type ToastPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+/** 通知を出す位置。off は表示しない。 */
+export type ToastPlace = ToastPosition | "off";
+
 export type Toast = {
+	/** 出す側の機能の設定。inherit は全体の設定に従う。指定を忘れないよう、省略できない。 */
+	readonly place: ToastPlace | "inherit";
 	readonly title: string;
 	readonly detail: string;
 	readonly tone: "success" | "warning";
@@ -22,38 +28,44 @@ export type ToastLabels = {
 	readonly region: string;
 	/** 閉じるボタンの名前。ページの言語が決まってから求めるので、関数で受け取る。 */
 	readonly close: () => string;
+	/** 全体の設定の位置。設定の変更をすぐに反映するので、関数で受け取る。 */
+	readonly defaultPlace: () => ToastPlace;
 };
 
-let labels: ToastLabels = {region: "Notifications", close: () => "Close"};
-let host: HTMLElement | null = null;
-let container: HTMLElement | null = null;
+type Region = {readonly host: HTMLElement; readonly list: HTMLElement};
+type PlacedToast = Toast & {readonly place: ToastPosition};
+
+let labels: ToastLabels = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+const regions = new Map<ToastPosition, Region>();
 const blockers = new Set<() => boolean>();
-const waiting: Toast[] = [];
+const waiting: PlacedToast[] = [];
 
 /** 支援技術に伝える名前を決める。文言はサイトの言語に合わせるので、起動の処理から渡す。 */
 export function configureToasts(next: ToastLabels): void {
 	labels = next;
 }
 
-function ensureContainer(): HTMLElement {
-	if (container?.isConnected) return container;
+function ensureRegion(position: ToastPosition): Region {
+	const current = regions.get(position);
+	if (current?.list.isConnected) return current;
 	const list = h("div", {className: "toasts"});
 	list.setAttribute("role", "region");
 	const element = h("div");
+	element.dataset.position = position;
 	// サイトの重なりより前に出すため、最前面の層(popover)に置く。対応していないブラウザでは、CSS の z-index で前に出す
 	if (typeof element.showPopover === "function") element.setAttribute("popover", "manual");
 	element.attachShadow({mode: "open"}).append(h("style", {textContent: `${themeCss}\n${toastCss}`}), list);
 	document.body.append(element);
-	host = element;
-	container = list;
-	return list;
+	const region = {host: element, list};
+	regions.set(position, region);
+	return region;
 }
 
 /** 通知が1つでもあれば領域を表示し、無くなったら隠す。popover は、表示するまで描画されない。 */
-function syncVisibility(): void {
-	if (!host || !container || !host.hasAttribute("popover")) return;
+function syncVisibility({host, list}: Region): void {
+	if (!host.hasAttribute("popover")) return;
 	const open = host.matches(":popover-open");
-	const needed = container.childElementCount > 0;
+	const needed = list.childElementCount > 0;
 	if (needed && !open) host.showPopover();
 	if (!needed && open) host.hidePopover();
 }
@@ -62,7 +74,7 @@ function moreElement({label, text}: NonNullable<Toast["more"]>): HTMLElement {
 	return h("details", {className: "toast-more"}, h("summary", {textContent: label}), h("pre", {textContent: text}));
 }
 
-function present({title, detail, tone, href, durationMs, more}: Toast): void {
+function present({title, detail, tone, href, durationMs, more, place}: PlacedToast): void {
 	const heading = href ? h("a", {href, target: "_blank", rel: "noopener", textContent: title}) : title;
 	const closeButton = h("button", {type: "button", className: "toast-close", textContent: "×"});
 	closeButton.setAttribute("aria-label", labels.close());
@@ -82,10 +94,11 @@ function present({title, detail, tone, href, durationMs, more}: Toast): void {
 	let startedAt = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let holds = 0;
+	const region = ensureRegion(place);
 	const dismiss = (): void => {
 		clearTimeout(timer);
 		toast.remove();
-		syncVisibility();
+		syncVisibility(region);
 	};
 	const start = (): void => {
 		startedAt = Date.now();
@@ -108,11 +121,19 @@ function present({title, detail, tone, href, durationMs, more}: Toast): void {
 	toast.addEventListener("click", (event) => {
 		if (!(event.target instanceof Element && event.target.closest(".toast-more"))) dismiss();
 	});
+	// タブと同じように、中ボタンのクリックで閉じる。自動スクロールを始めさせず、リンクも開かない
+	toast.addEventListener("mousedown", (event) => {
+		if (event.button === 1) event.preventDefault();
+	});
+	toast.addEventListener("auxclick", (event) => {
+		if (event.button !== 1) return;
+		event.preventDefault();
+		dismiss();
+	});
 
-	const list = ensureContainer();
-	list.setAttribute("aria-label", labels.region);
-	list.append(toast);
-	syncVisibility();
+	region.list.setAttribute("aria-label", labels.region);
+	region.list.append(toast);
+	syncVisibility(region);
 	start();
 }
 
@@ -145,6 +166,8 @@ export function holdToastsWhile(isBlocking: () => boolean): () => void {
 
 /** 画面の隅に通知を表示する。クリックするか時間が経つと消える。カーソルやフォーカスがある間は消えない。 */
 export function showToast(toast: Toast): void {
-	waiting.push(toast);
+	const place = toast.place === "inherit" ? labels.defaultPlace() : toast.place;
+	if (place === "off") return;
+	waiting.push({...toast, place});
 	flush();
 }

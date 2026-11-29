@@ -2,6 +2,7 @@ import type {MessageKey} from "@catalog/messages";
 import {type ContestPages, contestPagesOf, type ContestTaskLink, neighborTask} from "@domain/contest/pages";
 import {SUBMISSION_ROUTES} from "@domain/page/route";
 import {onSites, option, type ShortcutGroup} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import {normalizeModifiers, normalizeShortcut} from "@domain/settings/shortcut";
 import {defineFeature} from "@application/feature/definition";
 import {type CodeEditor, EDITOR_SETUP_DELAY_MS} from "@application/ports/code-editor";
@@ -92,11 +93,12 @@ export const keyboardShortcuts = defineFeature({
 	defaultEnabled: true,
 	routes: ["atcoder:page", "atcoder:home", "codeforces:page", "aoj:page", "libraryChecker:page", "paiza:page", "yukicoder:problem"],
 	phase: "ready",
-	options: featureOptions,
+	// featureOptions はキーの割り当てだけを持つ。通知の設定は分けて足す
+	options: {...featureOptions, notification: featureToastPlaceOption},
 	start(services) {
 		const {options, judge, openSettings, shortcuts, isOnRoute, translate} = services;
 		const notice = (title: string, tone: "success" | "warning"): void => {
-			showToast({title, detail: "", tone, durationMs: NOTICE_DURATION_MS});
+			showToast({place: options.notification, title, detail: "", tone, durationMs: NOTICE_DURATION_MS});
 		};
 		const handlers: Partial<Record<Exclude<OptionName, PrefixOption>, ShortcutHandler>> = {};
 		const prefixHandlers: Partial<Record<PrefixOption, {keys: readonly string[]; handler: (key: string) => boolean}>> = {};

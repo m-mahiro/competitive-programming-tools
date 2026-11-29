@@ -42,6 +42,14 @@ category.submission: Submissions
 category.contest: Contest
 category.rating: Results
 category.execution: Testing and submission tools
+category.notification: Notifications
+toast.place: On-page notifications
+toast.inherit: Use the common setting
+toast.topLeft: Show at top left
+toast.topRight: Show at top right
+toast.bottomLeft: Show at bottom left
+toast.bottomRight: Show at bottom right
+toast.off: Do not show
 
 wideLayout.title: Wider page
 wideLayout.description: Set the width of the main content column.

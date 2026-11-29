@@ -43,6 +43,14 @@ category.submission: 提出
 category.contest: コンテスト
 category.rating: 成績
 category.execution: 実行・提出の補助
+category.notification: 通知
+toast.place: 画面内の通知
+toast.inherit: 共通の設定に従う
+toast.topLeft: 左上に表示
+toast.topRight: 右上に表示
+toast.bottomLeft: 左下に表示
+toast.bottomRight: 右下に表示
+toast.off: 表示しない
 
 wideLayout.title: ページ幅の拡張
 wideLayout.description: ページ本文の表示幅を指定できます。

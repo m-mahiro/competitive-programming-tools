@@ -14,9 +14,10 @@
 
 Open this feature’s “Detailed settings” in CP Toolkit.
 
-| Setting                                                   | Default |
-|-----------------------------------------------------------|---------|
-| Use desktop notifications while you are away from AtCoder | On      |
+| Setting                                                   | Default                |
+|-----------------------------------------------------------|------------------------|
+| Use desktop notifications while you are away from AtCoder | On                     |
+| On-page notifications                                     | Use the common setting |
 
 ## Pages
 

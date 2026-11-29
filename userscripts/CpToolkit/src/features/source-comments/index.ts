@@ -3,6 +3,7 @@ import {languageCatalog} from "@catalog/tables";
 import {commentSyntaxOf} from "@domain/execution/language";
 import {contestIdOf, SUBMISSION_ROUTES} from "@domain/page/route";
 import {option, sharedAcrossSites} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import {type CommentSyntax, fillVariables, headerOffset, insertFooter, insertHeader, isWholeCode, replaceBlock, toComment} from "@domain/source/comment";
 import {LocalRunnerError} from "@application/execution/local-runner";
 import {defineFeature} from "@application/feature/definition";
@@ -38,6 +39,7 @@ export const sourceComments = defineFeature({
 			validate: (value) => value === "" || /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(value),
 			invalidMessage: "sourceComments.runnerHeaderNameInvalid",
 		})),
+		notification: featureToastPlaceOption,
 	},
 	async start(services) {
 		const {options, judge, localRunner, editors, paste, state, translate, submissionForm} = services;
@@ -50,7 +52,7 @@ export const sourceComments = defineFeature({
 		const mount = document.querySelector(target.commentMount ?? ".editor-buttons");
 		const button = form.submitButton() as Element | null;
 		if (!mount && !button) return;
-		form.holdSubmitWhile(paste, () => showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}));
+		form.holdSubmitWhile(paste, () => showActionWarning({place: options.notification, title: translate("submissionHelper.submitChanged"), detail: ""}));
 		const comments = new SourceComments(state);
 		const defaultMultiline = options.style === "block";
 		const order: Slot[] = options.runnerHeader === "above" ? ["runner", "header", "footer"] : ["header", "runner", "footer"];
@@ -152,7 +154,7 @@ export const sourceComments = defineFeature({
 			} catch (error) {
 				if (error instanceof LocalRunnerError && error.status !== 0) {
 					if (context.isCurrent() && error.notify !== false) showActionWarning({
-						title: translate("sourceComments.runnerHeaderFailed"), detail: error.message,
+						place: options.notification, title: translate("sourceComments.runnerHeaderFailed"), detail: error.message,
 					});
 					throw error;
 				}
@@ -172,7 +174,7 @@ export const sourceComments = defineFeature({
 			result.commit();
 		};
 		const panel = createCommentPanel({
-			comments, translate, task: form.task, defaultMultiline,
+			comments, translate, task: form.task, defaultMultiline, notification: options.notification,
 			onChange: refresh,
 			onApply: () => { void paste.apply(editor, manual); },
 		});

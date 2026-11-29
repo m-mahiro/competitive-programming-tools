@@ -2,7 +2,7 @@ import type {MessageKey, Translate} from "@catalog/messages";
 import type {CommentEntry, CommentSlot, SlotContent, SourceComments} from "@application/source/source-comments";
 import {createModal} from "@ui/dialog/modal";
 import {h} from "@ui/element";
-import {showToast} from "@ui/toast/toast";
+import {showToast, type Toast} from "@ui/toast/toast";
 import css from "./source-comments.css" with {type: "text"};
 
 const SLOT_LABELS: Readonly<Record<CommentSlot, MessageKey>> = {
@@ -18,6 +18,8 @@ type PanelOptions = {
 	readonly task: () => string;
 	/** 保存した内容に指定がないときの、複数行コメントの既定。 */
 	readonly defaultMultiline: boolean;
+	/** 通知の表示先の設定。 */
+	readonly notification: Toast["place"];
 	readonly onChange: () => void;
 	readonly onApply: () => void;
 };
@@ -192,6 +194,7 @@ export function createCommentPanel(options: PanelOptions): CommentPanel {
 		setUnsupported(unsupported) {
 			if (unsupported && warning.hidden) {
 				showToast({
+					place: options.notification,
 					title: translate("sourceComments.notInserted"),
 					detail: translate("sourceComments.unsupported"),
 					tone: "warning",

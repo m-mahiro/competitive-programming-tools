@@ -1,6 +1,7 @@
 import type {MessageKey} from "@catalog/messages";
 import {parseAllowableError, type RunOptions, type RunResult, type TestCase} from "@domain/execution/result";
 import {option} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import type {CodeRunner} from "@application/execution/runner-catalog";
 import {type EnvironmentView, RunnerSelection} from "@application/execution/runner-selection";
 import {TestSession} from "@application/execution/test-session";
@@ -25,6 +26,7 @@ const featureOptions = {
 		validate: (value) => parseAllowableError(value) !== null,
 		invalidMessage: "easyTest.invalidAllowableError",
 	}),
+	notification: featureToastPlaceOption,
 };
 
 type Context = FeatureContext<typeof featureOptions>;
@@ -226,7 +228,7 @@ class EasyTest {
 
 	/** 実行、提出、コードの復元を進められない理由を、画面の隅の通知で知らせる。ブラウザのダイアログは、操作を止めるので使わない。 */
 	private warn(detail: MessageKey): void {
-		showActionWarning({title: this.context.translate("easyTest.title"), detail: this.context.translate(detail)});
+		showActionWarning({place: this.context.options.notification, title: this.context.translate("easyTest.title"), detail: this.context.translate(detail)});
 	}
 
 	private changed(): void {

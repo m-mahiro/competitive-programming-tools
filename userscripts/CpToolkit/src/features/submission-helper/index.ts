@@ -3,6 +3,7 @@ import type {Translate} from "@catalog/messages";
 import {SUBMISSION_ROUTES} from "@domain/page/route";
 import {isWholeCode} from "@domain/source/comment";
 import {option, sharedAcrossSites} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import {defineFeature} from "@application/feature/definition";
 import {type CodeEditor, EDITOR_SETUP_DELAY_MS} from "@application/ports/code-editor";
 import {
@@ -12,7 +13,7 @@ import {
 	type SubmissionTransformResult,
 	transformSubmission,
 } from "@application/source/submission-transform";
-import {showActionWarning} from "@ui/toast/toast";
+import {showActionWarning, type Toast} from "@ui/toast/toast";
 
 const FOLD_DELAY_MS = 100;
 const PASTE_ORDER = 10;
@@ -25,6 +26,7 @@ function notifyTransformProblem(
 	{failure, via}: SubmissionTransformResult,
 	options: FallbackOptions,
 	translate: Translate,
+	place: Toast["place"],
 ): void {
 	const support = languageSupport(family);
 	if (failure) {
@@ -32,6 +34,7 @@ function notifyTransformProblem(
 		const imports = support.unresolvedImports?.(failure.diagnosticSource ?? code, failure.items) ?? [];
 		const firstError = failure.items.find((item) => item.kind === "ERROR");
 		showActionWarning({
+			place,
 			title: translate(via === "fallback" ? "submissionHelper.fallbackFailed" : imports.length > 0 ? "submissionHelper.unresolvedImports" : "submissionHelper.transformFailed"),
 			detail: imports.length > 0 ? imports.join("\n") : firstError?.message ?? failure.diagnostics.split("\n", 1)[0] ?? "",
 			...(failure.diagnostics && {more: {label: translate("submissionHelper.diagnostics"), text: failure.diagnostics}}),
@@ -39,6 +42,7 @@ function notifyTransformProblem(
 	} else if (via !== "localRunner" && support.needsLocalRunner?.(code, options)) {
 		// ライブラリの展開は Local Runner の Java Compiler API が行う。ブラウザの字句の置換ではできない
 		showActionWarning({
+			place,
 			title: translate("submissionHelper.localRunnerRequired").replace("{package}", options.libraryPackage),
 			detail: translate("submissionHelper.localRunnerGuide"),
 			href: LOCAL_RUNNER_GUIDE_URL,
@@ -64,6 +68,7 @@ export const submissionHelper = defineFeature({
 			invalidMessage: "submissionHelper.libraryPackageInvalid",
 		})),
 		foldOnPaste: option.boolean(false, "submissionHelper.foldOnPaste"),
+		notification: featureToastPlaceOption,
 	},
 	async start(services) {
 		const {options, judge, editors, localRunner, paste, translate, submissionForm} = services;
@@ -71,7 +76,7 @@ export const submissionHelper = defineFeature({
 		if (!target) return;
 
 		const form = await submissionForm(target);
-		form.holdSubmitWhile(paste, () => showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}));
+		form.holdSubmitWhile(paste, () => showActionWarning({place: options.notification, title: translate("submissionHelper.submitChanged"), detail: ""}));
 		const languageOf = (editor: CodeEditor): SubmissionLanguage | null => {
 			const language = form.language(editor);
 			return language?.family ? {...language, family: language.family} : null;
@@ -91,7 +96,7 @@ export const submissionHelper = defineFeature({
 				if (!language) return code;
 				const result = await transformSubmission(code, language, localRunner, fallbackOptions);
 				if (!isCurrent()) return code;
-				notifyTransformProblem(code, language, result, fallbackOptions, translate);
+				notifyTransformProblem(code, language, result, fallbackOptions, translate, options.notification);
 				if (result.failure) throw new Error(result.failure.diagnostics);
 				return result.sourceCode;
 			},

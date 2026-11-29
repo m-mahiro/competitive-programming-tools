@@ -1,12 +1,14 @@
 import type {MessageKey, Translate} from "@catalog/messages";
 import type {Feature} from "@application/feature/definition";
 import type {FeatureRuntime} from "@application/feature/runtime";
-import type {SettingsService} from "@application/settings/settings-service";
+import type {FeatureSettingsStore, SettingsService} from "@application/settings/settings-service";
 import type {UpdateChecker} from "@application/update/update-checker";
+import {readToastPlace, TOAST_SETTINGS_ID, toastPlaceOption} from "@domain/settings/toast-place";
 import {createModal, type Modal} from "@ui/dialog/modal";
 import formCss from "@ui/form/form.css" with {type: "text"};
 import {h} from "@ui/element";
 import {createFeatureRow, type FeatureRow} from "./feature-row";
+import {createOptionField} from "./option-field";
 import panelCss from "./settings-panel.css" with {type: "text"};
 import {createShortcutDialog} from "./shortcut-dialog";
 import shortcutListCss from "./shortcut-list.css" with {type: "text"};
@@ -113,8 +115,19 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 			content.append(h("p", {className: "empty", textContent: translate("settings.empty")}));
 		}
 		// たまにしか使わないので、機能の一覧の下に置く
-		content.append(backup);
+		content.append(createToastSection(store), backup);
 		refresh();
+	};
+
+	/** 画面内の通知の全体の設定。機能ごとの指定は、各機能のオプションにある。 */
+	const createToastSection = (store: FeatureSettingsStore): HTMLElement => {
+		const field = createOptionField({
+			definition: toastPlaceOption,
+			value: readToastPlace(store.storedOptions(TOAST_SETTINGS_ID)),
+			translate,
+			onChange: (value) => store.setOption(TOAST_SETTINGS_ID, "place", value),
+		});
+		return h("section", {className: "category toast-settings"}, h("h3", {textContent: translate("category.notification")}), field);
 	};
 
 	const importFile = async (file: File): Promise<void> => {

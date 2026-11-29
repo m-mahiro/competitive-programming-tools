@@ -55,6 +55,16 @@ describe("設定画面", () => {
 	let settings: SettingsService;
 	let runtime: FeatureRuntime;
 
+	test("画面内の通知の表示先を選ぶと、保存する", async () => {
+		const root = await openPanel([liveFeature]);
+		const select = root.querySelector<HTMLSelectElement>(".toast-settings select")!;
+		expect(select.value).toBe("top-left");
+		expect([...select.options].map(({value}) => value)).toEqual(["top-left", "top-right", "bottom-left", "bottom-right", "off"]);
+		select.value = "off";
+		select.dispatchEvent(new Event("change"));
+		expect(settings.storedOptions("toast")).toEqual({place: "off"});
+	});
+
 	async function openPanel(features: readonly Feature[]): Promise<ShadowRoot> {
 		settings = new SettingsService(new MemoryStore());
 		runtime = new FeatureRuntime({

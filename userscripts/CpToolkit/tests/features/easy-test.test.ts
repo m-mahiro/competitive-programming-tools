@@ -237,6 +237,20 @@ describe("easyTest", () => {
 		}
 	});
 
+	test("通知を表示しない設定では、知らせない", async () => {
+		await easyTest.run({notification: "off"}, createFakeServices({
+			judgeSite: async () => createSite(),
+			paste: new PastePipeline({locate: async () => null}),
+			openSettings: () => undefined,
+			runners: createRunners(echo),
+			localRunner: new LocalRunnerClient(new FakeHttpClient(() => ({status: 500, text: ""})), () => null),
+		}));
+		await wait();
+		button("Restore Last Code")?.click();
+		await wait();
+		expect(warnings()).toHaveLength(0);
+	});
+
 	test("保存したコードがないときは、画面の通知で知らせる", async () => {
 		await start(createSite(), echo);
 		button("Restore Last Code")?.click();

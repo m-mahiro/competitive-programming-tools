@@ -2,6 +2,7 @@ import {buildAtCoderSubmissionStatusJsonUrl, buildAtCoderSubmissionUrl, safeJson
 import {contestIdOf} from "@domain/page/route";
 import {isJudging} from "@domain/submission/status";
 import {option} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import {defineFeature} from "@application/feature/definition";
 import {type PendingSubmission, PendingSubmissions} from "@application/submission/pending-submissions";
 import {showToast} from "@ui/toast/toast";
@@ -53,6 +54,7 @@ export const resultNotifier = defineFeature({
 	phase: "ready",
 	options: {
 		desktop: option.boolean(true, "resultNotifier.desktop"),
+		notification: featureToastPlaceOption,
 	},
 	live: true,
 	start({options, isOnRoute, notifier, site, state, ticker}) {
@@ -66,6 +68,7 @@ export const resultNotifier = defineFeature({
 			const url = buildAtCoderSubmissionUrl(submission.contestId, submission.id);
 			const title = `${status}: ${submission.taskName}`;
 			showToast({
+				place: options.notification,
 				title,
 				detail,
 				tone: status === "AC" ? "success" : "warning",

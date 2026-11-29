@@ -25,11 +25,12 @@
 
 Open this feature’s “Detailed settings” in CP Toolkit.
 
-| Setting                                                   | Default               |
-|-----------------------------------------------------------|-----------------------|
-| Default comment style                                     | Single-line comments  |
-| Where to put the Local Runner header                      | Above the task header |
-| Local Runner header name (empty for the language default) | (empty)               |
+| Setting                                                   | Default                |
+|-----------------------------------------------------------|------------------------|
+| Default comment style                                     | Single-line comments   |
+| Where to put the Local Runner header                      | Above the task header  |
+| Local Runner header name (empty for the language default) | (empty)                |
+| On-page notifications                                     | Use the common setting |
 
 ## Pages
 

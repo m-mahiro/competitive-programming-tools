@@ -44,6 +44,8 @@ Choose “Find by shortcut” at the top right of the list and press keys to sho
 
 <p><img src="../images/keyboard-shortcuts-settings.png" alt="Keyboard shortcut settings"><br><sub>The detailed settings on the Library Checker tab. Only the five keys that work on that site are listed.</sub></p>
 
+Under “On-page notifications” in the detailed settings, choose where this feature shows its notifications. The default is “Use the common setting”.
+
 ### Global
 
 | Setting                               | Default          | Sites |

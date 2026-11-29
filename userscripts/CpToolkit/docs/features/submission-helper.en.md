@@ -34,11 +34,12 @@ For library setup, supported imports, and **the limits on `import static` during
 
 Open this feature’s “Detailed settings” in CP Toolkit.
 
-| Setting                                               | Default |
-|-------------------------------------------------------|---------|
-| Debug variable to set to false without Local Runner   | (empty) |
-| Package of the Java library that Local Runner expands | (empty) |
-| Fold the outermost blocks and comments after pasting  | Off     |
+| Setting                                               | Default                |
+|-------------------------------------------------------|------------------------|
+| Debug variable to set to false without Local Runner   | (empty)                |
+| Package of the Java library that Local Runner expands | (empty)                |
+| Fold the outermost blocks and comments after pasting  | Off                    |
+| On-page notifications                                 | Use the common setting |
 
 ## Pages
 
