@@ -41,12 +41,12 @@ function startServer(): void {
 			return;
 		}
 		// 新しいコンソール窓で wsl を直接起動（PowerShell を介さない）。
-		// --cd で Windows パスのまま作業ディレクトリ指定（スペース対応）、bash で .sh 実行（実行権限ビット不要）。
-		// cmd /k により .sh 終了後も窓が残り、エラーログを読める。
+		// bash で .sh を実行する（実行権限ビット不要）。cmd /k により .sh 終了後も窓が残り、エラーログを読める。
+		// フォルダは引数に入れず作業フォルダで渡す。パスの & などを cmd が命令の区切りと解釈しないようにするため。
 		const child = spawn(
 			"cmd.exe",
-			["/c", "start", "Local Runner", "cmd", "/k", "wsl.exe", "--cd", binDir, "--", "bash", "./start-local-runner.sh"],
-			{stdio: "ignore"},
+			["/c", "start", "Local Runner", "cmd", "/k", "wsl.exe", "--", "bash", "./start-local-runner.sh"],
+			{cwd: binDir, stdio: "ignore"},
 		);
 		child.unref();
 		return;
