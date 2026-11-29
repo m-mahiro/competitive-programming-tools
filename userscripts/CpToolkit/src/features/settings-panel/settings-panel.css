@@ -128,20 +128,29 @@ button {
 	padding: 6px 0;
 }
 
-/* 詳細設定が縦に長くならないよう、小さな項目は2列にする */
+/* 長い項目名が折り返さないよう、ほかの画面より広くする */
+dialog {
+	width: min(720px, calc(100vw - 32px));
+}
+
+/* 詳細設定が縦に長くならないよう、小さな項目は横に並べる */
 .feature-fields {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	display: flex;
+	flex-wrap: wrap;
 	gap: 8px 16px;
 	padding: 4px 0 8px;
 }
 
 .feature-fields > * {
-	grid-column: 1 / -1;
+	flex: 0 0 100%;
+	min-width: 0;
 }
 
+/* 半分の幅に収まるものは2つ並べる。相手がいないか、収まらないものは、右の端まで使う */
 .feature-fields > :is(.field-boolean, .field-color, .field-paired) {
-	grid-column: auto;
+	flex: 1 0 auto;
+	min-width: calc(50% - 8px);
+	max-width: 100%;
 }
 
 /* チェックボックスと色は、見出しを右に添える */
@@ -159,34 +168,43 @@ button {
 	color: var(--cp-text);
 }
 
-/* そのほかの項目は、見出しと入力欄を横に並べる */
-.field-text,
-.field-number,
-.field-select {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* そのほかの項目は、見出しの右に入力欄を置く。見出しが長ければ、入力欄を次の行の右端に送る */
+.field.field-text,
+.field.field-number,
+.field.field-select {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	column-gap: 16px;
+	gap: 4px 16px;
 }
 
+:is(.field-text, .field-number, .field-select) > .field-label {
+	flex: 1 1 auto;
+}
+
+:is(.field-text, .field-number, .field-select) > :is(input, select) {
+	flex: 0 0 240px;
+	max-width: 100%;
+	margin-left: auto;
+}
+
+/* 組で使う文字の欄は、入力欄が残りの幅を使う */
 .field.field-paired {
-	grid-template-columns: auto minmax(0, 1fr);
-	column-gap: 8px;
+	flex-wrap: nowrap;
+	gap: 8px;
+}
+
+.field-paired > .field-label {
+	flex: none;
+}
+
+.field.field-paired > input {
+	flex: 1 1 80px;
+	min-width: 80px;
 }
 
 .field-error {
-	grid-column: 1 / -1;
-}
-
-@media (max-width: 520px) {
-	.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
-		grid-column: 1 / -1;
-	}
-
-	.field-text,
-	.field-number,
-	.field-select {
-		grid-template-columns: minmax(0, 1fr);
-	}
+	flex-basis: 100%;
 }
 
 .backup-actions {
