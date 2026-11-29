@@ -199,7 +199,8 @@ export function createRunnerServer(requestShutdown: () => void, isReady = () => 
 			if (!res.headersSent) res.writeHead(200, {"Content-Type": "application/json"});
 			res.end(JSON.stringify(response));
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
+			// 応答に載せるのは Error の message だけにする。ほかの値は、中身を文字列にして返さない。
+			const message = error instanceof Error ? error.message : "Unknown error.";
 			if (res.headersSent) {
 				res.end(JSON.stringify({status: "internalError", stderr: message}));
 				return;

@@ -107,7 +107,8 @@ async function runJavaEntry(entry: CompileEntry, stdin: string, receivedAt: numb
 		logger(formatter.formatRunSummary(response, waitTime, totalTime, "daemon", "java"));
 		return response;
 	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
+		// 応答に載せるのは Error の message だけにする。ほかの値は、中身を文字列にして返さない。
+		const message = error instanceof Error ? error.message : "Unknown error.";
 		logging.logError(`[Run] Internal error: ${message}`);
 		const response = notRunResponse("internalError", -1, message);
 		const totalTime = Date.now() - receivedAt;
