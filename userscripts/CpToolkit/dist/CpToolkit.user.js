@@ -9577,9 +9577,7 @@ ${inner}
 
 .dock-tab {
 	display: inline-flex;
-	align-items: center;
 	margin-bottom: -1px;
-	padding: 10px 15px;
 	border: 1px solid #ccc;
 	border-radius: 4px 4px 0 0;
 	background: rgb(150 150 150 / 50%);
@@ -9612,18 +9610,22 @@ ${inner}
 	background: #eee;
 }
 
-/* 見た目はタブのまま。共通のボタンの指定を打ち消す */
+/* 見た目はタブのまま。共通のボタンの指定を打ち消し、タブ全体を押せる大きさにする */
 .dock-tab-label {
-	padding: 0;
+	padding: 10px 15px;
 	border: 0;
 	background: none;
 	color: inherit;
 	line-height: inherit;
 }
 
+.dock-tab-label:has(+ .dock-tab-close) {
+	padding-right: 0;
+}
+
 .dock-tab-close {
-	margin-right: -6px;
-	padding: 0 0 0 6px;
+	min-width: 24px;
+	padding: 0 9px 0 6px;
 	border: 0;
 	background: none;
 	color: #333;
@@ -10260,8 +10262,13 @@ summary {
 		};
 	}
 
-	function formRow(label, control) {
-		return h("div", {className: "form-row"}, h("span", {className: "form-row-label", textContent: label}), control);
+	function formRow(name, control) {
+		return h(
+			"label",
+			{className: "form-row"},
+			h("span", {className: "form-row-label", textContent: name}),
+			control,
+		);
 	}
 
 	function createTestPanel(translate, allowableError, {onRun, onOpenSettings}) {
@@ -10284,6 +10291,15 @@ summary {
 			},
 		});
 		markAllowable();
+		const allowableName = translate("easyTest.allowableError");
+		useAllowable.ariaLabel = allowableName;
+		allowable.ariaLabel = allowableName;
+		const allowableRow = h(
+			"div",
+			{className: "form-row"},
+			h("span", {className: "form-row-label", textContent: allowableName}),
+			h("div", {className: "input-group"}, h("span", {className: "input-group-addon"}, useAllowable), allowable),
+		);
 		const runButton = h("button", {
 			type: "button",
 			className: "run-button",
@@ -10306,15 +10322,7 @@ summary {
 					"details",
 					{},
 					h("summary", {textContent: translate("easyTest.expectedOutput")}),
-					formRow(
-						translate("easyTest.allowableError"),
-						h(
-							"div",
-							{className: "input-group"},
-							h("span", {className: "input-group-addon"}, useAllowable),
-							allowable,
-						),
-					),
+					allowableRow,
 					formRow(translate("easyTest.expectedOutput"), expected),
 				),
 			),

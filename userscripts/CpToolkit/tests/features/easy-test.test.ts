@@ -7,7 +7,7 @@ import {PastePipeline} from "@application/source/paste-pipeline";
 import type {Translate} from "@catalog/messages";
 import type {JudgeLanguage, RunResult} from "@domain/execution/result";
 import {easyTest} from "@features/easy-test/index";
-import {createResultView} from "@features/easy-test/views";
+import {createResultView, createTestPanel} from "@features/easy-test/views";
 import {keyboardShortcuts} from "@features/keyboard-shortcuts/index";
 import {createFakeServices, FakeHttpClient, MemoryStore} from "../support/fakes";
 import {hover, pressKey, shadowRoots, tooltipText, wait} from "../support/dom";
@@ -579,6 +579,22 @@ describe("easyTest", () => {
 		// キーボードで操作でき、提出のフォームは送らない
 		expect(restore?.type).toBe("button");
 		expect(restore?.classList.contains("disabled")).toBe(false);
+	});
+});
+
+describe("Easy Test の入力のパネル", () => {
+	test("どの欄も、読み上げられる名前を持つ", () => {
+		const {element} = createTestPanel(((key: string) => key) as Translate, "1e-6", {onRun: () => undefined, onOpenSettings: () => undefined});
+		const names = [...element.querySelectorAll<HTMLElement>("select, textarea, input")].map((control) => {
+			return control.ariaLabel ?? control.closest("label")?.querySelector(".form-row-label")?.textContent;
+		});
+		expect(names).toEqual([
+			"easyTest.environment",
+			"easyTest.standardInput",
+			"easyTest.allowableError",
+			"easyTest.allowableError",
+			"easyTest.expectedOutput",
+		]);
 	});
 });
 
