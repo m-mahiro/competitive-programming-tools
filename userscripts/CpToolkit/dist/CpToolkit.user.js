@@ -3121,7 +3121,8 @@ button:hover {
 		showToast({...warning, tone: "warning", durationMs: 15000});
 	}
 
-	var labels = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+	var DEFAULT_LABELS = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+	var labels = DEFAULT_LABELS;
 	var regions = new Map();
 	var blockers = new Set();
 	var waiting = [];
@@ -11151,8 +11152,10 @@ summary {
 `;
 
 	// CpToolkit/src/ui/dropdown/tab-menu.ts
+	var style = null;
+
 	function attachTabMenu(tab, menuClass) {
-		injectStyle(tab_menu_default);
+		if (!style?.isConnected) style = injectStyle(tab_menu_default);
 		tab.append(h("span", {className: "caret"}));
 		const menu = h("ul", {className: `dropdown-menu cp-tab-menu ${menuClass}`});
 		const item = tab.parentElement;
