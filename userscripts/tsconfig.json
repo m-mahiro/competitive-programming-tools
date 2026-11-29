@@ -13,7 +13,8 @@
 	"include": [
 		"types/**/*.d.ts",
 		"scripts/**/*.ts",
-		"build.ts"
+		"build.ts",
+		"../scripts/**/*.ts"
 	],
 	"exclude": [
 		"CpToolkit",

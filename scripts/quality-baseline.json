@@ -1,0 +1,30 @@
+{
+	"platform": "win32",
+	"userscriptLines": 93.88,
+	"runnerLines": 58.7,
+	"runnerSkipped": 29,
+	"flakyTests": [],
+	"strictErrors": {
+		"shared noUncheckedIndexedAccess": 81,
+		"shared exactOptionalPropertyTypes": 0,
+		"local-runner noUncheckedIndexedAccess": 127,
+		"local-runner exactOptionalPropertyTypes": 12
+	},
+	"distBytes": 429033,
+	"distByArea": {
+		"header": 14705,
+		"domain": 27150,
+		"application": 35873,
+		"shared": 27033,
+		"data": 56781,
+		"catalog": 883,
+		"adapters": 68393,
+		"ui": 12795,
+		"css": 27288,
+		"features": 128492,
+		"libraries": 24153,
+		"app": 5441,
+		"main": 47
+	},
+	"vulnerabilities": 0
+}
