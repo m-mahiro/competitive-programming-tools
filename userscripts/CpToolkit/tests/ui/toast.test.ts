@@ -33,6 +33,8 @@ beforeEach(() => {
 
 afterEach(() => {
 	for (const toast of toasts()) toast.click();
+	// 通知の設定はモジュールに残るので、「表示しない」のまま後のテストに渡さない
+	defaultPlace = "top-left";
 });
 
 describe("通知", () => {

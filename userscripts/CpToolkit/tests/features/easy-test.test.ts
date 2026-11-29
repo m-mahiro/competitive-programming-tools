@@ -77,7 +77,9 @@ describe("easyTest", () => {
 	const tabLabels = () => tabs().map(({firstChild}) => firstChild?.textContent);
 	const activeTab = () => tabs().find(({dataset}) => dataset.active === "true")?.firstChild?.textContent;
 	const row = () => document.querySelector<HTMLElement>(".cp-et-row");
-	const warnings = () => shadowRoots().flatMap((root) => [...root.querySelectorAll('.toast[data-tone="warning"]')]);
+	// ほかのテストがダイアログの裏で待たせた通知は、次の通知と一緒に出るので、この機能の通知だけを数える
+	const warnings = () => shadowRoots().flatMap((root) => [...root.querySelectorAll('.toast[data-tone="warning"]')])
+		.filter((toast) => toast.querySelector(".toast-title")?.textContent === "Easy Test+");
 
 	/** ショートカットキーの機能でキーを割り当ててから起動する。 */
 	async function startWithKeys(site: JudgeSite, run: CodeRunner["run"], keys: Record<string, string> = {}) {
