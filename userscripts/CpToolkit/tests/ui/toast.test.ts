@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, test} from "bun:test";
+import {beforeEach, describe, expect, test} from "bun:test";
 import {configureToasts, showToast, type Toast, type ToastPlace} from "@ui/toast/toast";
 import {wait} from "../support/dom";
 
@@ -26,15 +26,6 @@ let defaultPlace: ToastPlace = "top-left";
 beforeEach(() => {
 	defaultPlace = "top-left";
 	configureToasts({region: "CP Toolkit", close: () => "閉じる", defaultPlace: () => defaultPlace});
-	// ほかのテストが残した通知と、待たされたままの通知を片付ける
-	showToast({...base, title: "leftover"});
-	for (const toast of toasts()) toast.click();
-});
-
-afterEach(() => {
-	for (const toast of toasts()) toast.click();
-	// 通知の設定はモジュールに残るので、「表示しない」のまま後のテストに渡さない
-	defaultPlace = "top-left";
 });
 
 describe("通知", () => {

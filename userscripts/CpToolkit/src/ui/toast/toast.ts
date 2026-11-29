@@ -35,10 +35,21 @@ export type ToastLabels = {
 type Region = {readonly host: HTMLElement; readonly list: HTMLElement};
 type PlacedToast = Toast & {readonly place: ToastPosition};
 
-let labels: ToastLabels = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+const DEFAULT_LABELS: ToastLabels = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+
+let labels = DEFAULT_LABELS;
 const regions = new Map<ToastPosition, Region>();
 const blockers = new Set<() => boolean>();
 const waiting: PlacedToast[] = [];
+
+/** 表示中と待たせている通知、待たせる条件、文言の設定を捨てる。テストで、前のテストの状態を持ち越さないために使う。 */
+export function clearToasts(): void {
+	for (const {host} of regions.values()) host.remove();
+	regions.clear();
+	blockers.clear();
+	waiting.length = 0;
+	labels = DEFAULT_LABELS;
+}
 
 /** 支援技術に伝える名前を決める。文言はサイトの言語に合わせるので、起動の処理から渡す。 */
 export function configureToasts(next: ToastLabels): void {

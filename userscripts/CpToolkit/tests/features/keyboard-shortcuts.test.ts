@@ -1,4 +1,4 @@
-import {describe, expect, mock, test} from "bun:test";
+import {describe, expect, mock, spyOn, test} from "bun:test";
 import type {FeatureServices} from "@application/feature/definition";
 import type {CodeEditor} from "@application/ports/code-editor";
 import {SHORTCUT_ACTIONS, ShortcutActions} from "@application/shortcuts/shortcut-actions";
@@ -75,9 +75,10 @@ describe("keyboardShortcuts の入出力例、問題、ページの操作", () =
 		history.replaceState(null, "", "/contests/abc1/tasks/abc1_b");
 		const tasks = ["a", "b", "x"].map((id) => ({url: `/contests/abc1/tasks/abc1_${id}`, label: id.toUpperCase(), name: ""}));
 		const visited: string[] = [];
-		const assign = mock((url: string | URL) => visited.push(String(url)));
-		const original = Object.getOwnPropertyDescriptor(window.location, "assign");
-		Object.defineProperty(window.location, "assign", {value: assign, configurable: true});
+		// assign は location 自身ではなく prototype にあるので、上書きせずに spyOn で包み、最後に戻す
+		const assign = spyOn(window.location, "assign").mockImplementation((url: string | URL) => {
+			visited.push(String(url));
+		});
 		try {
 			await start({contestTasks: async () => tasks});
 			pressKey("ArrowRight", {ctrlKey: true, shiftKey: true, altKey: true});
@@ -88,7 +89,7 @@ describe("keyboardShortcuts の入出力例、問題、ページの操作", () =
 			await wait();
 			expect(visited).toEqual(["/contests/abc1/tasks/abc1_x", "/contests/abc1/tasks/abc1_a", "/contests/abc1/tasks/abc1_x"]);
 		} finally {
-			if (original) Object.defineProperty(window.location, "assign", original);
+			assign.mockRestore();
 		}
 	});
 });
