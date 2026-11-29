@@ -7,7 +7,7 @@
     },
     "local-runner": {
       "name": "@atcoder-tools/runner",
-      "version": "1.0.1",
+      "version": "2.1.0",
       "dependencies": {
         "@atcoder-tools/shared": "workspace:*",
       },
@@ -37,7 +37,6 @@
         "@types/tampermonkey": "^5.5.0",
         "@types/turndown": "^5",
         "bun-types": "^1.4.4",
-        "happy-dom": "^21.0.4",
         "prettier": "^3.9.10",
         "typescript": "^7.0.2",
       },
