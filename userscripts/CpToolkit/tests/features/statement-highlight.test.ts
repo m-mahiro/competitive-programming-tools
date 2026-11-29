@@ -44,6 +44,21 @@ describe("statementHighlight", () => {
 		dispose?.();
 	});
 
+	test("整形で span に分かれたコードの欄の中は、強調しない", async () => {
+		document.body.innerHTML = `
+			<div id="task-statement">
+				<section><h3>制約</h3><p>5 以下</p>
+					<pre class="prettyprint linenums"><ol class="linenums"><li><span>x = 10</span></li></ol></pre>
+					<code><span>20</span></code>
+				</section>
+			</div>`;
+		const dispose = await run(statementHighlight);
+		await wait(150);
+
+		expect([...document.querySelectorAll(".cp-number")].map((element) => element.textContent)).toEqual(["5"]);
+		dispose?.();
+	});
+
 	test("設定すると 2 秒と 1024 MiB の制限も強調する", async () => {
 		renderStatement("Time Limit: 2 sec / Memory Limit: 1024 MiB");
 		const dispose = await run(statementHighlight, {alwaysEmphasizeLimits: true});

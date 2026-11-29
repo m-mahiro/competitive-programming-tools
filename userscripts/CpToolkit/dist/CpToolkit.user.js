@@ -13013,9 +13013,14 @@ ${body}`.trim();
 	var TARGET_CLASS = "cp-statement-target";
 	var TIME_CLASS = "cp-time-limit";
 	var MEMORY_CLASS = "cp-memory-limit";
-	var SKIPPED_ANCESTORS = `.katex, var, .${NUMBER_CLASS}, .${TIME_CLASS}, .${MEMORY_CLASS}`;
+	var SKIPPED_ANCESTORS = [
+		...statementCatalog.skipTags.map((tag) => tag.toLowerCase()),
+		".katex",
+		`.${NUMBER_CLASS}`,
+		`.${TIME_CLASS}`,
+		`.${MEMORY_CLASS}`,
+	].join(", ");
 	var HIGHLIGHT_DELAY_MS = 100;
-	var SKIPPED_TAGS = new Set(statementCatalog.skipTags);
 
 	function collectTextNodes(root, accepts) {
 		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -13024,7 +13029,7 @@ ${body}`.trim();
 			const node = walker.currentNode;
 			if (!(node instanceof Text) || !accepts(node.data)) continue;
 			const parent = node.parentElement;
-			if (!parent || SKIPPED_TAGS.has(parent.tagName) || parent.closest(SKIPPED_ANCESTORS)) continue;
+			if (!parent || parent.closest(SKIPPED_ANCESTORS)) continue;
 			nodes.push(node);
 		}
 		return nodes;

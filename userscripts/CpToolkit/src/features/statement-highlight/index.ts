@@ -9,9 +9,12 @@ const NUMBER_CLASS = "cp-number";
 const TARGET_CLASS = "cp-statement-target";
 const TIME_CLASS = "cp-time-limit";
 const MEMORY_CLASS = "cp-memory-limit";
-const SKIPPED_ANCESTORS = `.katex, var, .${NUMBER_CLASS}, .${TIME_CLASS}, .${MEMORY_CLASS}`;
+// AtCoder の整形はコードを span に分けるので、除くタグは直接の親だけでなく祖先まで調べる
+const SKIPPED_ANCESTORS = [
+	...statementCatalog.skipTags.map((tag) => tag.toLowerCase()),
+	".katex", `.${NUMBER_CLASS}`, `.${TIME_CLASS}`, `.${MEMORY_CLASS}`,
+].join(", ");
 const HIGHLIGHT_DELAY_MS = 100;
-const SKIPPED_TAGS: ReadonlySet<string> = new Set(statementCatalog.skipTags);
 
 /**
  * 問題文は文字のノードが数千個あるので、1個あたりの処理を軽くする。
@@ -24,7 +27,7 @@ function collectTextNodes(root: Node, accepts: (text: string) => boolean): Text[
 		const node = walker.currentNode;
 		if (!(node instanceof Text) || !accepts(node.data)) continue;
 		const parent = node.parentElement;
-		if (!parent || SKIPPED_TAGS.has(parent.tagName) || parent.closest(SKIPPED_ANCESTORS)) continue;
+		if (!parent || parent.closest(SKIPPED_ANCESTORS)) continue;
 		nodes.push(node);
 	}
 	return nodes;
