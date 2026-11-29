@@ -48,6 +48,8 @@ async function openTimer(): Promise<{submit: ReturnType<typeof mock>; schedule: 
 	if (!root) throw new Error("the dialog was not opened");
 	const input = root.querySelector<HTMLInputElement>('input[type="number"]')!;
 	const set = root.querySelector<HTMLButtonElement>(".modal-footer button")!;
+	// ここまでの待ちの間に、ほかのテストが残した処理もタイマーを足すことがある。以後の操作は同期なので、ここで捨てる
+	pending = [];
 	return {
 		submit,
 		schedule(minutes: string) {
