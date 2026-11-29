@@ -54,7 +54,7 @@ bun run --cwd userscripts ./build.ts CpToolkit
 4. `<ScriptName>.dev.user.js` の内容を、Tampermonkey の新規スクリプトに貼り付けて保存します。
 5. 配布版の同じスクリプトを無効にします。
 
-以降はビルドしてページを再読み込みします。保存のたびにビルドするときは、次を実行します。
+以降は `bun run --cwd userscripts build:dev` を実行して、ページを再読み込みします。`build` は配布物だけを作るので、`dist-dev/` は古いままです。保存のたびに開発用のビルドをするときは、次を実行します。
 
 ```powershell
 bun run --cwd userscripts dev

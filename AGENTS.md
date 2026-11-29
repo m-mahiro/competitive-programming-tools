@@ -22,17 +22,28 @@
 
 ## 検証
 
-変更した場所に合うものだけを実行する。時間のかかるビルドや全件の実行は、頼まれたときだけ行う。
+変更した場所に合うものだけを実行する。時間のかかるビルドや全件の実行は、頼まれたときだけ行う。最後の編集の後に同じ検証を済ませていれば、やり直さない。
 
-| 変更した場所 | コマンド                                                                                |
-|--------------|-----------------------------------------------------------------------------------------|
-| TypeScript   | `bun run typecheck:userscripts`、`bun run typecheck:runner`、`bun run typecheck:shared` |
-| UserScript   | `bun run build:userscripts` のあと `bun run test:userscripts`                           |
-| Local Runner | `bun run test:runner`（JDK 24 の `javac` が PATH に必要）                               |
+| 変更した場所           | コマンド                                                                                |
+|------------------------|-----------------------------------------------------------------------------------------|
+| TypeScript             | `bun run typecheck:userscripts`、`bun run typecheck:runner`、`bun run typecheck:shared` |
+| UserScript             | `bun run build:userscripts` のあと `bun run test:userscripts`                           |
+| UserScript の画面や動き | 上に加えて、下の「ブラウザでの確認」                                                    |
+| Local Runner           | `bun run test:runner`（JDK 24 の `javac` が PATH に必要）                               |
 
 - フォルダを指定するときは `bun run --cwd <フォルダ> <スクリプト>` と書く。`bun --cwd <フォルダ> run <スクリプト>` は何も実行せずに正常終了する。
 - 配布物の一致検査（CI）は、`.github/workflows` の `bun-version` の Bun でビルドした出力と比べる。手元のバージョンが違うときは `bunx --bun bun@<bun-version> run build:userscripts` でビルドする。
 - `node_modules` は消さない。消えたら `bun install` で戻す。
+
+### ブラウザでの確認
+
+UserScript の画面や動きを変えたら、push の前に実ページで確かめる。使うのは、開発用のビルド（`dist-dev/`）をローカルのファイルから読むように準備した Tampermonkey で、準備の内容は [userscripts/README.md](userscripts/README.md#ブラウザでの確認) にある。
+
+1. `bun run --cwd userscripts build:dev` を実行する。`build` では `dist-dev/` が更新されない。
+2. 準備したブラウザで対象のページを開き直し、`<html>` の `data-userscript-build` がビルドの時刻と同じことを確かめる。属性が無ければ開発版が動いていないので、利用者に伝える。
+3. 変えた項目を、代表の1ページで確かめる。状態は JavaScript で DOM を読み（画面は `shadowRoot` の中にもある）、画面の撮影は見た目を確かめるときだけにする。
+4. 「提出」「Test & Submit」は押さない。実行の確認に Local Runner が要るときは、起動していれば使う。起動していなければ、環境変数 `LOCAL_RUNNER_SETTINGS_FILE` に一時ファイルを指定して `bun local-runner/src/daemon/main.ts` で起動し、確認の後に止める。
+5. 編集欄に入れたコードと開いたタブを元に戻す。確かめていない項目は、そう報告する。
 
 ## Git
 

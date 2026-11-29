@@ -21,7 +21,8 @@ README は Greasy Fork でも読まれるので、リンクは絶対 URL で書�
 1. `meta.json` の `version` を、下の「版の付け方」に従って上げます。
 2. [変更履歴の書き方](#変更履歴の書き方)に沿って、`CHANGELOG.md` の該当する系列の先頭に、その版の項目を追加します。新しいメジャー版では系列の見出しと目次のリンクを追加し、前の系列との間に水平線（`---`）を入れます。
 3. `bun run --cwd userscripts build` で配布物を作り、版番号・変更履歴・配布物を同じコミットに含めます。
-4. `main` へ push します。Greasy Fork は `dist/CpToolkit.user.js` の raw URL から同期します。
+4. 画面や動きを変えた場合は、[開発用のビルド](../README.md#ブラウザでの確認)で実際のページを確かめます。
+5. `main` へ push します。Greasy Fork は `dist/CpToolkit.user.js` の raw URL から同期します。反映には時間がかかるので、push の直後に確かめる必要はありません。
 
 説明文は配布物とは別に同期します。Greasy Fork の設定に README の raw URL を指定するか、README の変更を貼り付けます。
 
