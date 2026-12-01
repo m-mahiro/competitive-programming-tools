@@ -23,7 +23,7 @@
 
 ## Java
 
-For library setup, supported imports, and **the limits on `import static` during bundling**, see [Java libraries in Local Runner (Japanese)](../../../../local-runner/README.md#ライブラリを使う).
+For library setup, supported imports, and **the limits on `import static` during bundling**, see [Java libraries in Local Runner (Japanese)](../../../../local-runner/README.md#java-のライブラリを使う).
 
 - The basic Java transform removes the package declaration and renames the top-level type that declares `main` to `Main`. An entry type already named `Main` keeps its name. The transform works on tokens, so it can also rename variables with the same name as the type. It preserves comments and strings. If it cannot identify the entry type, renaming would collide with an existing `Main`, or a member reference such as `new A().A` is ambiguous, it keeps the original code and shows a notification.
 - Only a `boolean name = true` declaration directly in the class that runs is set to `false` as the debug variable.

@@ -5,7 +5,7 @@
 - **CLI**: AtCoder のサンプルでのテスト、提出、提出用コードの作成を行います。
 - **サーバー**: 解答をコンパイルして実行します。Java を速く動かすために常駐します。[CP Toolkit](../userscripts/CpToolkit/README.md) からも接続できます。
 
-[CP Toolkit](../userscripts/CpToolkit/README.md) の提出補助でライブラリを展開するには、Local Runner と[ライブラリの設定](#ライブラリを使う)が必要です。
+[CP Toolkit](../userscripts/CpToolkit/README.md) の提出補助でライブラリを展開するには、Local Runner と[ライブラリの設定](#java-のライブラリを使う)が必要です。
 
 Windows（WSL）で動作を確認しています。
 
@@ -22,7 +22,7 @@ Windows では、既定の設定でサーバーが WSL 内で動作します。J
 ### 使う機能に応じた準備
 
 - **Java 以外の言語**を使う場合は、その言語の[処理系](#言語)をサーバーと同じ環境にインストールします。
-- **自分の Java ライブラリ**を使う場合は、[ソースフォルダを登録します](#ライブラリを使う)。
+- **自分の Java ライブラリ**を使う場合は、[ソースフォルダを登録します](#java-のライブラリを使う)。
 - **AtCoder に提出**する場合は、`setsession` で[ログイン情報を保存します](#提出の準備)。
 
 ## 導入
@@ -52,7 +52,7 @@ unzip local-runner-*.zip
 gh release download --repo nsubaru11/competitive-programming-tools --pattern 'local-runner-*.zip'
 ```
 
-これだけで、Java の解答の実行、判定、提出、提出用コードの作成が動きます。Java のライブラリを使うときは、[Java のライブラリを使う](#ライブラリを使う)を参照してください。ほかの言語は処理系の導入が要ります。[言語](#言語)を参照してください。
+これだけで、Java の解答の実行、判定、提出、提出用コードの作成が動きます。Java のライブラリを使うときは、[Java のライブラリを使う](#java-のライブラリを使う)を参照してください。ほかの言語は処理系の導入が要ります。[言語](#言語)を参照してください。
 
 Windows では、次のコマンドで `bin` を PATH に登録すると、どのフォルダからでも `test` や `submit` を実行できます。
 

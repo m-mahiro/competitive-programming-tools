@@ -23,7 +23,7 @@
 
 ## Java
 
-Local Runner を使う場合のライブラリ登録、通常の import、**`import static` の制約**は [Local Runner の Java ライブラリの使い方](../../../../local-runner/README.md#ライブラリを使う)を参照してください。
+Local Runner を使う場合のライブラリ登録、通常の import、**`import static` の制約**は [Local Runner の Java ライブラリの使い方](../../../../local-runner/README.md#java-のライブラリを使う)を参照してください。
 
 - Java の簡易変換ではパッケージ宣言を削除し、`main` を持つトップレベルの型を `Main` に改名します。起動する型がすでに `Main` なら改名は不要です。字句を基に置き換えるため、型と同名の変数も改名されることがあります。コメントと文字列は保持します。起動する型を決められない場合や、改名で既存の `Main` と衝突する場合、`new A().A` のように同名のメンバーの参照先を判定できない場合は、元のコードを残して知らせます。
 - デバッグ用の変数は、起動するクラスの直下にある `boolean 名前 = true` の宣言だけを `false` にします。

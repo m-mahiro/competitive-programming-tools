@@ -30,7 +30,7 @@ Windows では、既定の設定でサーバーが WSL 内で動作します。J
 ### 使う機能に応じた準備
 
 - **Java 以外の言語**を使う場合は、その言語の[処理系](https://github.com/nsubaru11/competitive-programming-tools/blob/main/local-runner/README.md#言語)をサーバーと同じ環境にインストールします。
-- **自分の Java ライブラリ**を使う場合は、[ソースフォルダを登録します](https://github.com/nsubaru11/competitive-programming-tools/blob/main/local-runner/README.md#ライブラリを使う)。
+- **自分の Java ライブラリ**を使う場合は、[ソースフォルダを登録します](https://github.com/nsubaru11/competitive-programming-tools/blob/main/local-runner/README.md#java-のライブラリを使う)。
 - **AtCoder に提出**する場合は、`setsession` で[ログイン情報を保存します](https://github.com/nsubaru11/competitive-programming-tools/blob/main/local-runner/README.md#提出の準備)。
 
 ## 使い始める
