@@ -26,9 +26,11 @@ const PAGE_NAMES = {
 };
 const conds = loadConditions({analysisBuild: true, version: VERSION});
 // 条件の名前は本数を含むので、版ごとの条件から取る(対応する機能がない旧スクリプトは外れる)
-const COND_NAMES = Object.fromEntries(["A", "B_own", "C_own", "B_all", "C_eq"].map((c) => [c, conds[c].label]));
-const CONDS = Object.keys(COND_NAMES);
-const PAIRS = {C_own: "B_own", C_eq: "B_all"};
+const ALL_CONDS = ["A", "B_own", "C_own", "B_all", "C_eq", "C_default", "B_1", "C_1", "B_17", "C_17"];
+const COND_NAMES = Object.fromEntries(ALL_CONDS.map((c) => [c, conds[c].label]));
+// ページごとの表に並べる条件
+const CONDS = ["A", "B_own", "C_own", "B_all", "C_eq", "C_default"];
+const PAIRS = {C_own: "B_own", C_eq: "B_all", C_1: "B_1", C_17: "B_17"};
 const PAGES = Object.keys(PAGE_NAMES);
 
 // ---- 統計 ----
@@ -70,7 +72,8 @@ const usSum = (o) => Object.entries(o ?? {}).filter(([k]) => k.startsWith("us:")
 // ---- CP Toolkit のコードの位置を機能へ割り振る(ソースマップ) ----
 const map = new SourceMap(join(toolkitDir(VERSION), "CpToolkit.analysis.user.js.map"));
 const ownerCache = new Map();
-function owner(frames, offset = 0) {
+function owner(frames, offset) {
+	if (!Number.isInteger(offset)) throw new Error("CP Toolkit とソースマップのずれが分かりません");
 	const key = `${offset}|${frames.join("<")}`;
 	if (ownerCache.has(key)) return ownerCache.get(key);
 	let first = null, found = null;
@@ -104,12 +107,16 @@ const tmAll = [...cpuRows, ...memRows, ...perf1, ...perf4, ...idleRows];
 // ---- 動作確認: 各回で、その URL に当てはまるスクリプトが全部動いたか ----
 const failedRuns = tmAll.filter((r) => r.failed).length + traceRows.filter((r) => r.failed).length;
 const ok = tmAll.filter((r) => !r.failed);
-const incomplete = ok.filter((r) => {
-	const expected = conds[r.cond].scripts.filter((s) => matchesUrl(s, URLS[r.page])).map((s) => s.id);
-	return expected.some((id) => !(r.ran ?? []).includes(id));
-});
-const checks = {runs: tmAll.length, complete: ok.length - incomplete.length, incomplete: incomplete.length, failed: failedRuns};
+const expectedOf = (cond, page) => conds[cond].scripts.filter((s) => matchesUrl(s, URLS[page])).map((s) => s.id);
+const incomplete = ok.filter((r) => expectedOf(r.cond, r.page).some((id) => !(r.ran ?? []).includes(id)));
+// CP Toolkit の CPU 時間とメモリは、ソースマップとのずれが分からないと機能へ割り振れない。ずれ 0 と見なさずに止める
+const unaligned = [...cpuRows, ...memRows].filter((r) => !r.failed && (r.ran ?? []).includes("CpToolkit") && (r.toolkitLineOffset ?? null) === null);
+const checks = {runs: tmAll.length, complete: ok.length - incomplete.length, incomplete: incomplete.length, failed: failedRuns, unaligned: unaligned.length};
 console.log("動作確認:", checks);
+if (unaligned.length) {
+	console.error(`CP Toolkit とソースマップの位置合わせに失敗した回が ${unaligned.length} 回あります(${unaligned[0].cond} ${unaligned[0].page} など)。機能ごとの内訳を出せないので止めます。`);
+	process.exit(1);
+}
 if (checkOnly) {
 	if (incomplete.length || failedRuns) {
 		console.error("スクリプトが動かなかった回、または失敗した回があります。");
@@ -119,21 +126,69 @@ if (checkOnly) {
 }
 const ROWS_OK = (rows) => rows.filter((r) => !r.failed);
 
+// ---- ブートストラップ(9ページの合計の 95% 区間) ----
+// 各ページ・各条件の回を復元抽出し直し、「ページごとの中央値 − スクリプトなしの中央値」を9ページで足す。
+// これを繰り返した分布の 2.5% 点と 97.5% 点を区間とする。乱数の種は固定し、同じ生データからは同じ区間を出す
+let seed = 12345;
+const rand = () => {
+	seed = (seed + 0x6D2B79F5) >>> 0;
+	let t = seed;
+	t = Math.imul(t ^ (t >>> 15), t | 1);
+	t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+	return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const resample = (a) => a.map(() => a[Math.floor(rand() * a.length)]);
+const BOOT = 2000;
+/** rows の val を、条件ごとに「9ページの、スクリプトなしからの増分の合計」にする。点推定とブートストラップの標本を返す */
+function bootTotals(rows, val, condList, pages = PAGES, {baseline = true} = {}) {
+	const g = {};
+	for (const p of pages) for (const c of [...new Set(["A", ...condList])]) {
+		const v = ROWS_OK(by(rows, p, c)).map(val).filter((x) => Number.isFinite(x));
+		if (v.length) (g[p] ??= {})[c] = v;
+	}
+	const usable = pages.filter((p) => g[p]?.A && condList.every((c) => g[p][c]));
+	const est = (pick) => Object.fromEntries(condList.map((c) => [c, !usable.length ? NaN : usable.reduce((s, p) => s + median(pick(p, c)) - (baseline ? median(pick(p, "A")) : 0), 0)]));
+	const point = est((p, c) => g[p][c]);
+	const samples = [];
+	for (let i = 0; i < BOOT; i++) {
+		const memo = {};
+		samples.push(est((p, c) => (memo[`${p}|${c}`] ??= resample(g[p][c]))));
+	}
+	return {point, samples, pages: usable};
+}
+const ci = (samples, f) => {
+	const v = samples.map(f).filter(Number.isFinite);
+	return v.length ? [quantile(v, 0.025), quantile(v, 0.975)] : [NaN, NaN];
+};
+const ratio = (b, c) => (e) => e[c] / e[b] - 1;
+
 // ---- CPU ----
+// 「Tampermonkey 自身 + UserScript」は、それぞれの URL のコードと、そこから呼んだネイティブ関数の時間。
+// コードの解析・コンパイルや GC は (program)・(garbage collector) に入り、どのスクリプトの分か分からないので、
+// それも含めた「プロファイル全体」(アイドルを除くすべて)も出す
+const cpuTotal = (r) => (r.byBucket.tampermonkey || 0) + usSum(r.byBucket);
+const cpuManager = (r) => r.byBucket.tampermonkey || 0;
+const cpuAll = (r) => Object.entries(r.byBucket).filter(([k]) => k !== "(idle)").reduce((s, [, v]) => s + v, 0);
+const cpuProgramGc = (r) => (r.byBucket["(program)"] || 0) + (r.byBucket["(garbage collector)"] || 0);
 const tmCpu = [];
-for (const page of PAGES) for (const cond of CONDS) {
+for (const page of PAGES) for (const cond of ALL_CONDS) {
 	const rs = ROWS_OK(by(cpuRows, page, cond));
 	if (!rs.length) continue;
-	const mgr = rs.map((r) => r.byBucket.tampermonkey || 0), us = rs.map((r) => usSum(r.byBucket));
-	tmCpu.push({...base(page, cond), manager_ms: r1(median(mgr)), script_ms: r1(median(us)), total_ms: r1(median(rs.map((_, i) => mgr[i] + us[i]))), runs: rs.length});
+	tmCpu.push({
+		...base(page, cond), manager_ms: r1(median(rs.map(cpuManager))), script_ms: r1(median(rs.map((r) => usSum(r.byBucket)))), total_ms: r1(median(rs.map(cpuTotal))),
+		all_ms: r1(median(rs.map(cpuAll))), program_gc_ms: r1(median(rs.map(cpuProgramGc))), runs: rs.length,
+	});
 }
 for (const r of tmCpu) {
-	const old = PAIRS[r.cond];
 	const a = tmCpu.find((x) => x.page === r.page && x.cond === "A");
 	r.overhead_ms = r1(r.total_ms - a.total_ms);
+	r.manager_overhead_ms = r1(r.manager_ms - a.manager_ms);
+	r.all_overhead_ms = r1(r.all_ms - a.all_ms);
+	const old = PAIRS[r.cond];
 	if (!old) continue;
-	const tot = (c) => ROWS_OK(by(cpuRows, r.page, c)).map((x) => (x.byBucket.tampermonkey || 0) + usSum(x.byBucket));
-	r.p_vs_old = r2(mwu(tot(old), tot(r.cond)));
+	const vals = (c, f) => ROWS_OK(by(cpuRows, r.page, c)).map(f);
+	r.p_vs_old = r2(mwu(vals(old, cpuTotal), vals(r.cond, cpuTotal)));
+	r.p_all_vs_old = r2(mwu(vals(old, cpuAll), vals(r.cond, cpuAll)));
 }
 
 const breakdown = (rows, pages, field, stackField, scale, unit) => {
@@ -146,7 +201,7 @@ const breakdown = (rows, pages, field, stackField, scale, unit) => {
 			const one = {"Tampermonkey 自身(増えた分)": (r[field].tampermonkey || 0) / scale - baseMgr};
 			if (cond === "C_eq") {
 				for (const [stack, v] of Object.entries(r[stackField] ?? {})) {
-					const o = stack ? owner(stack.split(" < "), r.toolkitLineOffset ?? 0) : "トップレベル";
+					const o = stack ? owner(stack.split(" < "), r.toolkitLineOffset) : "トップレベル";
 					one[o] = (one[o] || 0) + v / scale;
 				}
 			} else {
@@ -164,29 +219,30 @@ const breakdown = (rows, pages, field, stackField, scale, unit) => {
 const cpuBreakdown = breakdown(cpuRows, ["task", "editorial"], "byBucket", "toolkitStacks", 1, "ms");
 
 // ---- メモリ ----
+const heapMb = (r) => r.afterGc.JSHeapUsedSize / 1048576;
 const tmMem = [];
 for (const page of PAGES) {
-	const a = median(ROWS_OK(by(memRows, page, "A")).map((r) => r.afterGc.JSHeapUsedSize / 1048576));
-	for (const cond of CONDS) {
+	const a = median(ROWS_OK(by(memRows, page, "A")).map(heapMb));
+	for (const cond of ALL_CONDS) {
 		const rs = ROWS_OK(by(memRows, page, cond));
 		if (!rs.length) continue;
-		const heap = median(rs.map((r) => r.afterGc.JSHeapUsedSize / 1048576));
+		const heap = median(rs.map(heapMb));
 		const row = {...base(page, cond), heap_mb: r2(heap), overhead_mb: r2(heap - a), runs: rs.length};
 		const old = PAIRS[cond];
-		if (old) row.p_vs_old = r2(mwu(ROWS_OK(by(memRows, page, old)).map((r) => r.afterGc.JSHeapUsedSize), rs.map((r) => r.afterGc.JSHeapUsedSize)));
+		if (old) row.p_vs_old = r2(mwu(ROWS_OK(by(memRows, page, old)).map(heapMb), rs.map(heapMb)));
 		tmMem.push(row);
 	}
 }
 const memBreakdown = breakdown(memRows, ["task"], "heapByBucket", "heapToolkitStacks", 1024, "kb");
 
 // ---- ページ全体の処理時間 ----
+const task = (r) => r.metrics.TaskDuration * 1000;
+const script = (r) => r.metrics.ScriptDuration * 1000;
+const ls = (r) => (r.metrics.LayoutDuration + r.metrics.RecalcStyleDuration) * 1000;
 const tmLoad = [];
 for (const [th, rows] of [[1, perf1], [4, perf4]]) for (const page of PAGES) {
 	const a = ROWS_OK(by(rows, page, "A"));
 	if (!a.length) continue;
-	const task = (r) => r.metrics.TaskDuration * 1000;
-	const script = (r) => r.metrics.ScriptDuration * 1000;
-	const ls = (r) => (r.metrics.LayoutDuration + r.metrics.RecalcStyleDuration) * 1000;
 	for (const cond of CONDS) {
 		const rs = ROWS_OK(by(rows, page, cond));
 		if (!rs.length) continue;
@@ -196,8 +252,38 @@ for (const [th, rows] of [[1, perf1], [4, perf4]]) for (const page of PAGES) {
 			layout_style_overhead_ms: r1(median(rs.map(ls)) - median(a.map(ls))), longtask_ms: r1(median(rs.map((r) => r.page_?.longtasks?.total ?? 0))), runs: rs.length,
 		};
 		const old = PAIRS[cond];
-		if (old) row.p_vs_old = r2(mwu(ROWS_OK(by(rows, page, old)).map(task), rs.map(task)));
+		if (old) {
+			row.p_vs_old = r2(mwu(ROWS_OK(by(rows, page, old)).map(task), rs.map(task)));
+			row.p_layout_vs_old = r2(mwu(ROWS_OK(by(rows, page, old)).map(ls), rs.map(ls)));
+		}
 		tmLoad.push(row);
+	}
+}
+
+// ---- ブラウザ全体(/proc から読んだプロセスごとの値) ----
+const KINDS = ["renderer", "extension", "browser", "gpu", "utility", "other"];
+const procCpu = (k) => (r) => (r.procs ? (k ? r.procs[k]?.cpu_ms ?? 0 : Object.values(r.procs).reduce((s, v) => s + v.cpu_ms, 0)) : NaN);
+const procUss = (k) => (r) => (r.procs ? (k ? r.procs[k]?.uss_kb ?? 0 : Object.values(r.procs).reduce((s, v) => s + v.uss_kb, 0)) / 1024 : NaN);
+const hasProcs = perf1.some((r) => r.procs);
+const tmBrowser = [];
+if (hasProcs) for (const page of PAGES) {
+	const a = ROWS_OK(by(perf1, page, "A"));
+	if (!a.length) continue;
+	for (const cond of CONDS) {
+		const rs = ROWS_OK(by(perf1, page, cond));
+		if (!rs.length) continue;
+		const d = (f) => r1(median(rs.map(f)) - median(a.map(f)));
+		const row = {...base(page, cond), cpu_overhead_ms: d(procCpu()), uss_overhead_mb: d(procUss()), runs: rs.length};
+		for (const k of KINDS) {
+			row[`cpu_${k}_overhead_ms`] = d(procCpu(k));
+			row[`uss_${k}_overhead_mb`] = d(procUss(k));
+		}
+		const old = PAIRS[cond];
+		if (old) {
+			row.p_cpu_vs_old = r2(mwu(ROWS_OK(by(perf1, page, old)).map(procCpu()), rs.map(procCpu())));
+			row.p_uss_vs_old = r2(mwu(ROWS_OK(by(perf1, page, old)).map(procUss()), rs.map(procUss())));
+		}
+		tmBrowser.push(row);
 	}
 }
 
@@ -207,18 +293,25 @@ for (const page of PAGES) for (const cond of CONDS) {
 	const rs = ROWS_OK(by(idleRows, page, cond));
 	if (!rs.length) continue;
 	const per = (k) => median(rs.map((r) => r.idle[k] * 1000 / (r.idleMs / 1000)));
-	tmIdle.push({...base(page, cond), task_ms_per_s: r2(per("TaskDuration")), script_ms_per_s: r2(per("ScriptDuration")), runs: rs.length});
+	const row = {...base(page, cond), task_ms_per_s: r2(per("TaskDuration")), script_ms_per_s: r2(per("ScriptDuration")), runs: rs.length};
+	if (rs.some((r) => r.idleProcs)) {
+		const procPer = (k) => median(rs.map((r) => (k ? r.idleProcs[k]?.cpu_ms ?? 0 : Object.values(r.idleProcs).reduce((s, v) => s + v.cpu_ms, 0)) / (r.idleMs / 1000)));
+		row.browser_ms_per_s = r2(procPer());
+		row.extension_ms_per_s = r2(procPer("extension"));
+	}
+	tmIdle.push(row);
 }
 
 // ---- DOM への重複アクセス(シム) ----
 const dom = [];
-for (const page of PAGES) for (const cond of CONDS) {
+for (const page of PAGES) for (const cond of ALL_CONDS) {
 	const r = ROWS_OK(traceRows).find((x) => x.page === page && x.cond === cond);
 	if (!r?.page_?.trace) continue;
 	const t = r.page_.trace;
 	const owners = t.callers.map((c) => {
-		const script = c.split("/")[0];
-		return script === "CpToolkit" ? owner(c.split(" < ").filter((f) => f.startsWith("CpToolkit/main"))) : script;
+		const s = c.split("/")[0];
+		// シムは CP Toolkit をそのまま注入するので、ソースマップとのずれはない
+		return s === "CpToolkit" ? owner(c.split(" < ").filter((f) => f.startsWith("CpToolkit/main")), 0) : s;
 	});
 	const perEl = new Map();
 	let ops = 0;
@@ -249,21 +342,94 @@ for (const page of PAGES) for (const cond of CONDS) {
 	});
 }
 
+// ---- ページごとの実行本数と、導入の手間 ----
+const ran = [];
+for (const page of PAGES) for (const cond of ALL_CONDS) {
+	if (cond === "A") continue;
+	const rs = ok.filter((r) => r.page === page && r.cond === cond);
+	if (!rs.length) continue;
+	const n = rs.map((r) => (r.ran ?? []).length);
+	ran.push({...base(page, cond), installed: conds[cond].scripts.length, expected: expectedOf(cond, page).length, ran_median: median(n), ran_min: Math.min(...n), ran_max: Math.max(...n), runs: rs.length});
+}
+const install = ALL_CONDS.filter((c) => c !== "A").map((c) => {
+	const scripts = conds[c].scripts;
+	const requires = new Set(scripts.flatMap((s) => s.require ?? []));
+	return {cond: c, cond_name: COND_NAMES[c], installs: scripts.length, requires: requires.size, require_urls: [...requires]};
+});
+
+// ---- 9ページの合計(区間つき) ----
+const SUM_CONDS = ["B_own", "C_own", "B_all", "C_eq", "C_default"];
+const totals = {
+	cpu: bootTotals(cpuRows, cpuTotal, SUM_CONDS),
+	manager: bootTotals(cpuRows, cpuManager, SUM_CONDS),
+	cpu_all: bootTotals(cpuRows, cpuAll, SUM_CONDS),
+	mem: bootTotals(memRows, heapMb, SUM_CONDS),
+	task1: bootTotals(perf1, task, SUM_CONDS),
+	ls1: bootTotals(perf1, ls, SUM_CONDS),
+	ls4: bootTotals(perf4, ls, SUM_CONDS),
+	...(hasProcs ? {
+		browser_cpu: bootTotals(perf1, procCpu(), SUM_CONDS),
+		extension_cpu: bootTotals(perf1, procCpu("extension"), SUM_CONDS),
+		browser_uss: bootTotals(perf1, procUss(), SUM_CONDS),
+		extension_uss: bootTotals(perf1, procUss("extension"), SUM_CONDS),
+	} : {}),
+};
+const totalsOut = [];
+for (const [metric, t] of Object.entries(totals)) for (const c of SUM_CONDS) {
+	const row = {metric, cond: c, cond_name: COND_NAMES[c], value: r2(t.point[c]), ci_low: r2(ci(t.samples, (e) => e[c])[0]), ci_high: r2(ci(t.samples, (e) => e[c])[1]), pages: t.pages.length};
+	const old = PAIRS[c];
+	if (old) {
+		const [lo, hi] = ci(t.samples, ratio(old, c));
+		const [dlo, dhi] = ci(t.samples, (e) => e[c] - e[old]);
+		Object.assign(row, {
+			diff: r2(t.point[c] - t.point[old]), diff_ci_low: r2(dlo), diff_ci_high: r2(dhi),
+			change: r2(t.point[c] / t.point[old] - 1), change_ci_low: r2(lo), change_ci_high: r2(hi),
+		});
+	}
+	totalsOut.push(row);
+}
+// DOM(シム)は1回ずつなので区間はない
+const domSum = (c, k) => dom.filter((r) => r.cond === c).reduce((s, r) => s + r[k], 0);
+
+// ---- 本数を変えた比較(問題文のページと9ページの合計) ----
+const SWEEP = [["B_1", "C_1"], ["B_own", "C_own"], ["B_17", "C_17"], ["B_all", "C_eq"]].filter(([b]) => cpuRows.some((r) => r.cond === b));
+const sweepTask = bootTotals(cpuRows, cpuTotal, SWEEP.flat(), ["task"]);
+const sweepTaskMgr = bootTotals(cpuRows, cpuManager, SWEEP.flat(), ["task"]);
+const sweepTaskMem = bootTotals(memRows, heapMb, SWEEP.flat(), ["task"]);
+const sweepAll = bootTotals(cpuRows, cpuTotal, SWEEP.flat());
+const sweepAllMgr = bootTotals(cpuRows, cpuManager, SWEEP.flat());
+const sweep = SWEEP.map(([b, c]) => {
+	const row = {legacy: b, toolkit: c, legacy_name: COND_NAMES[b], installs: conds[b].scripts.length};
+	for (const [k, t] of [["task_cpu", sweepTask], ["task_manager", sweepTaskMgr], ["task_heap", sweepTaskMem], ["all_cpu", sweepAll], ["all_manager", sweepAllMgr]]) {
+		row[`${k}_legacy`] = r2(t.point[b]);
+		row[`${k}_toolkit`] = r2(t.point[c]);
+		const [lo, hi] = ci(t.samples, ratio(b, c));
+		row[`${k}_change`] = r2(t.point[c] / t.point[b] - 1);
+		row[`${k}_change_ci`] = [r2(lo), r2(hi)];
+	}
+	row.task_ran = ran.find((r) => r.page === "task" && r.cond === b)?.ran_median ?? null;
+	return row;
+});
+
 // ---- 書き出し ----
 const outDir = join(BENCH, "reports", VERSION);
 mkdirSync(outDir, {recursive: true});
-const tables = {cpu: tmCpu, cpu_breakdown: cpuBreakdown, memory: tmMem, memory_breakdown: memBreakdown, load: tmLoad, idle: tmIdle, dom, checks: [checks], env: [{...env, cptoolkit: VERSION, commit: source.commit}]};
+const tables = {
+	cpu: tmCpu, cpu_breakdown: cpuBreakdown, memory: tmMem, memory_breakdown: memBreakdown, load: tmLoad, browser: tmBrowser, idle: tmIdle, dom,
+	ran, install, totals: totalsOut, sweep, checks: [checks], env: [{...env, cptoolkit: VERSION, commit: source.commit}],
+};
 for (const [name, rows] of Object.entries(tables)) writeFileSync(join(outDir, `${name}.json`), `${JSON.stringify(rows, null, "\t")}\n`);
 
 // ---- Markdown ----
 const f1 = (v) => (v === undefined || v === null || Number.isNaN(v) ? "—" : v.toFixed(1));
 const f2 = (v) => (v === undefined || v === null || Number.isNaN(v) ? "—" : v.toFixed(2));
+const f0 = (v) => (v === undefined || v === null || Number.isNaN(v) ? "—" : Math.round(v).toLocaleString("en-US"));
 const sgn = (v, f = f1) => (v > 0 ? "+" : "") + f(v);
 const pv = (v) => (v === undefined || v === null ? "" : v < 0.01 ? "< 0.01" : v.toFixed(2));
-const sum = (rows, cond, k) => rows.filter((r) => r.cond === cond).reduce((s, r) => s + r[k], 0);
-const pct = (n, o) => (o ? `${n / o - 1 > 0 ? "+" : ""}${Math.round((n / o - 1) * 100)}%` : "—");
+const pc = (v) => (Number.isFinite(v) ? `${v > 0 ? "+" : ""}${Math.round(v * 100)}%` : "—");
+const pct = (n, o) => (o ? pc(n / o - 1) : "—");
 // 数値だけの列は右寄せ、それ以外は左寄せにする
-const NUMERIC = /^([-+]?[\d.,]+( ms| MB)?|< 0\.01|—|)$/;
+const NUMERIC = /^(|—|< 0\.01|[-+]?\d)/;
 const table = (head, rows) => [
 	`| ${head.join(" | ")} |`,
 	`|${head.map((_, i) => (i > 0 && rows.every((r) => NUMERIC.test(String(r[i] ?? ""))) ? "---:" : "---")).join("|")}|`,
@@ -271,14 +437,43 @@ const table = (head, rows) => [
 ].join("\n");
 const C4 = ["B_own", "C_own", "B_all", "C_eq"];
 const cell = (rows, page, cond, k, f = f1) => f(rows.find((r) => r.page === page && r.cond === cond)?.[k]);
+const tot = (metric, c) => totalsOut.find((r) => r.metric === metric && r.cond === c);
+const withCi = (metric, c, f, unit) => {
+	const r = tot(metric, c);
+	return r ? `${f(r.value)} ${unit}(${f(r.ci_low)}〜${f(r.ci_high)})` : "—";
+};
+// 旧スクリプトの値が小さいか負の指標(レイアウトなど)では割合に意味がないので、差を主にし、割合は旧スクリプトの値が正のときだけ添える
+const changeCi = (metric, c, f, unit) => {
+	const r = tot(metric, c);
+	if (r?.diff === undefined || !Number.isFinite(r.diff)) return "—";
+	const old = tot(metric, PAIRS[c]);
+	return `${sgn(r.diff, f)} ${unit}(${sgn(r.diff_ci_low, f)}〜${sgn(r.diff_ci_high, f)})${old.value > 0 ? `、${pc(r.change)}` : ""}`;
+};
 
-const total = Object.fromEntries(C4.map((c) => [c, {
-	cpu: sum(tmCpu, c, "overhead_ms"), mem: sum(tmMem, c, "overhead_mb"), shared: sum(dom, c, "shared"), forced: sum(dom, c, "forced"), ops: sum(dom, c, "ops"),
-}]));
 const heavy = tmCpu.filter((r) => r.cond === "C_eq").map((r) => ({page: r.page, c: r.overhead_ms, b: tmCpu.find((x) => x.page === r.page && x.cond === "B_all").overhead_ms, p: r.p_vs_old}));
 const better = heavy.filter((h) => h.p !== null && h.p < 0.05 && h.c < h.b).map((h) => `${PAGE_NAMES[h.page]}(${f1(h.b)} → ${f1(h.c)} ms)`);
 const worse = heavy.filter((h) => h.p !== null && h.p < 0.05 && h.c > h.b).map((h) => `${PAGE_NAMES[h.page]}(${f1(h.b)} → ${f1(h.c)} ms)`);
-const cpuRunsN = median(tmCpu.map((r) => r.runs)), memRunsN = median(tmMem.map((r) => r.runs));
+const runsOf = (rows) => {
+	const n = rows.map((r) => r.runs);
+	return n.length ? `${Math.min(...n)}${Math.min(...n) === Math.max(...n) ? "" : `〜${Math.max(...n)}`}` : "—";
+};
+const SUMMARY_ROWS = [
+	["CPU 時間(Tampermonkey 自身 + UserScript)", "cpu", f1, "ms"],
+	["うち Tampermonkey 自身", "manager", f1, "ms"],
+	["CPU プロファイル全体((program)・GC を含む)", "cpu_all", f1, "ms"],
+	["GC 後の JS ヒープ", "mem", f2, "MB"],
+	["ページ全体の処理時間(TaskDuration)", "task1", f1, "ms"],
+	["レイアウトとスタイルの再計算(CPU 等倍)", "ls1", f1, "ms"],
+	["レイアウトとスタイルの再計算(CPU 4倍遅く)", "ls4", f1, "ms"],
+	...(hasProcs ? [
+		["ブラウザ全体の CPU 時間", "browser_cpu", f1, "ms"],
+		["うち拡張のプロセス(Tampermonkey のバックグラウンド)", "extension_cpu", f1, "ms"],
+		["ブラウザ全体の固有メモリ(USS)", "browser_uss", f1, "MB"],
+		["うち拡張のプロセス", "extension_uss", f1, "MB"],
+	] : []),
+];
+const DOM_ROWS = [["DOM 操作", "ops"], ["同じ操作の繰り返し", "repeated"], ["複数のスクリプトや機能が触った要素", "shared"], ["DOM の検索の回数", "queries"], ["querySelectorAll が調べた要素の数", "qsa_nodes"], ["強制レイアウトの疑い", "forced"]];
+const totalRuns = (rows) => runsOf(rows);
 
 const md = `# CP Toolkit ${VERSION} の性能
 
@@ -295,19 +490,20 @@ const md = `# CP Toolkit ${VERSION} の性能
 
 ## 1. 結果の要約
 
-スクリプトなしの状態からの増分を、9ページで合計した値です。小さいほど軽いことを表します。
+スクリプトなしの状態からの増分を、9ページで合計した値です。小さいほど軽いことを表します。括弧の中は 95% 区間です(各ページの回を復元抽出し直すブートストラップ、${BOOT}回)。
 
-${table(["", ...C4.map((c) => COND_NAMES[c])], [
-	["CPU 時間(Tampermonkey 自身 + UserScript)", ...C4.map((c) => `${f1(total[c].cpu)} ms`)],
-	["GC 後の JS ヒープ", ...C4.map((c) => `${f2(total[c].mem)} MB`)],
-	["複数のスクリプトや機能が触った要素(シム)", ...C4.map((c) => `${total[c].shared}`)],
-	["強制レイアウトの疑い(シム)", ...C4.map((c) => `${total[c].forced}`)],
-])}
+${table(["", ...C4.map((c) => COND_NAMES[c])], SUMMARY_ROWS.map(([name, m, f, u]) => [name, ...C4.map((c) => withCi(m, c, f, u))]))}
 
-- ${COND_NAMES.B_all}と比べて、CPU 時間は ${pct(total.C_eq.cpu, total.B_all.cpu)}、メモリは ${pct(total.C_eq.mem, total.B_all.mem)}、複数のスクリプトや機能が触った要素は ${pct(total.C_eq.shared, total.B_all.shared)} です。
+同じ機能の旧スクリプトとの差です(CP Toolkit − 旧スクリプト。括弧の中は 95% 区間、その後ろは旧スクリプトに対する割合)。
+
+${table(["", `${COND_NAMES.C_own}`, `${COND_NAMES.C_eq}`], SUMMARY_ROWS.map(([name, m, f, u]) => [name, changeCi(m, "C_own", f, u), changeCi(m, "C_eq", f, u)]))}
+
+DOM への操作はシムで1回ずつ数えた値です(9ページの合計)。
+
+${table(["", ...C4.map((c) => COND_NAMES[c]), `変化(${COND_NAMES.C_eq})`], DOM_ROWS.map(([name, k]) => [name, ...C4.map((c) => f0(domSum(c, k))), pct(domSum("C_eq", k), domSum("B_all", k))]))}
+
 - CPU 時間で CP Toolkit が有意に軽いページ: ${better.length ? better.join("、") : "なし"}
 - CPU 時間で CP Toolkit が有意に重いページ: ${worse.length ? worse.join("、") : "なし"}
-- ${COND_NAMES.B_own}と比べると、CPU 時間は ${pct(total.C_own.cpu, total.B_own.cpu)}、メモリは ${pct(total.C_own.mem, total.B_own.mem)} です。
 
 有意は、Mann-Whitney U 検定で p < 0.05 のものです。
 
@@ -320,16 +516,48 @@ ${table(["", ...C4.map((c) => COND_NAMES[c])], [
 | ${COND_NAMES.C_own} | 1つ上の行の旧スクリプトに対応する機能だけを ON にした CP Toolkit |
 | ${COND_NAMES.B_all} | nsubaru 版と、SOURCES.md で「派生」「模倣」の元になった公開スクリプト |
 | ${COND_NAMES.C_eq} | 1つ上の行の旧スクリプトに対応する機能だけを ON にした CP Toolkit |
+| ${COND_NAMES.C_default} | 設定を書き込まずに入れた CP Toolkit。初めて入れた人と同じ状態 |
+| ${COND_NAMES.B_1}、${COND_NAMES.B_17} | 本数を変えた比較(5 節)だけに使う旧スクリプトの組 |
+| ${COND_NAMES.C_1}、${COND_NAMES.C_17} | それぞれに対応する機能だけを ON にした CP Toolkit |
 
-対応する機能は ${conds.C_eq.features.join("、")} です。旧スクリプトの版は [legacy.lock.json](../legacy.lock.json) にあります。${conds.B_all.excluded.length ? `\n\nこの版には対応する機能がないので、次の旧スクリプトは比較から外しました: ${conds.B_all.excluded.join("、")}` : ""}
+${COND_NAMES.C_eq}で ON にした機能は ${conds.C_eq.features.join("、")} です。旧スクリプトの版は [legacy.lock.json](../legacy.lock.json) にあります。${conds.B_all.excluded.length ? `\n\nこの版には対応する機能がないので、次の旧スクリプトは比較から外しました: ${conds.B_all.excluded.join("、")}` : ""}
+
+計測の順番は、1巡ごとにページの順番とページの中の条件の順番を無作為にしました(乱数の種は固定)。
+
+### 2.1 導入の手間
+
+${table(["条件", "インストールする UserScript", "外部ライブラリの @require"], install.filter((r) => ["B_own", "C_own", "B_all", "C_eq"].includes(r.cond)).map((r) => [r.cond_name, `${r.installs}本`, `${r.requires}件`]))}
+
+${COND_NAMES.B_all}の @require: ${install.find((r) => r.cond === "B_all").require_urls.map((u) => `\`${u.replace(/^https:\/\//, "")}\``).join("、") || "なし"}
+
+### 2.2 ページごとに動いたスクリプトの本数
+
+Tampermonkey での各回で、実際に読み込まれた UserScript の本数です(中央値。かっこの中は最小〜最大)。CP Toolkit はどのページでも1本です。
+
+${table(["ページ", ...["B_own", "B_17", "B_all"].map((c) => COND_NAMES[c])], PAGES.map((p) => [PAGE_NAMES[p], ...["B_own", "B_17", "B_all"].map((c) => {
+	const r = ran.find((x) => x.page === p && x.cond === c);
+	return r ? `${r.ran_median}${r.ran_min === r.ran_max ? "" : `(${r.ran_min}〜${r.ran_max})`}` : "—";
+})]))}
 
 ## 3. CPU 時間
 
-読み込みから3秒後までの CPU プロファイル(100µs 間隔)から、Tampermonkey 自身と UserScript 本体の時間を足し、スクリプトなしとの差を出しました。各${cpuRunsN}回の中央値です(ms)。p 値は同じ機能の旧スクリプトとの比較です。
+読み込みから3秒後までの CPU プロファイル(100µs 間隔)から、Tampermonkey 自身と UserScript 本体の時間を足し、スクリプトなしとの差を出しました。各${runsOf(tmCpu)}回の中央値です(ms)。p 値は同じ機能の旧スクリプトとの比較です。
 
 ${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `p(${COND_NAMES.B_own}と)`, `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => cell(tmCpu, p, c, "overhead_ms")), cell(tmCpu, p, "C_own", "p_vs_old", pv), cell(tmCpu, p, "C_eq", "p_vs_old", pv)]))}
 
-### 3.1 内訳
+### 3.1 Tampermonkey 自身
+
+上の表のうち、Tampermonkey 自身(スクリプトの注入、GM API の準備など)の時間の、スクリプトなしとの差です(ms)。
+
+${table(["ページ", ...C4.map((c) => COND_NAMES[c])], [...PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => cell(tmCpu, p, c, "manager_overhead_ms"))]), ["9ページの合計", ...C4.map((c) => f1(tmCpu.filter((r) => r.cond === c).reduce((s, r) => s + r.manager_overhead_ms, 0)))]])}
+
+### 3.2 プロファイル全体
+
+コードの解析・コンパイルや GC は、プロファイルでは (program)・(garbage collector) に入り、どのスクリプトの分かを分けられません。それも含めた、アイドル以外のすべての時間の、スクリプトなしとの差です(ms)。ページ自体の処理も含むので、ばらつきは上の表より大きくなります。
+
+${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => cell(tmCpu, p, c, "all_overhead_ms")), cell(tmCpu, p, "C_eq", "p_all_vs_old", pv)]))}
+
+### 3.3 内訳
 
 問題文と解説一覧で、旧スクリプトはスクリプトごと、CP Toolkit はソースマップで機能ごとに分けた時間です(ms)。「Tampermonkey 自身」はスクリプトなしとの差です。
 
@@ -341,7 +569,7 @@ ${["task", "editorial"].map((page) => `**${PAGE_NAMES[page]}**\n\n${table([COND_
 
 ## 4. メモリ
 
-読み込みの3秒後に GC を2回かけて残った JS ヒープの、スクリプトなしとの差です。各${memRunsN}回の中央値です(MB)。
+読み込みの3秒後に GC を2回かけて残った JS ヒープの、スクリプトなしとの差です。各${runsOf(tmMem)}回の中央値です(MB)。
 
 ${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `p(${COND_NAMES.B_own}と)`, `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => cell(tmMem, p, c, "overhead_mb", f2)), cell(tmMem, p, "C_own", "p_vs_old", pv), cell(tmMem, p, "C_eq", "p_vs_old", pv)]))}
 
@@ -355,33 +583,74 @@ ${table([COND_NAMES.B_all, "KB", "CP Toolkit(機能)", "KB"], (() => {
 	return Array.from({length: Math.max(o.length, n.length)}, (_, i) => [o[i]?.part ?? "", o[i] ? f1(o[i].kb) : "", n[i]?.part ?? "", n[i] ? f1(n[i].kb) : ""]);
 })())}
 
-## 5. ページ全体の処理時間
+## 5. 本数を変えた比較
+
+旧スクリプトの本数を変えて、同じ機能の CP Toolkit と比べました。CPU 時間とメモリだけを測っています。1本は問題文のページで最も重い ProblemCopier、8本は旧 nsubaru 版、17本は問題文のページに当てはまる旧スクリプト、25本は旧スクリプト全体です。17本と25本の差は、入れてあるだけで問題文のページでは動かない8本の分です。
+
+**問題文のページ**(スクリプトなしからの増分。変化の括弧の中は 95% 区間)
+
+${table(["旧スクリプト", "動いた本数", "CPU 旧", "CPU CP Toolkit", "変化", "Tampermonkey 自身 旧", "同 CP Toolkit", "JS ヒープ 旧", "同 CP Toolkit", "変化"], sweep.map((r) => [`${r.installs}本`, f0(r.task_ran), `${f1(r.task_cpu_legacy)} ms`, `${f1(r.task_cpu_toolkit)} ms`, `${pc(r.task_cpu_change)}(${pc(r.task_cpu_change_ci[0])}〜${pc(r.task_cpu_change_ci[1])})`, `${f1(r.task_manager_legacy)} ms`, `${f1(r.task_manager_toolkit)} ms`, `${f2(r.task_heap_legacy)} MB`, `${f2(r.task_heap_toolkit)} MB`, `${pc(r.task_heap_change)}(${pc(r.task_heap_change_ci[0])}〜${pc(r.task_heap_change_ci[1])})`]))}
+
+**9ページの合計**
+
+${table(["旧スクリプト", "CPU 旧", "CPU CP Toolkit", "変化", "Tampermonkey 自身 旧", "同 CP Toolkit"], sweep.map((r) => [`${r.installs}本`, `${f1(r.all_cpu_legacy)} ms`, `${f1(r.all_cpu_toolkit)} ms`, `${pc(r.all_cpu_change)}(${pc(r.all_cpu_change_ci[0])}〜${pc(r.all_cpu_change_ci[1])})`, `${f1(r.all_manager_legacy)} ms`, `${f1(r.all_manager_toolkit)} ms`]))}
+
+## 6. ページ全体の処理時間
 
 CDP の \`Performance.getMetrics\` の TaskDuration(メインスレッドが使った時間)の、スクリプトなしとの差です(ms、中央値)。ページ自体の処理のばらつきが大きいので、差が出にくい指標です。
 
 ${[1, 4].map((th) => `**CPU ${th === 1 ? "等倍" : `${th}倍遅く`}**\n\n${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => sgn(tmLoad.find((r) => r.page === p && r.cond === c && r.throttle === th)?.overhead_ms)), pv(tmLoad.find((r) => r.page === p && r.cond === "C_eq" && r.throttle === th)?.p_vs_old)]))}`).join("\n\n")}
 
-## 6. 放置時
+### 6.1 レイアウトとスタイルの再計算
 
-読み込み後に15秒放置したあいだの、1秒あたりのメインスレッドの時間です(ms/秒、中央値)。
+同じ計測の LayoutDuration と RecalcStyleDuration の和の、スクリプトなしとの差です(ms、中央値)。ページ自体の処理によるばらつきが大きい指標です。CP Toolkit は画面の部品を足したり、ページの見た目を変えたりするので、旧スクリプトより増えることがあります。
+
+${[1, 4].map((th) => `**CPU ${th === 1 ? "等倍" : `${th}倍遅く`}**\n\n${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `p(${COND_NAMES.B_all}と)`], [...PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => sgn(tmLoad.find((r) => r.page === p && r.cond === c && r.throttle === th)?.layout_style_overhead_ms)), pv(tmLoad.find((r) => r.page === p && r.cond === "C_eq" && r.throttle === th)?.p_layout_vs_old)]), ["9ページの合計", ...C4.map((c) => sgn(tmLoad.filter((r) => r.cond === c && r.throttle === th).reduce((s, r) => s + r.layout_style_overhead_ms, 0))), ""]])}`).join("\n\n")}
+
+## 7. ブラウザ全体
+
+${hasProcs ? `ページの中だけでなく、Tampermonkey のバックグラウンド処理を含むブラウザのすべてのプロセスを、Linux の \`/proc\` から測りました。CPU 時間は読み込みから3秒後までにプロセスが使った時間(\`schedstat\`)、メモリはその時点の固有メモリ(USS: そのプロセスだけが使うページ)の合計です。どちらもスクリプトなしとの差で、ページ全体の処理時間と同じ計測(CPU 等倍、各${runsOf(tmBrowser)}回の中央値)から取りました。
+
+**CPU 時間(ms)**
+
+${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `うち拡張(${COND_NAMES.B_all})`, `うち拡張(${COND_NAMES.C_eq})`, `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => sgn(tmBrowser.find((r) => r.page === p && r.cond === c)?.cpu_overhead_ms)), sgn(tmBrowser.find((r) => r.page === p && r.cond === "B_all")?.cpu_extension_overhead_ms), sgn(tmBrowser.find((r) => r.page === p && r.cond === "C_eq")?.cpu_extension_overhead_ms), pv(tmBrowser.find((r) => r.page === p && r.cond === "C_eq")?.p_cpu_vs_old)]))}
+
+**固有メモリ(USS、MB)**
+
+${table(["ページ", ...C4.map((c) => COND_NAMES[c]), `うち拡張(${COND_NAMES.B_all})`, `うち拡張(${COND_NAMES.C_eq})`, `p(${COND_NAMES.B_all}と)`], PAGES.map((p) => [PAGE_NAMES[p], ...C4.map((c) => sgn(tmBrowser.find((r) => r.page === p && r.cond === c)?.uss_overhead_mb)), sgn(tmBrowser.find((r) => r.page === p && r.cond === "B_all")?.uss_extension_overhead_mb), sgn(tmBrowser.find((r) => r.page === p && r.cond === "C_eq")?.uss_extension_overhead_mb), pv(tmBrowser.find((r) => r.page === p && r.cond === "C_eq")?.p_uss_vs_old)]))}` : "この版の生データには、ブラウザ全体の値がありません。"}
+
+## 8. 放置時
+
+読み込み後に15秒放置したあいだの、1秒あたりの時間です(ms/秒、中央値)。上の表はページのメインスレッド、下の表はブラウザのすべてのプロセスの合計です。
 
 ${table(["ページ", ...CONDS.map((c) => COND_NAMES[c])], [...new Set(tmIdle.map((r) => r.page))].map((p) => [PAGE_NAMES[p], ...CONDS.map((c) => cell(tmIdle, p, c, "task_ms_per_s", f2))]))}
 
-## 7. DOM への重複アクセス
+${tmIdle.some((r) => r.browser_ms_per_s !== undefined) ? table(["ページ", ...CONDS.map((c) => COND_NAMES[c])], [...new Set(tmIdle.map((r) => r.page))].map((p) => [PAGE_NAMES[p], ...CONDS.map((c) => cell(tmIdle, p, c, "browser_ms_per_s", f2))])) : ""}
+
+## 9. 既定の設定の CP Toolkit
+
+設定を書き込まずに入れた CP Toolkit(${COND_NAMES.C_default})です。旧スクリプトにない機能も既定で ON になっているものは動くので、${COND_NAMES.C_eq}とは中身が違います。スクリプトなしからの増分です。
+
+${table(["ページ", `CPU ${COND_NAMES.C_eq}`, `CPU ${COND_NAMES.C_default}`, `JS ヒープ ${COND_NAMES.C_eq}`, `JS ヒープ ${COND_NAMES.C_default}`], [...PAGES.map((p) => [PAGE_NAMES[p], `${cell(tmCpu, p, "C_eq", "overhead_ms")} ms`, `${cell(tmCpu, p, "C_default", "overhead_ms")} ms`, `${cell(tmMem, p, "C_eq", "overhead_mb", f2)} MB`, `${cell(tmMem, p, "C_default", "overhead_mb", f2)} MB`]), ["9ページの合計", withCi("cpu", "C_eq", f1, "ms"), withCi("cpu", "C_default", f1, "ms"), withCi("mem", "C_eq", f2, "MB"), withCi("mem", "C_default", f2, "MB")]])}
+
+## 10. DOM への重複アクセス
 
 この節だけは、Tampermonkey の代わりの軽いシムで測りました。Tampermonkey のスクリプトはページとは別の実行環境で動くので、ページ側で DOM API を包んでも呼び出しが見えないためです。DOM への操作の回数は、どの管理ソフトで動かしても変わりません。
 
-${table(["ページ", "条件", "触った要素", "操作", "複数が触った要素", "複数が書いた要素", "同じ操作の繰り返し", "強制レイアウトの疑い"], dom.filter((r) => r.cond !== "A").map((r) => [r.page_name, r.cond_name, r.elements, r.ops, r.shared, r.shared_write, r.repeated, r.forced]))}
+${table(["ページ", "条件", "触った要素", "操作", "複数が触った要素", "複数が書いた要素", "同じ操作の繰り返し", "DOM の検索", "querySelectorAll が調べた要素", "強制レイアウトの疑い"], dom.filter((r) => C4.includes(r.cond)).map((r) => [r.page_name, r.cond_name, r.elements, r.ops, r.shared, r.shared_write, r.repeated, r.queries, r.qsa_nodes, r.forced]))}
 
 - 複数が触った要素: 2つ以上のスクリプト(CP Toolkit は機能)が取得・読み取り・書き換えした要素
 - 同じ操作の繰り返し: 同じ要素に、同じスクリプトや機能が同じ種類の操作を2回目以降にした回数
-- 強制レイアウトの疑い: DOM を書き換えた直後に、レイアウトを要する値を読んだ回数
+- DOM の検索: querySelector、querySelectorAll、getElementsBy…、closest、matches の呼び出しの回数
+- querySelectorAll が調べた要素: querySelectorAll の呼び出しごとに、検索の起点の下にあった要素の数の合計。検索の重さの目安
+- 強制レイアウトの疑い: DOM を書き換えた直後に、レイアウトを要する値を読んだ回数。シムでの検出なので、レイアウトの時間そのものは 6.1 を見てください
 
-## 8. 限界
+## 11. 限界
 
 - ページは AtCoder の公開ページ9つを計測の前に録画し、計測ではそれだけを返しました。提出一覧・順位表・提出画面はログインが要るので対象外です。提出まわりの機能(結果の平均、検索条件の保持など)は測れていません。
 - Chrome 拡張(Statement Lens、comfortable-atcoder)は UserScript ではないので含めていません。
-- クラウドなどの Linux 上の headless Chromium で測りました。絶対値より、条件の間の差を見てください。
+- クラウドなどの Linux 上の headless Chromium で測りました。絶対値より、条件の間の差を見てください。録画やブラウザの版が違う計測とは、値を比べられません。
+- 区間はページの中の回のばらつきだけを表します。録画の取り直しやマシンの違いによる差は含みません。
 - 表の数値は [reports/${VERSION}/](./${VERSION}/) の JSON にもあります。
 `;
 writeFileSync(join(BENCH, "reports", `${VERSION}.md`), md);

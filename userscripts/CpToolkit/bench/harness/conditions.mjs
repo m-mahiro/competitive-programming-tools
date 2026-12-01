@@ -48,6 +48,22 @@ export const LEGACY_TO_FEATURES = {
 	PerformanceColorizer: [["history-colors"], []],
 };
 
+/**
+ * 本数を変えた比較に使う旧スクリプトの組。8本(旧 nsubaru 版)と25本(旧スクリプト全体)は既存の条件を使う。
+ * - 1本: 問題文のページで最も重い ProblemCopier。個々のスクリプトの重さを、本数の効果と分けて見るため
+ * - 17本: 問題文のページに当てはまる旧スクリプト。25本との差は、入れてあるだけで動かない8本の分になる
+ * 対応する機能がない旧スクリプトが含まれていたら、その版ではそのスクリプトを外す。
+ */
+export const LEGACY_SUBSETS = {
+	1: ["ProblemCopier"],
+	17: [
+		"AtCoderCustomDefaultSubmissions", "AtCoderEasyTestForJava", "AtCoderHighlighter", "AtCoderListingTasks",
+		"AtCoderMarkdownCopier", "AtCoderWidenContainer", "JavaCodeSubmitter", "EasyAccordion", "EfficientLayout",
+		"GoogleCalender", "LanguageButtons", "ProblemCopier", "QuestionCopier", "RedirectRecentABC", "ResultNotifier",
+		"SubmissionTimer", "VirtualTimer",
+	],
+};
+
 /** その版の機能の一覧(run.sh が src/features から作る) */
 export function toolkitFeatures(version) {
 	const file = join(toolkitDir(version), "features.json");
@@ -91,6 +107,15 @@ export function loadConditions({analysisBuild = false, version = process.env.BEN
 	// 対応する機能がない旧スクリプトは、比較から外す
 	const ownKept = own.filter((s) => !ownMap.excluded.includes(s.id));
 	const allKept = [...own, ...pub].filter((s) => !allMap.excluded.includes(s.id));
+	const subset = (n) => {
+		const ids = new Set(LEGACY_SUBSETS[n]);
+		const picked = [...own, ...pub].filter((s) => ids.has(s.id));
+		if (picked.length !== ids.size) throw new Error(`LEGACY_SUBSETS[${n}] に、取得していない旧スクリプトがあります`);
+		const map = featuresOf(picked, features);
+		const kept = picked.filter((s) => !map.excluded.includes(s.id));
+		return {kept, map};
+	};
+	const s1 = subset(1), s17 = subset(17);
 	return {
 		A: {label: "スクリプトなし", scripts: []},
 		B_own: {label: `旧 nsubaru 版 ${ownKept.length}本`, scripts: ownKept, excluded: ownMap.excluded},
@@ -98,5 +123,9 @@ export function loadConditions({analysisBuild = false, version = process.env.BEN
 		B_all: {label: `旧スクリプト ${allKept.length}本`, scripts: allKept, excluded: allMap.excluded},
 		C_eq: {label: `CP Toolkit(旧${allKept.length}本と同じ機能)`, scripts: [{...toolkit, store: toolkitSettings(allMap.features, features)}], features: allMap.features},
 		C_default: {label: "CP Toolkit(既定の設定)", scripts: [{...toolkit, store: {}}]},
+		B_1: {label: `旧スクリプト ${s1.kept.length}本(${s1.kept.map((s) => s.id).join("、")})`, scripts: s1.kept, excluded: s1.map.excluded},
+		C_1: {label: `CP Toolkit(旧${s1.kept.length}本と同じ機能)`, scripts: [{...toolkit, store: toolkitSettings(s1.map.features, features)}], features: s1.map.features},
+		B_17: {label: `旧スクリプト ${s17.kept.length}本(問題文のページに当てはまるもの)`, scripts: s17.kept, excluded: s17.map.excluded},
+		C_17: {label: `CP Toolkit(旧${s17.kept.length}本と同じ機能)`, scripts: [{...toolkit, store: toolkitSettings(s17.map.features, features)}], features: s17.map.features},
 	};
 }

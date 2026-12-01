@@ -8,7 +8,9 @@
 //   idle   … 読み込み後に放置したあいだの CPU 時間
 // 条件ごとに Chromium のプロファイルを分け、Tampermonkey を入れたまま繰り返し開く。
 // どの回も、計測のあとで「実際に動いたスクリプト」を Debugger から集めて記録する。
-import {appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+// perf と idle では、ブラウザ全体(拡張のバックグラウンド処理を含む)のプロセスごとの CPU 時間と
+// メモリも /proc から読む(Linux のみ)。
+import {appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import http from "node:http";
 import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
@@ -25,7 +27,12 @@ const {values: args} = parseArgs({
 		crx: {type: "string"},
 		profiles: {type: "string", default: join(WORK, "tm-profiles")},
 		pages: {type: "string", default: Object.keys(PAGES).join(",")},
-		conds: {type: "string", default: "A,B_own,C_own,B_all,C_eq"},
+		conds: {type: "string", default: "A,B_own,C_own,B_all,C_eq,C_default"},
+		// 本数を変えた比較の条件。--extra-modes のモードでだけ測る(全モードで測ると時間がかかりすぎるため)
+		"extra-conds": {type: "string", default: ""},
+		"extra-modes": {type: "string", default: "cpu,memory"},
+		// 条件とページの順番を無作為にする乱数の種。同じ種なら同じ順番になる
+		seed: {type: "string", default: "1"},
 		out: {type: "string", default: join(resultsDir(), "tm")}, // <out>-<mode>-x<倍率>.jsonl に書く
 		// 「モード:回数[:CPU を遅くする倍率]」をカンマで並べる。ブラウザを起動し直すと Tampermonkey の
 		// スクリプトが動かなくなるので、全モードを1回の起動の中で続けて測る
@@ -48,6 +55,80 @@ const LONGTASK_JS = `(() => { if (window.top !== window) return;
  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { __lt.n++; __lt.total += e.duration; } }).observe({type: "longtask", buffered: true}); } catch {}
 })();`;
 const store = new FixtureStore();
+
+/** 再現できる乱数(mulberry32) */
+function rng(seed) {
+	let a = seed >>> 0;
+	return () => {
+		a = (a + 0x6D2B79F5) >>> 0;
+		let t = a;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+const random = rng(Number(args.seed));
+const shuffle = (a) => {
+	const x = [...a];
+	for (let i = x.length - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[x[i], x[j]] = [x[j], x[i]];
+	}
+	return x;
+};
+
+/** ソースマップの位置合わせに失敗したなど、続けても意味のない誤り。計測を止める */
+class FatalError extends Error {}
+
+// ---- ブラウザ全体のプロセス(Linux の /proc) ----
+const readProc = (pid, file) => {
+	try {
+		return readFileSync(`/proc/${pid}/${file}`, "utf8");
+	} catch {
+		return null;
+	}
+};
+const ppidOf = (pid) => {
+	const stat = readProc(pid, "stat");
+	return stat ? Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]) : null;
+};
+const childrenOf = (pid) => readdirSync("/proc").filter((d) => /^\d+$/.test(d)).map(Number).filter((p) => ppidOf(p) === pid);
+function descendants(root) {
+	const all = readdirSync("/proc").filter((d) => /^\d+$/.test(d)).map(Number);
+	const parent = new Map(all.map((p) => [p, ppidOf(p)]));
+	const out = [root];
+	for (let i = 0; i < out.length; i++) for (const [p, pp] of parent) if (pp === out[i]) out.push(p);
+	return out;
+}
+/** プロセスの種類。拡張(Tampermonkey のバックグラウンド)は --extension-process の renderer */
+function kindOf(pid) {
+	// Chromium は子プロセスの cmdline を書き換え、引数を空白でつないだ1つの文字列にすることがある
+	const cmd = (readProc(pid, "cmdline") ?? "").split(/[\0 ]/);
+	const type = cmd.find((a) => a.startsWith("--type="))?.slice(7);
+	if (!type) return "browser";
+	if (type === "renderer") return cmd.includes("--extension-process") ? "extension" : "renderer";
+	if (type === "gpu-process") return "gpu";
+	if (type === "utility") return "utility";
+	return "other";
+}
+/** ブラウザのプロセスごとの CPU 時間(ms、schedstat)と、固有のメモリ(USS)と PSS(KB)を種類ごとに足す */
+function procSnapshot(browserPid) {
+	const out = {};
+	if (!browserPid) return out;
+	for (const pid of descendants(browserPid)) {
+		const k = kindOf(pid);
+		const o = (out[k] ??= {cpu_ms: 0, uss_kb: 0, pss_kb: 0, n: 0});
+		const sched = readProc(pid, "schedstat");
+		if (sched) o.cpu_ms += Number(sched.split(" ")[0]) / 1e6;
+		const smaps = readProc(pid, "smaps_rollup") ?? "";
+		const kb = (name) => Number(new RegExp(`^${name}:\\s+(\\d+)`, "m").exec(smaps)?.[1] ?? 0);
+		o.uss_kb += kb("Private_Clean") + kb("Private_Dirty");
+		o.pss_kb += kb("Pss");
+		o.n++;
+	}
+	return out;
+}
+const PROC_OK = existsSync("/proc/self/schedstat");
 
 // UserScript を配る小さなサーバー。Tampermonkey は *.user.js への遷移を拾ってインストール画面を開く
 const served = new Map();
@@ -72,6 +153,7 @@ function withSeed(script) {
 
 async function launch(cond) {
 	const dir = join(args.profiles, cond);
+	const before = PROC_OK ? new Set(childrenOf(process.pid)) : new Set();
 	rmSync(dir, {recursive: true, force: true}); // 毎回入れ直す
 	const fresh = true;
 	mkdirSync(dir, {recursive: true});
@@ -84,6 +166,8 @@ async function launch(cond) {
 		bypassCSP: true,
 		args: [`--disable-extensions-except=${args.crx}`, `--load-extension=${args.crx}`, "--enable-precise-memory-info"],
 	});
+	// この条件のブラウザのプロセス(起動の前後で増えた子プロセス)
+	const browserPid = PROC_OK ? childrenOf(process.pid).find((p) => !before.has(p) && kindOf(p) === "browser") ?? null : null;
 	let sw = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
 	const extId = new URL(sw.url()).host;
 	await new Promise((r) => setTimeout(r, 3000)); // 拡張の起動を待つ
@@ -110,24 +194,39 @@ async function launch(cond) {
 		for (const s of conditions[cond].scripts) {
 			const name = `${cond}/${s.id}.user.js`;
 			served.set(name, withSeed(s));
-			const page = await context.newPage();
-			await page.goto(`http://127.0.0.1:${port}/${name}`).catch(() => {});
-			let askPage = null;
-			for (let t = 0; t < 100 && !askPage; t++) {
-				askPage = context.pages().find((pg) => pg.url().includes("/ask.html")) ?? null;
-				if (!askPage) await new Promise((r) => setTimeout(r, 200));
+			// インストール画面のボタンが押せないことがまれにあるので、3回まで試す。
+			// 2回目以降は、前の回で入っていれば「再インストール」になる
+			for (let attempt = 1; ; attempt++) {
+				const page = await context.newPage();
+				try {
+					await page.goto(`http://127.0.0.1:${port}/${name}`).catch(() => {});
+					let askPage = null;
+					for (let t = 0; t < 100 && !askPage; t++) {
+						askPage = context.pages().find((pg) => pg.url().includes("/ask.html")) ?? null;
+						if (!askPage) await new Promise((r) => setTimeout(r, 200));
+					}
+					if (!askPage) throw new Error(`install page did not open for ${name}: ${context.pages().map((pg) => pg.url()).join(" ")}`);
+					// 押した直後にインストール画面が閉じると click が「閉じられた」で失敗するが、それはインストールできた印
+					await askPage.locator("input[type=button].install").first().click({timeout: 20000}).catch((e) => {
+						if (!askPage.isClosed()) throw e;
+					});
+					await askPage.waitForEvent("close", {timeout: 20000}).catch(() => {});
+					break;
+				} catch (e) {
+					if (attempt >= 3) throw e;
+					console.log(`retry install ${name}: ${String(e).split("\n")[0]}`);
+					for (const pg of context.pages()) if (pg.url().includes("/ask.html")) await pg.close().catch(() => {});
+				} finally {
+					await page.close().catch(() => {});
+				}
 			}
-			if (!askPage) throw new Error(`install page did not open for ${name}: ${context.pages().map((pg) => pg.url()).join(" ")}`);
-			await askPage.locator('input[type=button][value="Install"]').first().click({timeout: 20000});
-			await askPage.waitForEvent("close", {timeout: 20000}).catch(() => {});
-			await page.close().catch(() => {});
 			installed.push(s.id);
 		}
 		writeFileSync(join(dir, "installed.json"), JSON.stringify(installed));
 	}
 	for (const p of context.pages()) if (!p.url().startsWith("about:")) await p.close().catch(() => {});
 	await store.attach(context, {record: false});
-	return {context, extId, installed: JSON.parse(readFileSync(join(dir, "installed.json"), "utf8"))};
+	return {context, extId, browserPid, installed: JSON.parse(readFileSync(join(dir, "installed.json"), "utf8"))};
 }
 
 /** Tampermonkey の URL から、どのスクリプトか(または Tampermonkey 自身か)を決める */
@@ -260,6 +359,7 @@ async function runOnce(env, cond, pageKey, iteration, mode, throttle) {
 		await cdp.send("HeapProfiler.enable");
 		await cdp.send("HeapProfiler.startSampling", {samplingInterval: 1024});
 	}
+	const procs0 = mode === "perf" || mode === "idle" ? procSnapshot(env.browserPid) : null;
 	const t0 = Date.now();
 	await page.goto(PAGES[pageKey], {waitUntil: "load", timeout: 120000});
 	const loadWall = Date.now() - t0;
@@ -267,6 +367,10 @@ async function runOnce(env, cond, pageKey, iteration, mode, throttle) {
 	const getMetrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 	const metrics = await getMetrics();
 	const row = {mode: `tm-${mode}`, cond, page: pageKey, iteration, throttle, installed: env.installed.length, loadWall, metrics};
+	// 読み込みから SETTLE までの、ブラウザ全体のプロセスごとの CPU 時間と、その時点のメモリ
+	const procDiff = (a, b) => Object.fromEntries(Object.keys(b).map((k) => [k, {cpu_ms: b[k].cpu_ms - (a[k]?.cpu_ms ?? 0), uss_kb: b[k].uss_kb, pss_kb: b[k].pss_kb, n: b[k].n}]));
+	const procsSettled = procs0 ? procSnapshot(env.browserPid) : null;
+	if (procs0) row.procs = procDiff(procs0, procsSettled);
 	if (mode === "cpu") {
 		const {profile} = await cdp.send("Profiler.stop");
 		Object.assign(row, aggregateCpu(profile, env.extId));
@@ -286,6 +390,7 @@ async function runOnce(env, cond, pageKey, iteration, mode, throttle) {
 		const after = await getMetrics();
 		row.idleMs = Number(args.idle);
 		row.idle = Object.fromEntries(Object.keys(after).map((k) => [k, after[k] - (metrics[k] ?? 0)]));
+		row.idleProcs = procDiff(procsSettled, procSnapshot(env.browserPid));
 	}
 	row.page_ = await page.evaluate(() => {
 		const nav = performance.getEntriesByType("navigation")[0];
@@ -293,6 +398,12 @@ async function runOnce(env, cond, pageKey, iteration, mode, throttle) {
 	});
 	const {urlById, ...ranInfo} = await scriptsThatRan(cdp, env.extId);
 	Object.assign(row, ranInfo);
+	// CP Toolkit の時間やメモリは、ソースマップとのずれが分からないと機能へ割り振れない。ずれ 0 と見なして進めると
+	// 誤った内訳になるので、ここで止める
+	if (row.ran.includes("CpToolkit") && row.toolkitLineOffset === null && (mode === "cpu" || mode === "memory")) {
+		await page.close();
+		throw new FatalError(`${cond} ${pageKey}: CP Toolkit とソースマップの位置合わせに失敗しました(目印の行が見つかりません)。harness/tm-measure.mjs の TOOLKIT_ANCHOR を確かめてください`);
+	}
 	if (row.heapProfile) {
 		Object.assign(row, aggregateHeap(row.heapProfile, env.extId, urlById));
 		delete row.heapProfile;
@@ -301,24 +412,34 @@ async function runOnce(env, cond, pageKey, iteration, mode, throttle) {
 	return row;
 }
 
-const condKeys = args.conds.split(",");
+if (TOOLKIT_ANCHOR_LINE < 0) throw new Error("CP Toolkit の解析用ビルドに、ソースマップの位置合わせの目印になる行がありません");
+const mainConds = args.conds.split(",");
+const extraConds = args["extra-conds"].split(",").filter(Boolean);
+const extraModes = new Set(args["extra-modes"].split(","));
 const envs = {};
-for (const c of condKeys) envs[c] = await launch(c);
+for (const c of [...mainConds, ...extraConds]) envs[c] = await launch(c);
+const condKeys = Object.keys(envs);
 console.log("installed:", Object.fromEntries(condKeys.map((c) => [c, envs[c].installed.length])));
 mkdirSync(dirname(args.out), {recursive: true});
 for (const {mode, n, throttle} of PLAN) {
 	const pageKeys = (mode === "idle" ? args["idle-pages"] : args.pages).split(",");
 	const out = `${args.out}-${mode}-x${throttle}.jsonl`;
 	let done = 0;
-	const total = n * pageKeys.length * condKeys.length;
-	// 条件を順番に回し、時間による偏りを条件の間で均す
+	const conds = extraModes.has(mode) ? condKeys : mainConds;
+	const total = n * pageKeys.length * conds.length;
+	// 1巡ごとに、ページの順番と、ページの中での条件の順番を無作為にする。時間による偏り(ブラウザの温まり方、
+	// マシンの負荷の変化)が特定の条件に寄らないようにするため
 	for (let i = 0; i < n; i++) {
-		for (const pageKey of pageKeys) {
-			for (const cond of condKeys) {
+		for (const pageKey of shuffle(pageKeys)) {
+			for (const cond of shuffle(conds)) {
 				let row;
 				try {
 					row = await runOnce(envs[cond], cond, pageKey, i, mode, throttle);
 				} catch (e) {
+					if (e instanceof FatalError) {
+						console.error(e.message);
+						process.exit(1);
+					}
 					row = {mode: `tm-${mode}`, cond, page: pageKey, iteration: i, throttle, failed: String(e).slice(0, 400)};
 				}
 				appendFileSync(out, `${JSON.stringify(row)}\n`);

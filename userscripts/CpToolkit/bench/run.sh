@@ -2,8 +2,9 @@
 # CP Toolkit の性能を、統合前の旧スクリプトと比べて計測し、reports/<版>.md を作る(手順は README.md)。
 #   ./run.sh                 いま checkout しているコミットの CP Toolkit を測る
 #   ./run.sh <コミット>      そのコミットの CP Toolkit を測る(例: 8e3a12e9 は 1.0.26)
-#   ./run.sh --quick [...]   問題文ページだけを各1回測る動作確認(約20分)。レポートは作らない
-# 所要時間は約3.5時間。途中で止めたときは、同じコマンドで最初からやり直す。
+#   ./run.sh --quick [...]   問題文ページだけを各1回測る動作確認(約25分)。レポートは作らない
+# 所要時間は約11時間。途中で止めたときは、同じコマンドで最初からやり直す。
+# やり直すと、前の生データは <生データ>.prev-<日時> に移す(消さない)。
 set -euo pipefail
 cd "$(dirname "$0")"
 BENCH=$(pwd)
@@ -36,17 +37,24 @@ VERSION=$(node -p "require('$SRC/userscripts/CpToolkit/meta.json').version")
 export BENCH_VERSION=$VERSION
 OUT="$WORK/results/$VERSION"
 [ "$QUICK" = 1 ] && OUT="$WORK/results/$VERSION-quick"
-rm -rf "$OUT"
+if [ -d "$OUT" ]; then
+	PREV="$OUT.prev-$(date +%Y%m%d-%H%M%S)"
+	mv "$OUT" "$PREV"
+	echo "前の生データを $PREV に移しました。"
+fi
 mkdir -p "$OUT"
 echo "CP Toolkit $VERSION を測ります。生データ: $OUT"
 cp "$WORK/toolkit/$VERSION/source.json" "$OUT/source.json"
 node harness/env.mjs "$OUT"
 
+# 条件: 本体(全モードで測る)と、本数を変えた比較(CPU とメモリだけで測る)
+CONDS=A,B_own,C_own,B_all,C_eq,C_default
+EXTRA_CONDS=B_1,C_1,B_17,C_17
 if [ "$QUICK" = 1 ]; then
 	PAGES=task; PLAN=cpu:1,memory:1,perf:1,idle:1; IDLE_PAGES=task; TRACE_N=1
 else
 	PAGES=top,contests,contest,tasks,task,editorial,user,history,tessoku
-	PLAN=cpu:8,memory:5,perf:10,perf:6:4,idle:3; IDLE_PAGES=top,contest,task,user; TRACE_N=1
+	PLAN=cpu:20,memory:20,perf:20,perf:20:4,idle:20; IDLE_PAGES=top,contest,task,user; TRACE_N=1
 fi
 
 echo "== AtCoder のページを録画する(計測ではこの録画だけを返す)"
@@ -54,10 +62,11 @@ node harness/measure.mjs --mode record --n 1 --pages "$PAGES" --out "$OUT/record
 
 echo "== 実際の Tampermonkey で計測する(CPU、メモリ、ページ全体の処理時間、放置時)"
 # ブラウザを起動し直すと Tampermonkey のスクリプトが動かなくなるので、全モードを1回の起動で続けて測る
-node harness/tm-measure.mjs --crx "$WORK/tm-ext" --plan "$PLAN" --pages "$PAGES" --idle-pages "$IDLE_PAGES" --out "$OUT/tm"
+node harness/tm-measure.mjs --crx "$WORK/tm-ext" --plan "$PLAN" --pages "$PAGES" --idle-pages "$IDLE_PAGES" \
+	--conds "$CONDS" --extra-conds "$EXTRA_CONDS" --extra-modes cpu,memory --seed "${BENCH_SEED:-1}" --out "$OUT/tm"
 
 echo "== DOM への重複アクセスを数える(この計測だけは Tampermonkey の代わりのシムで動かす)"
-node harness/measure.mjs --mode trace --n "$TRACE_N" --pages "$PAGES" --conds A,B_own,C_own,B_all,C_eq --out "$OUT/trace.jsonl"
+node harness/measure.mjs --mode trace --n "$TRACE_N" --pages "$PAGES" --conds "$CONDS,$EXTRA_CONDS" --out "$OUT/trace.jsonl"
 
 if [ "$QUICK" = 1 ]; then
 	node harness/report.mjs --check "$OUT"
