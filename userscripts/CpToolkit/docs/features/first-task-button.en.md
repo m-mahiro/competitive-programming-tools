@@ -4,6 +4,8 @@
 
 > Open the first task from the popup shown when a contest starts.
 
+<p><img src="../images/first-task-button.png" alt="First task button"><br><sub>The contest start popup. The green button at the bottom right is Open the first task.</sub></p>
+
 ## How it works
 
 - A green Open the first task button is added to the contest start popup that AtCoder shows at the start time.
