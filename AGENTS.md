@@ -11,6 +11,9 @@
 
 - 開発の方針（配布物は生成物で直接編集しない、`erasableSyntaxOnly`、`@ts-ignore` を使わない、Bun のバージョン）は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の「方針」に従う。
 - 配布物が変わる変更では、`userscripts/CpToolkit/meta.json` の `version` を上げる。版番号と同じコミットで変更履歴を更新する。[DEVELOPMENT.md](userscripts/CpToolkit/DEVELOPMENT.md) の「版の付け方」と「変更履歴の書き方」に従う。文書、テスト、画像だけの変更では上げない。
+- Local Runner を配布する版は、`local-runner/package.json` の `version` を上げ、`local-runner-v<版>` のタグを push する。手順は [local-runner/docs/DEVELOPMENT.md](local-runner/docs/DEVELOPMENT.md) の「配布」に従う。
+- 判断済みの事項は [docs/DECISIONS.md](docs/DECISIONS.md) にある。提案の前に確かめ、覆す根拠があるときだけ理由を添えて示す。
+- コードと文書が食い違うときは、コードを正とし、文書を直す。
 - パッケージの導入・更新は、利用者と合意してから行う。
 - `SCRIPT_NAMESPACE`（`userscripts/build.ts`）は旧名の `atcoder-java-tools` のまま変えない。変えると、インストール済みの UserScript が別物として扱われる。
 
@@ -24,15 +27,17 @@
 
 変更した場所に合うものだけを実行する。時間のかかるビルドや全件の実行は、頼まれたときだけ行う。最後の編集の後に同じ検証を済ませていれば、やり直さない。
 
-| 変更した場所           | コマンド                                                                                |
-|------------------------|-----------------------------------------------------------------------------------------|
-| TypeScript             | `bun run typecheck:userscripts`、`bun run typecheck:runner`、`bun run typecheck:shared` |
-| UserScript             | `bun run build:userscripts` のあと `bun run test:userscripts`                           |
-| UserScript の画面や動き | 上に加えて、下の「ブラウザでの確認」                                                    |
-| Local Runner           | `bun run test:runner`（JDK 24 の `javac` が PATH に必要）                               |
+| 変更した場所            | コマンド                                                                                                   |
+|-------------------------|------------------------------------------------------------------------------------------------------------|
+| TypeScript              | `bun run typecheck:userscripts`、`bun run typecheck:runner`、`bun run typecheck:shared`                    |
+| UserScript              | `bun run build:userscripts` のあと `bun run test:userscripts`                                              |
+| UserScript の画面や動き | 上に加えて、下の「ブラウザでの確認」                                                                       |
+| Local Runner            | `bun run test:runner`（JDK 24 の `javac` が PATH に必要）                                                  |
+| 文書（AGENTS.md、docs） | `bun run check:docs`（リンク切れ、存在しないスクリプト、AGENTS.md の行数、Bun のバージョンの一致）         |
+| コード全体の品質        | ビルドしたあと `bun run quality --check`（約1分）。調査は [docs/QUALITY_REVIEW.md](docs/QUALITY_REVIEW.md) |
 
 - フォルダを指定するときは `bun run --cwd <フォルダ> <スクリプト>` と書く。`bun --cwd <フォルダ> run <スクリプト>` は何も実行せずに正常終了する。
-- 配布物の一致検査（CI）は、`.github/workflows` の `bun-version` の Bun でビルドした出力と比べる。手元のバージョンが違うときは `bunx --bun bun@<bun-version> run build:userscripts` でビルドする。
+- 配布物の一致検査（CI）は、`package.json` の `packageManager`（`.github/workflows` の `bun-version` と同じ値）の Bun でビルドした出力と比べる。手元のバージョンが違うときは `bunx --bun bun@<バージョン> run build:userscripts` でビルドする。Bun を上げるときは、`packageManager` と3つの workflow の `bun-version` を同じ値にする。
 - `node_modules` は消さない。消えたら `bun install` で戻す。
 
 ### ブラウザでの確認
