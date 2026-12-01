@@ -3,8 +3,8 @@
 #   ./run.sh                 いま checkout しているコミットの CP Toolkit を測る
 #   ./run.sh <コミット>      そのコミットの CP Toolkit を測る(例: 8e3a12e9 は 1.0.26)
 #   ./run.sh --quick [...]   問題文ページだけを各1回測る動作確認(約25分)。レポートは作らない
-# 所要時間は約11時間。途中で止めたときは、同じコマンドで最初からやり直す。
-# やり直すと、前の生データは <生データ>.prev-<日時> に移す(消さない)。
+#   ./run.sh --resume [...]  途中で止まった計測を、前の生データの続きから測る
+# 所要時間は約11時間。--resume を付けずにやり直すと、前の生データは <生データ>.prev-<日時> に移す(消さない)。
 set -euo pipefail
 cd "$(dirname "$0")"
 BENCH=$(pwd)
@@ -12,7 +12,14 @@ WORK=${BENCH_WORK:-$BENCH/.work}
 export BENCH_WORK=$WORK
 
 QUICK=0
-if [ "${1:-}" = "--quick" ]; then QUICK=1; shift; fi
+RESUME=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--quick) QUICK=1; shift ;;
+		--resume) RESUME=1; shift ;;
+		*) break ;;
+	esac
+done
 REF=${1:-HEAD}
 
 [ -d "$WORK/tm-ext" ] || { echo "先に ./setup.sh を実行してください。" >&2; exit 1; }
@@ -37,7 +44,7 @@ VERSION=$(node -p "require('$SRC/userscripts/CpToolkit/meta.json').version")
 export BENCH_VERSION=$VERSION
 OUT="$WORK/results/$VERSION"
 [ "$QUICK" = 1 ] && OUT="$WORK/results/$VERSION-quick"
-if [ -d "$OUT" ]; then
+if [ -d "$OUT" ] && [ "$RESUME" = 0 ]; then
 	PREV="$OUT.prev-$(date +%Y%m%d-%H%M%S)"
 	mv "$OUT" "$PREV"
 	echo "前の生データを $PREV に移しました。"
@@ -45,7 +52,8 @@ fi
 mkdir -p "$OUT"
 echo "CP Toolkit $VERSION を測ります。生データ: $OUT"
 cp "$WORK/toolkit/$VERSION/source.json" "$OUT/source.json"
-node harness/env.mjs "$OUT"
+# 続きから測るときは、最初の計測の環境の記録を残す
+[ "$RESUME" = 1 ] && [ -f "$OUT/env.json" ] || node harness/env.mjs "$OUT"
 
 # 条件: 本体(全モードで測る)と、本数を変えた比較(CPU とメモリだけで測る)
 CONDS=A,B_own,C_own,B_all,C_eq,C_default
@@ -58,14 +66,17 @@ else
 fi
 
 echo "== AtCoder のページを録画する(計測ではこの録画だけを返す)"
-node harness/measure.mjs --mode record --n 1 --pages "$PAGES" --out "$OUT/record.jsonl"
+# 続きから測るときは、止まる前と同じ録画を使う
+[ "$RESUME" = 1 ] && [ -s "$OUT/record.jsonl" ] || node harness/measure.mjs --mode record --n 1 --pages "$PAGES" --out "$OUT/record.jsonl"
 
 echo "== 実際の Tampermonkey で計測する(CPU、メモリ、ページ全体の処理時間、放置時)"
 # ブラウザを起動し直すと Tampermonkey のスクリプトが動かなくなるので、全モードを1回の起動で続けて測る
 node harness/tm-measure.mjs --crx "$WORK/tm-ext" --plan "$PLAN" --pages "$PAGES" --idle-pages "$IDLE_PAGES" \
-	--conds "$CONDS" --extra-conds "$EXTRA_CONDS" --extra-modes cpu,memory --seed "${BENCH_SEED:-1}" --out "$OUT/tm"
+	--conds "$CONDS" --extra-conds "$EXTRA_CONDS" --extra-modes cpu,memory --seed "${BENCH_SEED:-1}" --out "$OUT/tm" \
+	$([ "$RESUME" = 1 ] && echo --resume)
 
 echo "== DOM への重複アクセスを数える(この計測だけは Tampermonkey の代わりのシムで動かす)"
+[ -f "$OUT/trace.jsonl" ] && rm "$OUT/trace.jsonl"
 node harness/measure.mjs --mode trace --n "$TRACE_N" --pages "$PAGES" --conds "$CONDS,$EXTRA_CONDS" --out "$OUT/trace.jsonl"
 
 if [ "$QUICK" = 1 ]; then

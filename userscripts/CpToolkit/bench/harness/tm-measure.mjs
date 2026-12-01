@@ -33,6 +33,9 @@ const {values: args} = parseArgs({
 		"extra-modes": {type: "string", default: "cpu,memory"},
 		// 条件とページの順番を無作為にする乱数の種。同じ種なら同じ順番になる
 		seed: {type: "string", default: "1"},
+		// 途中で止まった計測の続きから測る。出力のファイルにある回(失敗した回を除く)は飛ばす。
+		// 同じ種なら順番も同じなので、止まる前と同じ順番の続きになる
+		resume: {type: "boolean", default: false},
 		out: {type: "string", default: join(resultsDir(), "tm")}, // <out>-<mode>-x<倍率>.jsonl に書く
 		// 「モード:回数[:CPU を遅くする倍率]」をカンマで並べる。ブラウザを起動し直すと Tampermonkey の
 		// スクリプトが動かなくなるので、全モードを1回の起動の中で続けて測る
@@ -424,6 +427,25 @@ mkdirSync(dirname(args.out), {recursive: true});
 for (const {mode, n, throttle} of PLAN) {
 	const pageKeys = (mode === "idle" ? args["idle-pages"] : args.pages).split(",");
 	const out = `${args.out}-${mode}-x${throttle}.jsonl`;
+	const key = (cond, pageKey, i) => `${cond}\t${pageKey}\t${i}`;
+	const measured = new Set();
+	if (args.resume && existsSync(out)) {
+		// 失敗した回と、書きかけで壊れた行は捨てて、測り直す
+		const kept = [];
+		for (const line of readFileSync(out, "utf8").split("\n")) {
+			let row;
+			try {
+				row = JSON.parse(line);
+			} catch {
+				continue;
+			}
+			if (row.failed) continue;
+			kept.push(line);
+			measured.add(key(row.cond, row.page, row.iteration));
+		}
+		writeFileSync(out, kept.map((l) => `${l}\n`).join(""));
+		console.log(`[tm-${mode} x${throttle}] 測り済みの ${measured.size} 回を飛ばします`);
+	}
 	let done = 0;
 	const conds = extraModes.has(mode) ? condKeys : mainConds;
 	const total = n * pageKeys.length * conds.length;
@@ -432,6 +454,10 @@ for (const {mode, n, throttle} of PLAN) {
 	for (let i = 0; i < n; i++) {
 		for (const pageKey of shuffle(pageKeys)) {
 			for (const cond of shuffle(conds)) {
+				if (measured.has(key(cond, pageKey, i))) {
+					done++;
+					continue;
+				}
 				let row;
 				try {
 					row = await runOnce(envs[cond], cond, pageKey, i, mode, throttle);
