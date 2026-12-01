@@ -146,10 +146,11 @@ tools で作者が決めた事項と、調べて分かった事実の記録で�
 
 ### B-01 Bun のバージョンは `package.json` の `packageManager` で固定する
 
-- 決定（2026-12-02）：`package.json` の `packageManager`（`bun@<バージョン>`）を、Bun のバージョンの正にする。CI の3つの workflow の `bun-version` は、同じ値を明示する。食い違いは `bun run check:docs` が見つける。
+- 決定（2026-12-02）：`package.json` の `packageManager`（`bun@<バージョン>`）を、Bun のバージョンの正にする。CI の3つの workflow は `bun-version` を省き、`oven-sh/setup-bun` に `packageManager` を読ませる。`bun-version` を書いて食い違わせたり、`packageManager` を消したりすると、`bun run check:docs` が見つける。
 - 理由：配布物のビルドは、Bun のバージョンで出力が変わる。手元と CI のバージョンが違うと、CI の配布物の一致検査が落ちる。バージョンの指定が workflow の3か所にしかなく、手元では分からなかった。
-- 見送った案：workflow の `bun-version` を省き、`packageManager` に任せる。`oven-sh/setup-bun` v2.2.0 の README には、`packageManager` を読むと書かれているが、実装は確かめていない。省くと、読まれなかったときに最新の Bun が入り、CI の検査が落ちる。
-- 再検討の条件：CI で、`bun-version` を省いても同じバージョンが入ると確かめたとき。
+- 撤回（2026-12-02）：同日の初版にあった「workflow の `bun-version` を省き、`packageManager` に任せる案は見送る。`oven-sh/setup-bun` v2.2.0 の README には `packageManager` を読むと書かれているが、実装は確かめていない。省くと、読まれなかったときに最新の Bun が入り、CI の検査が落ちる。CI の3つの workflow には、同じ値を明示する」を撤回した。理由：懸念だった実装を確かめた。固定した SHA（`0c5077e`）のソース（`src/index.ts` と `src/utils.ts`）は、`bun-version` と `bun-version-file` が空のとき、作業フォルダの `package.json` から `packageManager.split("bun@")[1]` を読む。
+- 未確認：CI で実際に同じバージョンが入ること。push したあとの最初の実行で、`bun --version` が `packageManager` と同じか、配布物の一致検査（userscripts）が通るかを確かめる。読まれなければ最新の Bun が入り、一致検査が落ちる。その場合は、この変更のコミットを戻す。
+- 再検討の条件：`setup-bun` の更新で、`packageManager` を読まなくなったとき。
 
 ## セキュリティと CI
 

@@ -37,7 +37,7 @@
 | コード全体の品質        | ビルドしたあと `bun run quality --check`（約1分）。調査は [docs/QUALITY_REVIEW.md](docs/QUALITY_REVIEW.md) |
 
 - フォルダを指定するときは `bun run --cwd <フォルダ> <スクリプト>` と書く。`bun --cwd <フォルダ> run <スクリプト>` は何も実行せずに正常終了する。
-- 配布物の一致検査（CI）は、`package.json` の `packageManager`（`.github/workflows` の `bun-version` と同じ値）の Bun でビルドした出力と比べる。手元のバージョンが違うときは `bunx --bun bun@<バージョン> run build:userscripts` でビルドする。Bun を上げるときは、`packageManager` と3つの workflow の `bun-version` を同じ値にする。
+- 配布物の一致検査（CI）は、`package.json` の `packageManager` の Bun でビルドした出力と比べる（workflow は `bun-version` を省き、`setup-bun` が `packageManager` を読む）。手元のバージョンが違うときは `bunx --bun bun@<バージョン> run build:userscripts` でビルドする。Bun を上げるときは、`packageManager` だけを変える。
 - `node_modules` は消さない。消えたら `bun install` で戻す。
 
 ### ブラウザでの確認

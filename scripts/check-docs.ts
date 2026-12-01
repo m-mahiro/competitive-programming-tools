@@ -7,7 +7,8 @@
 //      README.md も対象。tools 自身の GitHub 上の URL（配布物の README が使う）も、ローカルのファイルとして確かめる
 //   2. `bun run <スクリプト>` と `bun run --cwd <フォルダ> <スクリプト>` のスクリプトが package.json にある
 //   3. AGENTS.md が長すぎない（既定は 80 行。--max-agents-lines で変える）
-//   4. package.json の packageManager（bun@<バージョン>）と、workflow の bun-version が同じ
+//   4. workflow の setup-bun が入れる Bun が、package.json の packageManager（bun@<バージョン>）と同じ。
+//      bun-version を省く（packageManager を読ませる）のが標準。書いてあれば、packageManager と同じ値であること
 // 問題があれば終了コード 1。
 import {existsSync, readdirSync, readFileSync, statSync} from "node:fs";
 import {basename, dirname, join, relative, resolve, sep} from "node:path";
@@ -232,7 +233,10 @@ function checkDocument(
 	});
 }
 
-/** package.json の packageManager（`bun@x.y.z`）と、workflow の `bun-version` が同じかを確かめる。 */
+/**
+ * workflow の `oven-sh/setup-bun` が入れる Bun のバージョンが、package.json の packageManager（`bun@x.y.z`）と同じかを確かめる。
+ * `bun-version` を省くと、setup-bun は packageManager を読む。省いたのに packageManager が無いと、最新の Bun が入る。
+ */
 function checkBunVersion(root: string, problems: Problem[]): void {
 	const packagePath = join(root, "package.json");
 	const workflowDirectory = join(root, ".github", "workflows");
@@ -247,27 +251,50 @@ function checkBunVersion(root: string, problems: Problem[]): void {
 	for (const name of readdirSync(workflowDirectory).sort()) {
 		if (!/\.ya?ml$/.test(name)) continue;
 		const file = `.github/workflows/${name}`;
-		readFileSync(join(workflowDirectory, name), "utf8")
-			.split("\n")
-			.forEach((line, index) => {
-				const version = /^\s*bun-version:\s*["']?([\w.-]+)["']?\s*(?:#.*)?$/.exec(line)?.[1];
-				if (version === undefined) return;
-				if (pinned === undefined) {
+		const lines = readFileSync(join(workflowDirectory, name), "utf8").split("\n");
+		lines.forEach((line, index) => {
+			if (!/^\s*(?:-\s+)?uses:\s*oven-sh\/setup-bun@/.test(line)) return;
+			// このステップに含まれる行は、`uses:` と同じ桁か、それより深い桁にある。
+			const column = line.indexOf("uses:");
+			let version: string | undefined;
+			let versionLine = index;
+			let hasVersionFile = false;
+			for (let next = index + 1; next < lines.length; next++) {
+				const body = lines[next] ?? "";
+				if (body.trim() === "") continue;
+				if (body.length - body.trimStart().length < column) break;
+				const found = /^\s*bun-version:\s*["']?([\w.-]+)["']?\s*(?:#.*)?$/.exec(body)?.[1];
+				if (found !== undefined) {
+					version = found;
+					versionLine = next;
+				}
+				if (/^\s*bun-version-file:/.test(body)) hasVersionFile = true;
+			}
+			if (version === undefined) {
+				if (!hasVersionFile && pinned === undefined) {
 					problems.push({
 						file,
 						line: index + 1,
-						message: "`bun-version` があるのに、package.json に `packageManager`（`bun@<バージョン>`）が無い。",
-						warning: true,
-					});
-				} else if (version !== pinned) {
-					problems.push({
-						file,
-						line: index + 1,
-						message: `bun-version ${version} が、package.json の packageManager（bun@${pinned}）と違う。`,
+						message: "`bun-version` が無く、package.json にも `packageManager`（`bun@<バージョン>`）が無い。最新の Bun が入る。",
 						warning: false,
 					});
 				}
-			});
+			} else if (pinned === undefined) {
+				problems.push({
+					file,
+					line: versionLine + 1,
+					message: "`bun-version` があるのに、package.json に `packageManager`（`bun@<バージョン>`）が無い。",
+					warning: true,
+				});
+			} else if (version !== pinned) {
+				problems.push({
+					file,
+					line: versionLine + 1,
+					message: `bun-version ${version} が、package.json の packageManager（bun@${pinned}）と違う。`,
+					warning: false,
+				});
+			}
+		});
 	}
 }
 

@@ -22,7 +22,7 @@ competitive-programming-tools/
 
 ## 方針
 
-- パッケージマネージャは Bun。配布物は CI と同じ版（`package.json` の `packageManager`）でビルドします。版が違うと出力が変わり、CI の配布物の検査が失敗します。版を上げるときは、`packageManager` と、3つの workflow の `bun-version` を同じ値にします。食い違いは `bun run check:docs` が見つけます。
+- パッケージマネージャは Bun。配布物は CI と同じ版（`package.json` の `packageManager`）でビルドします。版が違うと出力が変わり、CI の配布物の検査が失敗します。CI の workflow は `bun-version` を省き、`setup-bun` が `packageManager` を読むので、版を上げるときは `packageManager` だけを変えます。`bun-version` を書き足して食い違わせると、`bun run check:docs` が見つけます。
 - `@ts-nocheck` と `@ts-ignore` は使いません。
 - 型を消すだけで JS にならない構文(引数プロパティ、`enum`、`namespace`)は使いません。`tsconfig.base.json` の `erasableSyntaxOnly` で検査します。
 - 共通の設定は `tsconfig.base.json` に置きます。
@@ -39,7 +39,7 @@ bun run --cwd local-runner typecheck
 bun run check:docs
 ```
 
-`check:docs` は、AGENTS.md、README、docs などの文書にあるリンク切れ（tools 自身の GitHub 上の URL を含む）、存在しない `bun run` のスクリプト、AGENTS.md の行数、`packageManager` と workflow の `bun-version` の一致を確かめます（`scripts/check-docs.ts`）。
+`check:docs` は、AGENTS.md、README、docs などの文書にあるリンク切れ（tools 自身の GitHub 上の URL を含む）、存在しない `bun run` のスクリプト、AGENTS.md の行数、workflow が入れる Bun と `packageManager` の一致を確かめます（`scripts/check-docs.ts`）。
 
 判断済みの事項は [DECISIONS.md](DECISIONS.md) にあります。
 
