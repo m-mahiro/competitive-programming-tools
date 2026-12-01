@@ -25,9 +25,9 @@ Use "Back up settings to a file" at the bottom of the settings to save feature t
 
 For the notifications shown in a corner of the page, choose a position or turn them off under "Notifications" near the bottom of the settings. Each feature that notifies can override this in its options. Click or middle-click a notification to dismiss it. Errors are also reported this way, so with notifications off you will not see why a test or a submission did not start.
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="Settings backup" width="640"><br><sub>Buttons to back up, restore and reset the settings, at the bottom of the feature list.</sub></p>
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="Settings backup" width="640"><br><sub>Below the feature list: the notification position, and buttons to back up, restore and reset the settings.</sub></p>
 
-When a newer version exists, a notice appears once in the corner of the page, and an "Update to" link appears at the bottom right of the settings. Opening the link shows the update page of Tampermonkey. "Check for updates" in the settings checks right away.
+When a newer version exists, a notice appears once in the corner of the page, and an "Update to" link appears at the bottom right of the settings. Clicking the title of the notice, or the link, opens the update page of Tampermonkey. "Check for updates" in the settings checks right away.
 
 ## 3. Supported sites
 

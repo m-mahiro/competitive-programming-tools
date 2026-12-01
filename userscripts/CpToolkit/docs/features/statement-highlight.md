@@ -4,7 +4,7 @@
 
 > 問題文の数値や変数、実行時間制限とメモリ制限を強調します。
 
-<p><img src="../images/statement-highlight.png" alt="問題文の強調表示"><br><sub>数値は青、変数は赤茶、実行時間制限は橙、メモリ制限は緑で表示した例（「2 秒と 1024 MiB の制限も強調する」を ON にした場合の表示）。</sub></p>
+<p><img src="../images/statement-highlight.png" alt="問題文の強調表示"><br><sub>数値は青、変数は赤茶、実行時間制限は橙、メモリ制限は緑で表示した例。</sub></p>
 
 ## 使い方
 

@@ -25,9 +25,9 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 
 画面の隅に出る通知は、設定画面の下の「通知」で位置を選ぶか、表示しないようにできます。通知を出す機能は、それぞれのオプションで個別に指定できます。通知は、クリックするか中ボタンでクリックすると消えます。エラーも通知で知らせるので、表示しない設定では、実行や提出が始まらない理由が分からなくなります。
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="設定のバックアップ" width="640"><br><sub>機能の一覧の一番下にある、設定のバックアップ、復元、初期化のボタン。</sub></p>
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="設定のバックアップ" width="640"><br><sub>機能の一覧の下にある、通知の位置の指定と、設定のバックアップ、復元、初期化のボタン。</sub></p>
 
-新しいバージョンがあると通知が届きます。設定画面の「更新する」から更新できます。手動で確認するには「更新を確認」を押します。
+新しいバージョンがあると、画面の隅に一度だけ通知し、設定画面の右下に「更新する」のリンクが出ます。通知の題名か、このリンクを押すと、Tampermonkey の更新画面が開きます。設定画面の「更新を確認」を押すと、すぐに確かめられます。
 
 ## 3. 対象サイト
 

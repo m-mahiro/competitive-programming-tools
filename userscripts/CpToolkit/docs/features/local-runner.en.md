@@ -2,7 +2,7 @@
 
 [Back to the feature list](../../README.en.md#4-feature-list) ・ [日本語](local-runner.md)
 
-> Set the server used by Easy Test+ and the submission helper.
+> Set the server for Easy Test+, submission transforms and headers.
 
 ## How it works
 
