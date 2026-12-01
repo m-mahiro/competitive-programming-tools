@@ -192,7 +192,8 @@
 				COMPILE → 各入力で RUN を送ります。隔離が必要な解答は別の JVM で実行します。
 			</div>
 			<div class="branch"><b>ほかの言語 → Bun が子プロセスを管理</b>設定の bundle とデバッグ変換 → ヘッダー →
-				compile。共有の実行枠が空いた順に、各入力専用の作業フォルダで run のプロセスを起動します。Kotlin のコンパイラや解答が使う JVM もこの経路です。
+				compile。共有の実行枠が空いた順に、各入力専用の作業フォルダで run のプロセスを起動します。Kotlin
+				のコンパイラや解答が使う JVM もこの経路です。
 			</div>
 		</div>
 		<div class="down">↓</div>
@@ -593,41 +594,124 @@
 		が見つからず、実コンパイルと所要時間は未確認です。テスト用コマンドで restore
 		の呼び出し回数と複数解答の出力分離を検証しました。処理系のインストールは行っていません。</p>
 	<h2 id="parallel">サンプルの並列実行</h2>
-	<p>サーバーが同時に動かすコマンド言語の解答は、<code>run.maxParallelRuns</code>（既定8）と利用可能な論理 CPU 数の小さい方までです。実行枠は CLI と Easy Test+、すべてのコマンド言語で共有します。枠に空きがあれば直ちに解答を起動し、満杯なら先着順に待ちます。待機用のプロセスは起動しません。</p>
+	<p>サーバーが同時に動かすコマンド言語の解答は、<code>run.maxParallelRuns</code>（既定8）と利用可能な論理 CPU
+		数の小さい方までです。実行枠は CLI と Easy Test+、すべてのコマンド言語で共有します。枠に空きがあれば直ちに解答を起動し、満杯なら先着順に待ちます。待機用のプロセスは起動しません。
+	</p>
 	<h3>実問題を使った CLI の所要時間</h3>
-	<div class="scroll"><table class="numbers">
-		<caption>ABC062 D「3N Numbers」の既存 C++ 解答。localtest の起動から終了まで（ms）</caption>
-		<thead><tr><th>入力</th><th>1枠</th><th>8枠</th><th>16枠</th></tr></thead>
-		<tbody><tr><th>公式サンプル3件</th><td>214.3</td><td>170.8</td><td>171.0</td></tr>
-		<tr><th>大きな整数列16件</th><td>598.9</td><td>290.5</td><td>272.2</td></tr></tbody>
-	</table></div>
-	<p>WSL の利用可能な論理 CPU は16個です。GCC 15.2.0 と既定の C++ コンパイル引数を使い、デバッグを無効にしました。サーバー起動・初回準備を済ませた後、各条件で同じ CLI を5回起動した中央値です。CLI 起動、キャッシュ済みの準備要求、入力読み取り、HTTP、照合、表示を含みます。初めてコンパイルした1枠の公式サンプルは1,306 msでした。測定順は1・8・16枠で固定し、CPU 周波数とホスト負荷は固定していません。</p>
-	<p>大入力は N=50,000～50,015 とし、1～3N の昇順・降順を交互に使いました。期待出力は昇順が −N²、降順が 2N² です。どの設定でも全件 AC でした。別に、公式サンプルで Java 参照解との crosscheck が3件 AC、期待出力を1件書き換えた localtest が1件 WA・2件 AC になることを確認しました。<a href="https://atcoder.jp/contests/abc062/tasks/arc074_b">問題文と公式サンプル</a></p>
+	<div class="scroll">
+		<table class="numbers">
+			<caption>ABC062 D「3N Numbers」の既存 C++ 解答。localtest の起動から終了まで（ms）</caption>
+			<thead>
+			<tr>
+				<th>入力</th>
+				<th>1枠</th>
+				<th>8枠</th>
+				<th>16枠</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr>
+				<th>公式サンプル3件</th>
+				<td>214.3</td>
+				<td>170.8</td>
+				<td>171.0</td>
+			</tr>
+			<tr>
+				<th>大きな整数列16件</th>
+				<td>598.9</td>
+				<td>290.5</td>
+				<td>272.2</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+	<p>WSL の利用可能な論理 CPU は16個です。GCC 15.2.0 と既定の C++ コンパイル引数を使い、デバッグを無効にしました。サーバー起動・初回準備を済ませた後、各条件で同じ
+		CLI を5回起動した中央値です。CLI 起動、キャッシュ済みの準備要求、入力読み取り、HTTP、照合、表示を含みます。初めてコンパイルした1枠の公式サンプルは1,306
+		msでした。測定順は1・8・16枠で固定し、CPU 周波数とホスト負荷は固定していません。</p>
+	<p>大入力は N=50,000～50,015 とし、1～3N の昇順・降順を交互に使いました。期待出力は昇順が −N²、降順が 2N² です。どの設定でも全件
+		AC でした。別に、公式サンプルで Java 参照解との crosscheck が3件 AC、期待出力を1件書き換えた localtest が1件 WA・2件
+		AC になることを確認しました。<a href="https://atcoder.jp/contests/abc062/tasks/arc074_b">問題文と公式サンプル</a>
+	</p>
 	<h3>ケースを処理する順番</h3>
 	<ol>
-		<li>CLI はソースを一度準備し、サーバーが返した実行枠数に合わせて要求します。Java 解答への CLI の要求は解答ごとに1件です。crosscheck は入力ごとに参照解を先に動かし、成功した場合だけ対象解を動かします。異なる入力の処理は重ねられます。</li>
-		<li>サーバーは待機中もコンパイル結果を保持し、取得した枠でビルド結果をケース専用ディレクトリに複製します。子プロセスの標準入出力、固定名の作業ファイル、計測結果がケースごとに分かれます。実行が終了したら作業フォルダを片付けて枠を返します。コンパイル済み ID の失効が重なった場合、CLI は同じ世代の再準備を共有します。</li>
-		<li>CLI はケース番号順に詳細を表示し、表示済みの本文を破棄します。先頭が遅いときは表示待ちを含めて枠数の2倍まで先読みします。端末には完了数と判定内訳も表示します。Summary の total は表示したケースの実行時間の合計、wall は全ケースの判定と表示の経過時間です。</li>
-		<li>時間制限は各プロセスの実時間にかかります。制限ぎりぎりの解答は1枠で再計測できます。配列やヒープなどを大量に確保する解答では、並列に走るケースの分だけ同時に必要なメモリが増えます。</li>
+		<li>CLI はソースを一度準備し、サーバーが返した実行枠数に合わせて要求します。Java 解答への CLI
+			の要求は解答ごとに1件です。crosscheck は入力ごとに参照解を先に動かし、成功した場合だけ対象解を動かします。異なる入力の処理は重ねられます。
+		</li>
+		<li>
+			サーバーは待機中もコンパイル結果を保持し、取得した枠でビルド結果をケース専用ディレクトリに複製します。子プロセスの標準入出力、固定名の作業ファイル、計測結果がケースごとに分かれます。実行が終了したら作業フォルダを片付けて枠を返します。コンパイル済み
+			ID の失効が重なった場合、CLI は同じ世代の再準備を共有します。
+		</li>
+		<li>CLI はケース番号順に詳細を表示し、表示済みの本文を破棄します。先頭が遅いときは表示待ちを含めて枠数の2倍まで先読みします。端末には完了数と判定内訳も表示します。Summary
+			の total は表示したケースの実行時間の合計、wall は全ケースの判定と表示の経過時間です。
+		</li>
+		<li>
+			時間制限は各プロセスの実時間にかかります。制限ぎりぎりの解答は1枠で再計測できます。配列やヒープなどを大量に確保する解答では、並列に走るケースの分だけ同時に必要なメモリが増えます。
+		</li>
 	</ol>
 	<h3>実装前の比較実験</h3>
-	<p>従来版はコマンド言語の実行と CLI のサンプル判定を直列に処理していました。次の表は試作サーバーに4個の実行枠を設け、同じコンパイル済み解答に8入力を与えたときの HTTP 計測です。</p>
+	<p>従来版はコマンド言語の実行と CLI のサンプル判定を直列に処理していました。次の表は試作サーバーに4個の実行枠を設け、同じコンパイル済み解答に8入力を与えたときの
+		HTTP 計測です。</p>
 	<div class="scroll">
 		<table class="numbers">
 			<caption>8ケース完了までの HTTP 経過時間と、応答内の各ケースの time（ms、中央値）</caption>
-			<thead><tr><th>WSL 2・16論理CPU</th><th>1並列・全件</th><th>2並列・全件</th><th>4並列・全件</th><th>1並列・各ケース</th><th>4並列・各ケース</th></tr></thead>
+			<thead>
+			<tr>
+				<th>WSL 2・16論理CPU</th>
+				<th>1並列・全件</th>
+				<th>2並列・全件</th>
+				<th>4並列・全件</th>
+				<th>1並列・各ケース</th>
+				<th>4並列・各ケース</th>
+			</tr>
+			</thead>
 			<tbody>
-			<tr><th>C++・整数入出力</th><td>23.0</td><td>15.0</td><td>14.3</td><td>1</td><td>1</td></tr>
-			<tr><th>C++・整数演算</th><td>797.6</td><td>328.7</td><td>163.0</td><td>92.5</td><td>75</td></tr>
-			<tr><th>CPython・整数入出力</th><td>143.8</td><td>59.7</td><td>36.4</td><td>14</td><td>12</td></tr>
-			<tr><th>CPython・整数演算</th><td>658.3</td><td>280.9</td><td>143.6</td><td>79.5</td><td>67</td></tr>
-			<tr><th>Kotlin・整数入出力</th><td>375.9</td><td>196.3</td><td>122.2</td><td>44</td><td>55</td></tr>
+			<tr>
+				<th>C++・整数入出力</th>
+				<td>23.0</td>
+				<td>15.0</td>
+				<td>14.3</td>
+				<td>1</td>
+				<td>1</td>
+			</tr>
+			<tr>
+				<th>C++・整数演算</th>
+				<td>797.6</td>
+				<td>328.7</td>
+				<td>163.0</td>
+				<td>92.5</td>
+				<td>75</td>
+			</tr>
+			<tr>
+				<th>CPython・整数入出力</th>
+				<td>143.8</td>
+				<td>59.7</td>
+				<td>36.4</td>
+				<td>14</td>
+				<td>12</td>
+			</tr>
+			<tr>
+				<th>CPython・整数演算</th>
+				<td>658.3</td>
+				<td>280.9</td>
+				<td>143.6</td>
+				<td>79.5</td>
+				<td>67</td>
+			</tr>
+			<tr>
+				<th>Kotlin・整数入出力</th>
+				<td>375.9</td>
+				<td>196.3</td>
+				<td>122.2</td>
+				<td>44</td>
+				<td>55</td>
+			</tr>
 			</tbody>
 		</table>
 	</div>
 	<p>各条件で最初に1ケースを実行し、クライアントの同時 HTTP 要求数を1・2・4と切り替え、測定順をずらして各5組を測りました。
 		全件欄は組ごとの実時間、各ケース欄は40応答の中央値です。入力は標準入力、出力は全件照合しました。
-		短い解答は入力に1を加算します。計算主体の解答は入力ごとに異なる初期値から32ビットの線形合同法を C++ で6,000万回、CPython で60万回反復します。
+		短い解答は入力に1を加算します。計算主体の解答は入力ごとに異なる初期値から32ビットの線形合同法を C++
+		で6,000万回、CPython で60万回反復します。
 		C++ は GCC の -Og -pipe、CPython は WSL の 3.13.7 です。タイムアウトやメモリ上限付近はこの表の計測対象外です。</p>
 	<p>直列処理の従来版に4件ずつ送る対照実験では、C++ の整数演算が802 ms、CPython の整数入出力が139 msでした（各3組の中央値）。
 		編集直後はコンパイル時間もかかります。Kotlin の今回の prepare は3,777 msで、準備と8ケースを合わせた目安は4.15秒から3.90秒です。
@@ -680,12 +764,29 @@
 			<td>検証後の本文の一致・不一致、復元の共有と出力の分離、GCC の環境・設定の境界を確認します。</td>
 		</tr>
 		<tr>
-			<td>src/utils/runSlots.ts、daemon/commandEngine.ts、kotlinRuntime.ts</td><td>全クライアント共通の先着順の枠管理、ケース別の作業場所、Kotlin の起動引数の再利用を分担します。</td></tr>
-		<tr><td>src/settings/defaults.json、settings.ts、settings.schema.json、src/config.ts、daemon/lifecycle.ts</td><td>上限の既定値と入力検証を定義し、OS の利用可能 CPU 数で制限した値を実行エンジンに渡します。</td></tr>
-		<tr><td>daemon/server.ts、types/index.ts、cli/ensureServer.ts、commands/StatusCommand.ts</td><td>サーバーの有効枠数を CLI に伝え、status に表示します。</td></tr>
-		<tr><td>cli/commands/source.ts、CrossCheck.ts、cli/sampleJudge.ts、localSamples.ts、reportCases.ts</td><td>再準備の共有、参照解の成功判定、実行時の入力読み込み、番号順の出力と集計を担当します。</td></tr>
-		<tr><td>settings.test.ts、commandEngine.test.ts、source.test.ts、reportCases.test.ts</td><td>設定値、実プロセスの同時実行数とファイル分離、失効時の再準備、表示順・先読み・通信失敗時の回収を検証しました。</td></tr>
-		<tr><td>README.md、docs/SETTINGS.md、docs/DEVELOPMENT.md、本資料</td>
+			<td>src/utils/runSlots.ts、daemon/commandEngine.ts、kotlinRuntime.ts</td>
+			<td>全クライアント共通の先着順の枠管理、ケース別の作業場所、Kotlin の起動引数の再利用を分担します。</td>
+		</tr>
+		<tr>
+			<td>src/settings/defaults.json、settings.ts、settings.schema.json、src/config.ts、daemon/lifecycle.ts</td>
+			<td>上限の既定値と入力検証を定義し、OS の利用可能 CPU 数で制限した値を実行エンジンに渡します。</td>
+		</tr>
+		<tr>
+			<td>daemon/server.ts、types/index.ts、cli/ensureServer.ts、commands/StatusCommand.ts</td>
+			<td>サーバーの有効枠数を CLI に伝え、status に表示します。</td>
+		</tr>
+		<tr>
+			<td>cli/commands/source.ts、CrossCheck.ts、cli/sampleJudge.ts、localSamples.ts、reportCases.ts</td>
+			<td>再準備の共有、参照解の成功判定、実行時の入力読み込み、番号順の出力と集計を担当します。</td>
+		</tr>
+		<tr>
+			<td>settings.test.ts、commandEngine.test.ts、source.test.ts、reportCases.test.ts</td>
+			<td>
+				設定値、実プロセスの同時実行数とファイル分離、失効時の再準備、表示順・先読み・通信失敗時の回収を検証しました。
+			</td>
+		</tr>
+		<tr>
+			<td>README.md、docs/SETTINGS.md、docs/DEVELOPMENT.md、本資料</td>
 			<td>利用できる言語、設定、起動と実行経路、検証条件を更新しました。</td>
 		</tr>
 		</tbody>

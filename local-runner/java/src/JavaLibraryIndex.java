@@ -23,6 +23,7 @@ final class JavaLibraryIndex {
 	private final Set<String> packages = new HashSet<>();
 	private final Map<Path, Source> sources = new HashMap<>();
 	private final Map<String, Set<String>> packageTypes = new HashMap<>();
+
 	JavaLibraryIndex(final JavaCompiler compiler, final Path root, final List<Path> files) throws IOException {
 		this.root = root;
 		classPath = root.resolve(CLASS_DIRECTORY);
