@@ -4,18 +4,22 @@
 		"page_name": "トップ",
 		"cond": "A",
 		"cond_name": "スクリプトなし",
-		"task_ms_per_s": 0.13,
+		"task_ms_per_s": 0.11,
 		"script_ms_per_s": 0,
-		"runs": 3
+		"runs": 20,
+		"browser_ms_per_s": 1.11,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "top",
 		"page_name": "トップ",
 		"cond": "B_own",
 		"cond_name": "旧 nsubaru 版 8本",
-		"task_ms_per_s": 0.11,
+		"task_ms_per_s": 0.12,
 		"script_ms_per_s": 0,
-		"runs": 3
+		"runs": 20,
+		"browser_ms_per_s": 1.14,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "top",
@@ -24,7 +28,9 @@
 		"cond_name": "CP Toolkit(旧8本と同じ機能)",
 		"task_ms_per_s": 0.12,
 		"script_ms_per_s": 0,
-		"runs": 3
+		"runs": 20,
+		"browser_ms_per_s": 1.14,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "top",
@@ -33,150 +39,228 @@
 		"cond_name": "旧スクリプト 25本",
 		"task_ms_per_s": 0.16,
 		"script_ms_per_s": 0.03,
-		"runs": 3
+		"runs": 20,
+		"browser_ms_per_s": 1.2,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "top",
 		"page_name": "トップ",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"task_ms_per_s": 0.13,
+		"task_ms_per_s": 0.12,
 		"script_ms_per_s": 0,
-		"runs": 3
+		"runs": 20,
+		"browser_ms_per_s": 1.08,
+		"extension_ms_per_s": 0
+	},
+	{
+		"page": "top",
+		"page_name": "トップ",
+		"cond": "C_default",
+		"cond_name": "CP Toolkit(既定の設定)",
+		"task_ms_per_s": 0.12,
+		"script_ms_per_s": 0,
+		"runs": 20,
+		"browser_ms_per_s": 1.07,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "contest",
 		"page_name": "コンテストのトップ",
 		"cond": "A",
 		"cond_name": "スクリプトなし",
-		"task_ms_per_s": 6.35,
-		"script_ms_per_s": 3.04,
-		"runs": 3
+		"task_ms_per_s": 5.9,
+		"script_ms_per_s": 2.97,
+		"runs": 20,
+		"browser_ms_per_s": 9.6,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "contest",
 		"page_name": "コンテストのトップ",
 		"cond": "B_own",
 		"cond_name": "旧 nsubaru 版 8本",
-		"task_ms_per_s": 6.28,
-		"script_ms_per_s": 3.01,
-		"runs": 3
+		"task_ms_per_s": 5.92,
+		"script_ms_per_s": 2.87,
+		"runs": 20,
+		"browser_ms_per_s": 9.62,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "contest",
 		"page_name": "コンテストのトップ",
 		"cond": "C_own",
 		"cond_name": "CP Toolkit(旧8本と同じ機能)",
-		"task_ms_per_s": 6.2,
-		"script_ms_per_s": 3.07,
-		"runs": 3
-	},
-	{
-		"page": "contest",
-		"page_name": "コンテストのトップ",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
 		"task_ms_per_s": 6.14,
-		"script_ms_per_s": 2.93,
-		"runs": 3
+		"script_ms_per_s": 3.03,
+		"runs": 20,
+		"browser_ms_per_s": 9.74,
+		"extension_ms_per_s": 0
+	},
+	{
+		"page": "contest",
+		"page_name": "コンテストのトップ",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"task_ms_per_s": 5.91,
+		"script_ms_per_s": 2.84,
+		"runs": 20,
+		"browser_ms_per_s": 9.59,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "contest",
 		"page_name": "コンテストのトップ",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"task_ms_per_s": 6.72,
-		"script_ms_per_s": 3.35,
-		"runs": 3
+		"task_ms_per_s": 6.19,
+		"script_ms_per_s": 3.04,
+		"runs": 20,
+		"browser_ms_per_s": 9.62,
+		"extension_ms_per_s": 0
+	},
+	{
+		"page": "contest",
+		"page_name": "コンテストのトップ",
+		"cond": "C_default",
+		"cond_name": "CP Toolkit(既定の設定)",
+		"task_ms_per_s": 5.84,
+		"script_ms_per_s": 2.9,
+		"runs": 20,
+		"browser_ms_per_s": 9.35,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "A",
 		"cond_name": "スクリプトなし",
-		"task_ms_per_s": 6.02,
-		"script_ms_per_s": 2.81,
-		"runs": 3
+		"task_ms_per_s": 6.1,
+		"script_ms_per_s": 2.88,
+		"runs": 20,
+		"browser_ms_per_s": 9.82,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "B_own",
 		"cond_name": "旧 nsubaru 版 8本",
-		"task_ms_per_s": 6.85,
-		"script_ms_per_s": 3.39,
-		"runs": 3
+		"task_ms_per_s": 6.25,
+		"script_ms_per_s": 2.89,
+		"runs": 20,
+		"browser_ms_per_s": 9.84,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "C_own",
 		"cond_name": "CP Toolkit(旧8本と同じ機能)",
-		"task_ms_per_s": 6.77,
-		"script_ms_per_s": 3.11,
-		"runs": 3
+		"task_ms_per_s": 6.45,
+		"script_ms_per_s": 3.07,
+		"runs": 20,
+		"browser_ms_per_s": 9.98,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
-		"task_ms_per_s": 7.01,
-		"script_ms_per_s": 3.32,
-		"runs": 3
+		"task_ms_per_s": 6.29,
+		"script_ms_per_s": 2.97,
+		"runs": 20,
+		"browser_ms_per_s": 10.06,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"task_ms_per_s": 6.47,
-		"script_ms_per_s": 3.11,
-		"runs": 3
+		"task_ms_per_s": 6.52,
+		"script_ms_per_s": 3.04,
+		"runs": 20,
+		"browser_ms_per_s": 10.01,
+		"extension_ms_per_s": 0
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_default",
+		"cond_name": "CP Toolkit(既定の設定)",
+		"task_ms_per_s": 6.5,
+		"script_ms_per_s": 3.05,
+		"runs": 20,
+		"browser_ms_per_s": 10.19,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "user",
 		"page_name": "ユーザー",
 		"cond": "A",
 		"cond_name": "スクリプトなし",
-		"task_ms_per_s": 49.27,
-		"script_ms_per_s": 16.62,
-		"runs": 3
+		"task_ms_per_s": 43.42,
+		"script_ms_per_s": 13.06,
+		"runs": 20,
+		"browser_ms_per_s": 57.74,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "user",
 		"page_name": "ユーザー",
 		"cond": "B_own",
 		"cond_name": "旧 nsubaru 版 8本",
-		"task_ms_per_s": 54.22,
-		"script_ms_per_s": 18.62,
-		"runs": 3
+		"task_ms_per_s": 43.33,
+		"script_ms_per_s": 13.32,
+		"runs": 20,
+		"browser_ms_per_s": 57.69,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "user",
 		"page_name": "ユーザー",
 		"cond": "C_own",
 		"cond_name": "CP Toolkit(旧8本と同じ機能)",
-		"task_ms_per_s": 51.22,
-		"script_ms_per_s": 18.46,
-		"runs": 3
+		"task_ms_per_s": 46.64,
+		"script_ms_per_s": 14.73,
+		"runs": 20,
+		"browser_ms_per_s": 60.75,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "user",
 		"page_name": "ユーザー",
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
-		"task_ms_per_s": 45.51,
-		"script_ms_per_s": 15.28,
-		"runs": 3
+		"task_ms_per_s": 43.43,
+		"script_ms_per_s": 13.41,
+		"runs": 20,
+		"browser_ms_per_s": 57.78,
+		"extension_ms_per_s": 0
 	},
 	{
 		"page": "user",
 		"page_name": "ユーザー",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"task_ms_per_s": 51.61,
-		"script_ms_per_s": 16.76,
-		"runs": 3
+		"task_ms_per_s": 44.55,
+		"script_ms_per_s": 14.04,
+		"runs": 20,
+		"browser_ms_per_s": 58.64,
+		"extension_ms_per_s": 0
+	},
+	{
+		"page": "user",
+		"page_name": "ユーザー",
+		"cond": "C_default",
+		"cond_name": "CP Toolkit(既定の設定)",
+		"task_ms_per_s": 45.68,
+		"script_ms_per_s": 14.73,
+		"runs": 20,
+		"browser_ms_per_s": 59.84,
+		"extension_ms_per_s": 0
 	}
 ]

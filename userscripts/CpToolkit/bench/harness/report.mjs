@@ -404,6 +404,10 @@ const sweep = SWEEP.map(([b, c]) => {
 		row[`${k}_legacy`] = r2(t.point[b]);
 		row[`${k}_toolkit`] = r2(t.point[c]);
 		const [lo, hi] = ci(t.samples, ratio(b, c));
+		const [dlo, dhi] = ci(t.samples, (e) => e[c] - e[b]);
+		row[`${k}_legacy_ci_low`] = r2(ci(t.samples, (e) => e[b])[0]);
+		row[`${k}_diff`] = r2(t.point[c] - t.point[b]);
+		row[`${k}_diff_ci`] = [r2(dlo), r2(dhi)];
 		row[`${k}_change`] = r2(t.point[c] / t.point[b] - 1);
 		row[`${k}_change_ci`] = [r2(lo), r2(hi)];
 	}
@@ -442,13 +446,16 @@ const withCi = (metric, c, f, unit) => {
 	const r = tot(metric, c);
 	return r ? `${f(r.value)} ${unit}(${f(r.ci_low)}〜${f(r.ci_high)})` : "—";
 };
-// 旧スクリプトの値が小さいか負の指標(レイアウトなど)では割合に意味がないので、差を主にし、割合は旧スクリプトの値が正のときだけ添える
+// 旧スクリプトの値が 0 に近いか負の指標(レイアウトなど)では割合に意味がないので、差を主にし、割合は旧スクリプトの値の
+// 区間が 0 より大きいときだけ添える
+const diffCi = (diff, lo, hi, f, unit, change, oldLow) => `${sgn(diff, f)} ${unit}(${sgn(lo, f)}〜${sgn(hi, f)})${oldLow > 0 ? `、${pc(change)}` : ""}`;
 const changeCi = (metric, c, f, unit) => {
 	const r = tot(metric, c);
 	if (r?.diff === undefined || !Number.isFinite(r.diff)) return "—";
-	const old = tot(metric, PAIRS[c]);
-	return `${sgn(r.diff, f)} ${unit}(${sgn(r.diff_ci_low, f)}〜${sgn(r.diff_ci_high, f)})${old.value > 0 ? `、${pc(r.change)}` : ""}`;
+	return diffCi(r.diff, r.diff_ci_low, r.diff_ci_high, f, unit, r.change, tot(metric, PAIRS[c]).ci_low);
 };
+
+const sweepDiff = (r, k, f, unit) => diffCi(r[`${k}_diff`], r[`${k}_diff_ci`][0], r[`${k}_diff_ci`][1], f, unit, r[`${k}_change`], r[`${k}_legacy_ci_low`]);
 
 const heavy = tmCpu.filter((r) => r.cond === "C_eq").map((r) => ({page: r.page, c: r.overhead_ms, b: tmCpu.find((x) => x.page === r.page && x.cond === "B_all").overhead_ms, p: r.p_vs_old}));
 const better = heavy.filter((h) => h.p !== null && h.p < 0.05 && h.c < h.b).map((h) => `${PAGE_NAMES[h.page]}(${f1(h.b)} → ${f1(h.c)} ms)`);
@@ -587,13 +594,15 @@ ${table([COND_NAMES.B_all, "KB", "CP Toolkit(機能)", "KB"], (() => {
 
 旧スクリプトの本数を変えて、同じ機能の CP Toolkit と比べました。CPU 時間とメモリだけを測っています。1本は問題文のページで最も重い ProblemCopier、8本は旧 nsubaru 版、17本は問題文のページに当てはまる旧スクリプト、25本は旧スクリプト全体です。17本と25本の差は、入れてあるだけで問題文のページでは動かない8本の分です。
 
-**問題文のページ**(スクリプトなしからの増分。変化の括弧の中は 95% 区間)
+差は CP Toolkit − 旧スクリプトで、括弧の中は 95% 区間、その後ろは旧スクリプトに対する割合です(旧スクリプトの値の区間が 0 より大きいときだけ)。
 
-${table(["旧スクリプト", "動いた本数", "CPU 旧", "CPU CP Toolkit", "変化", "Tampermonkey 自身 旧", "同 CP Toolkit", "JS ヒープ 旧", "同 CP Toolkit", "変化"], sweep.map((r) => [`${r.installs}本`, f0(r.task_ran), `${f1(r.task_cpu_legacy)} ms`, `${f1(r.task_cpu_toolkit)} ms`, `${pc(r.task_cpu_change)}(${pc(r.task_cpu_change_ci[0])}〜${pc(r.task_cpu_change_ci[1])})`, `${f1(r.task_manager_legacy)} ms`, `${f1(r.task_manager_toolkit)} ms`, `${f2(r.task_heap_legacy)} MB`, `${f2(r.task_heap_toolkit)} MB`, `${pc(r.task_heap_change)}(${pc(r.task_heap_change_ci[0])}〜${pc(r.task_heap_change_ci[1])})`]))}
+**問題文のページ**(スクリプトなしからの増分)
+
+${table(["旧スクリプト", "動いた本数", "CPU 旧", "CPU CP Toolkit", "差", "Tampermonkey 自身 旧", "同 CP Toolkit", "JS ヒープ 旧", "同 CP Toolkit", "差"], sweep.map((r) => [`${r.installs}本`, f0(r.task_ran), `${f1(r.task_cpu_legacy)} ms`, `${f1(r.task_cpu_toolkit)} ms`, sweepDiff(r, "task_cpu", f1, "ms"), `${f1(r.task_manager_legacy)} ms`, `${f1(r.task_manager_toolkit)} ms`, `${f2(r.task_heap_legacy)} MB`, `${f2(r.task_heap_toolkit)} MB`, sweepDiff(r, "task_heap", f2, "MB")]))}
 
 **9ページの合計**
 
-${table(["旧スクリプト", "CPU 旧", "CPU CP Toolkit", "変化", "Tampermonkey 自身 旧", "同 CP Toolkit"], sweep.map((r) => [`${r.installs}本`, `${f1(r.all_cpu_legacy)} ms`, `${f1(r.all_cpu_toolkit)} ms`, `${pc(r.all_cpu_change)}(${pc(r.all_cpu_change_ci[0])}〜${pc(r.all_cpu_change_ci[1])})`, `${f1(r.all_manager_legacy)} ms`, `${f1(r.all_manager_toolkit)} ms`]))}
+${table(["旧スクリプト", "CPU 旧", "CPU CP Toolkit", "差", "Tampermonkey 自身 旧", "同 CP Toolkit", "差"], sweep.map((r) => [`${r.installs}本`, `${f1(r.all_cpu_legacy)} ms`, `${f1(r.all_cpu_toolkit)} ms`, sweepDiff(r, "all_cpu", f1, "ms"), `${f1(r.all_manager_legacy)} ms`, `${f1(r.all_manager_toolkit)} ms`, sweepDiff(r, "all_manager", f1, "ms")]))}
 
 ## 6. ページ全体の処理時間
 

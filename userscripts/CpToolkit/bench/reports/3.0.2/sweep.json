@@ -1,0 +1,290 @@
+[
+	{
+		"legacy": "B_1",
+		"toolkit": "C_1",
+		"legacy_name": "旧スクリプト 1本(ProblemCopier)",
+		"installs": 1,
+		"task_cpu_legacy": 39.61,
+		"task_cpu_toolkit": 45.58,
+		"task_cpu_legacy_ci_low": 27.27,
+		"task_cpu_diff": 5.97,
+		"task_cpu_diff_ci": [
+			-6.33,
+			14.96
+		],
+		"task_cpu_change": 0.15,
+		"task_cpu_change_ci": [
+			-0.15,
+			0.49
+		],
+		"task_manager_legacy": 6.52,
+		"task_manager_toolkit": 22.46,
+		"task_manager_legacy_ci_low": -4.41,
+		"task_manager_diff": 15.94,
+		"task_manager_diff_ci": [
+			5.65,
+			22.57
+		],
+		"task_manager_change": 2.44,
+		"task_manager_change_ci": [
+			-15.12,
+			19.51
+		],
+		"task_heap_legacy": 0.61,
+		"task_heap_toolkit": 0.71,
+		"task_heap_legacy_ci_low": 0.57,
+		"task_heap_diff": 0.1,
+		"task_heap_diff_ci": [
+			0.1,
+			0.11
+		],
+		"task_heap_change": 0.17,
+		"task_heap_change_ci": [
+			0.16,
+			0.19
+		],
+		"all_cpu_legacy": 19.37,
+		"all_cpu_toolkit": 398.98,
+		"all_cpu_legacy_ci_low": -1.89,
+		"all_cpu_diff": 379.62,
+		"all_cpu_diff_ci": [
+			347.99,
+			407.5
+		],
+		"all_cpu_change": 19.6,
+		"all_cpu_change_ci": [
+			-51.94,
+			126.83
+		],
+		"all_manager_legacy": -13.72,
+		"all_manager_toolkit": 209.66,
+		"all_manager_legacy_ci_low": -33.52,
+		"all_manager_diff": 223.38,
+		"all_manager_diff_ci": [
+			190.72,
+			238.39
+		],
+		"all_manager_change": -16.28,
+		"all_manager_change_ci": [
+			-204.28,
+			172.93
+		],
+		"task_ran": 1
+	},
+	{
+		"legacy": "B_own",
+		"toolkit": "C_own",
+		"legacy_name": "旧 nsubaru 版 8本",
+		"installs": 8,
+		"task_cpu_legacy": 63.32,
+		"task_cpu_toolkit": 63.58,
+		"task_cpu_legacy_ci_low": 51.25,
+		"task_cpu_diff": 0.26,
+		"task_cpu_diff_ci": [
+			-7.75,
+			16.76
+		],
+		"task_cpu_change": 0,
+		"task_cpu_change_ci": [
+			-0.11,
+			0.3
+		],
+		"task_manager_legacy": 21.67,
+		"task_manager_toolkit": 19.2,
+		"task_manager_legacy_ci_low": 11.96,
+		"task_manager_diff": -2.47,
+		"task_manager_diff_ci": [
+			-7.9,
+			4.88
+		],
+		"task_manager_change": -0.11,
+		"task_manager_change_ci": [
+			-0.36,
+			0.27
+		],
+		"task_heap_legacy": 0.82,
+		"task_heap_toolkit": 0.92,
+		"task_heap_legacy_ci_low": 0.79,
+		"task_heap_diff": 0.1,
+		"task_heap_diff_ci": [
+			0.09,
+			0.1
+		],
+		"task_heap_change": 0.12,
+		"task_heap_change_ci": [
+			0.11,
+			0.13
+		],
+		"all_cpu_legacy": 234.97,
+		"all_cpu_toolkit": 465.63,
+		"all_cpu_legacy_ci_low": 210.56,
+		"all_cpu_diff": 230.66,
+		"all_cpu_diff_ci": [
+			200.34,
+			273.23
+		],
+		"all_cpu_change": 0.98,
+		"all_cpu_change_ci": [
+			0.78,
+			1.25
+		],
+		"all_manager_legacy": 96.8,
+		"all_manager_toolkit": 189.56,
+		"all_manager_legacy_ci_low": 75.76,
+		"all_manager_diff": 92.76,
+		"all_manager_diff_ci": [
+			64.45,
+			121.45
+		],
+		"all_manager_change": 0.96,
+		"all_manager_change_ci": [
+			0.56,
+			1.44
+		],
+		"task_ran": 7
+	},
+	{
+		"legacy": "B_17",
+		"toolkit": "C_17",
+		"legacy_name": "旧スクリプト 17本(問題文のページに当てはまるもの)",
+		"installs": 17,
+		"task_cpu_legacy": 139.94,
+		"task_cpu_toolkit": 79.4,
+		"task_cpu_legacy_ci_low": 122.4,
+		"task_cpu_diff": -60.54,
+		"task_cpu_diff_ci": [
+			-84.04,
+			-38.34
+		],
+		"task_cpu_change": -0.43,
+		"task_cpu_change_ci": [
+			-0.56,
+			-0.29
+		],
+		"task_manager_legacy": 36.13,
+		"task_manager_toolkit": 24.71,
+		"task_manager_legacy_ci_low": 24.36,
+		"task_manager_diff": -11.42,
+		"task_manager_diff_ci": [
+			-19.87,
+			-1.24
+		],
+		"task_manager_change": -0.32,
+		"task_manager_change_ci": [
+			-0.51,
+			-0.04
+		],
+		"task_heap_legacy": 1.68,
+		"task_heap_toolkit": 0.94,
+		"task_heap_legacy_ci_low": 1.65,
+		"task_heap_diff": -0.74,
+		"task_heap_diff_ci": [
+			-0.75,
+			-0.74
+		],
+		"task_heap_change": -0.44,
+		"task_heap_change_ci": [
+			-0.45,
+			-0.44
+		],
+		"all_cpu_legacy": 380.48,
+		"all_cpu_toolkit": 497.9,
+		"all_cpu_legacy_ci_low": 345.37,
+		"all_cpu_diff": 117.42,
+		"all_cpu_diff_ci": [
+			82.48,
+			163.07
+		],
+		"all_cpu_change": 0.31,
+		"all_cpu_change_ci": [
+			0.2,
+			0.46
+		],
+		"all_manager_legacy": 153,
+		"all_manager_toolkit": 194.63,
+		"all_manager_legacy_ci_low": 123.36,
+		"all_manager_diff": 41.63,
+		"all_manager_diff_ci": [
+			19.98,
+			77.64
+		],
+		"all_manager_change": 0.27,
+		"all_manager_change_ci": [
+			0.12,
+			0.6
+		],
+		"task_ran": 17
+	},
+	{
+		"legacy": "B_all",
+		"toolkit": "C_eq",
+		"legacy_name": "旧スクリプト 25本",
+		"installs": 25,
+		"task_cpu_legacy": 152.18,
+		"task_cpu_toolkit": 74.18,
+		"task_cpu_legacy_ci_low": 135.47,
+		"task_cpu_diff": -77.99,
+		"task_cpu_diff_ci": [
+			-97.91,
+			-63.11
+		],
+		"task_cpu_change": -0.51,
+		"task_cpu_change_ci": [
+			-0.58,
+			-0.45
+		],
+		"task_manager_legacy": 35.41,
+		"task_manager_toolkit": 21.23,
+		"task_manager_legacy_ci_low": 25.44,
+		"task_manager_diff": -14.18,
+		"task_manager_diff_ci": [
+			-23.21,
+			-6.92
+		],
+		"task_manager_change": -0.4,
+		"task_manager_change_ci": [
+			-0.6,
+			-0.21
+		],
+		"task_heap_legacy": 1.68,
+		"task_heap_toolkit": 0.94,
+		"task_heap_legacy_ci_low": 1.64,
+		"task_heap_diff": -0.74,
+		"task_heap_diff_ci": [
+			-0.74,
+			-0.74
+		],
+		"task_heap_change": -0.44,
+		"task_heap_change_ci": [
+			-0.45,
+			-0.44
+		],
+		"all_cpu_legacy": 459.26,
+		"all_cpu_toolkit": 513.95,
+		"all_cpu_legacy_ci_low": 430.5,
+		"all_cpu_diff": 54.69,
+		"all_cpu_diff_ci": [
+			23.01,
+			95.48
+		],
+		"all_cpu_change": 0.12,
+		"all_cpu_change_ci": [
+			0.05,
+			0.22
+		],
+		"all_manager_legacy": 162.59,
+		"all_manager_toolkit": 203.29,
+		"all_manager_legacy_ci_low": 138.53,
+		"all_manager_diff": 40.7,
+		"all_manager_diff_ci": [
+			15.92,
+			70.11
+		],
+		"all_manager_change": 0.25,
+		"all_manager_change_ci": [
+			0.09,
+			0.47
+		],
+		"task_ran": 17
+	}
+]

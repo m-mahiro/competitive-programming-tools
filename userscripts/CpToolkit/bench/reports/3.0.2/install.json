@@ -1,0 +1,77 @@
+[
+	{
+		"cond": "B_own",
+		"cond_name": "旧 nsubaru 版 8本",
+		"installs": 8,
+		"requires": 2,
+		"require_urls": [
+			"https://unpkg.com/turndown/dist/turndown.js",
+			"https://unpkg.com/turndown-plugin-gfm/dist/turndown-plugin-gfm.js"
+		]
+	},
+	{
+		"cond": "C_own",
+		"cond_name": "CP Toolkit(旧8本と同じ機能)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	},
+	{
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"installs": 25,
+		"requires": 5,
+		"require_urls": [
+			"https://unpkg.com/turndown/dist/turndown.js",
+			"https://unpkg.com/turndown-plugin-gfm/dist/turndown-plugin-gfm.js",
+			"https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/katex.min.js",
+			"https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/contrib/auto-render.min.js",
+			"https://cdn.jsdelivr.net/npm/timeago@1.6.7/jquery.timeago.min.js"
+		]
+	},
+	{
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	},
+	{
+		"cond": "C_default",
+		"cond_name": "CP Toolkit(既定の設定)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	},
+	{
+		"cond": "B_1",
+		"cond_name": "旧スクリプト 1本(ProblemCopier)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	},
+	{
+		"cond": "C_1",
+		"cond_name": "CP Toolkit(旧1本と同じ機能)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	},
+	{
+		"cond": "B_17",
+		"cond_name": "旧スクリプト 17本(問題文のページに当てはまるもの)",
+		"installs": 17,
+		"requires": 2,
+		"require_urls": [
+			"https://unpkg.com/turndown/dist/turndown.js",
+			"https://unpkg.com/turndown-plugin-gfm/dist/turndown-plugin-gfm.js"
+		]
+	},
+	{
+		"cond": "C_17",
+		"cond_name": "CP Toolkit(旧17本と同じ機能)",
+		"installs": 1,
+		"requires": 0,
+		"require_urls": []
+	}
+]

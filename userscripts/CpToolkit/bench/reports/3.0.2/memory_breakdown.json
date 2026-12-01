@@ -5,7 +5,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "Tampermonkey 自身(増えた分)",
-		"kb": 548.5
+		"kb": 494.8
 	},
 	{
 		"page": "task",
@@ -13,7 +13,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "AtCoderEasyTestForJava",
-		"kb": 102.7
+		"kb": 105.2
 	},
 	{
 		"page": "task",
@@ -21,7 +21,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "JavaCodeSubmitter",
-		"kb": 22.8
+		"kb": 19.7
 	},
 	{
 		"page": "task",
@@ -29,7 +29,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "ProblemCopier",
-		"kb": 22.1
+		"kb": 22.3
 	},
 	{
 		"page": "task",
@@ -37,7 +37,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "AtCoderCustomDefaultSubmissions",
-		"kb": 16.7
+		"kb": 17.1
 	},
 	{
 		"page": "task",
@@ -45,7 +45,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "AtCoderHighlighter",
-		"kb": 52.5
+		"kb": 54
 	},
 	{
 		"page": "task",
@@ -53,7 +53,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "AtCoderListingTasks",
-		"kb": 46.5
+		"kb": 46.1
 	},
 	{
 		"page": "task",
@@ -61,71 +61,7 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "AtCoderMarkdownCopier",
-		"kb": 34.1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "EfficientLayout",
-		"kb": 3.8
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "GoogleCalender",
-		"kb": 2.1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "LanguageButtons",
-		"kb": 11
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "QuestionCopier",
-		"kb": 1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "RedirectRecentABC",
-		"kb": 1.2
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "SubmissionTimer",
-		"kb": 2.5
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "VirtualTimer",
-		"kb": 14.1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "B_all",
-		"cond_name": "旧スクリプト 25本",
-		"part": "AtCoderWidenContainer",
-		"kb": 116.7
+		"kb": 41.6
 	},
 	{
 		"page": "task",
@@ -133,7 +69,79 @@
 		"cond": "B_all",
 		"cond_name": "旧スクリプト 25本",
 		"part": "EasyAccordion",
-		"kb": 2.2
+		"kb": 3.2
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "EfficientLayout",
+		"kb": 3.7
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "GoogleCalender",
+		"kb": 1
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "LanguageButtons",
+		"kb": 14.2
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "QuestionCopier",
+		"kb": 1.2
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "ResultNotifier",
+		"kb": 1
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "SubmissionTimer",
+		"kb": 3.5
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "VirtualTimer",
+		"kb": 14.4
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "AtCoderWidenContainer",
+		"kb": 118.9
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "B_all",
+		"cond_name": "旧スクリプト 25本",
+		"part": "RedirectRecentABC",
+		"kb": 1
 	},
 	{
 		"page": "task",
@@ -141,55 +149,7 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "Tampermonkey 自身(増えた分)",
-		"kb": 171.8
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "statement-highlight",
-		"kb": 27.2
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "トップレベル",
-		"kb": 416
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "共通部分(domain)",
-		"kb": 19.7
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "共通部分(application)",
-		"kb": 44.7
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "共通部分(app)",
-		"kb": 16.2
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "共通部分(shared)",
-		"kb": 2.1
+		"kb": 129.2
 	},
 	{
 		"page": "task",
@@ -197,7 +157,55 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "easy-test",
-		"kb": 38.2
+		"kb": 37.3
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "statement-highlight",
+		"kb": 29.6
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "トップレベル",
+		"kb": 442.1
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "共通部分(domain)",
+		"kb": 19.4
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "共通部分(application)",
+		"kb": 47.7
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "keyboard-shortcuts",
+		"kb": 29.4
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "共通部分(app)",
+		"kb": 15.8
 	},
 	{
 		"page": "task",
@@ -205,15 +213,15 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "共通部分(adapters)",
-		"kb": 10.4
+		"kb": 12
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "settings-panel",
-		"kb": 1
+		"part": "submission-helper",
+		"kb": 2
 	},
 	{
 		"page": "task",
@@ -222,30 +230,6 @@
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "efficient-layout",
 		"kb": 2.1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "hover-menu",
-		"kb": 1
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "keyboard-shortcuts",
-		"kb": 26.6
-	},
-	{
-		"page": "task",
-		"page_name": "問題文",
-		"cond": "C_eq",
-		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "language-buttons",
-		"kb": 1.1
 	},
 	{
 		"page": "task",
@@ -261,7 +245,7 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "result-notifier",
-		"kb": 3
+		"kb": 5.2
 	},
 	{
 		"page": "task",
@@ -269,7 +253,7 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "statement-copy",
-		"kb": 13.4
+		"kb": 15.4
 	},
 	{
 		"page": "task",
@@ -277,7 +261,7 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "submission-shortcuts",
-		"kb": 7.5
+		"kb": 8.5
 	},
 	{
 		"page": "task",
@@ -285,14 +269,22 @@
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
 		"part": "task-dropdown",
-		"kb": 18.4
+		"kb": 20
 	},
 	{
 		"page": "task",
 		"page_name": "問題文",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "virtual-timer",
+		"part": "共通部分(shared)",
+		"kb": 4.1
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "settings-panel",
 		"kb": 1
 	},
 	{
@@ -300,7 +292,15 @@
 		"page_name": "問題文",
 		"cond": "C_eq",
 		"cond_name": "CP Toolkit(旧25本と同じ機能)",
-		"part": "submission-helper",
+		"part": "hover-menu",
 		"kb": 1
+	},
+	{
+		"page": "task",
+		"page_name": "問題文",
+		"cond": "C_eq",
+		"cond_name": "CP Toolkit(旧25本と同じ機能)",
+		"part": "language-buttons",
+		"kb": 2
 	}
 ]
