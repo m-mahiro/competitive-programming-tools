@@ -16,6 +16,8 @@
 |--------------------------------|----------|
 | 言語（例：c++、java、python3） | （空欄） |
 
+<p><img src="../images/paiza-language.png" alt="paiza の言語の設定"><br><sub>言語の欄に <code>python3</code> を指定した例。</sub></p>
+
 ## 動くページ
 
 - paiza

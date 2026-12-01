@@ -4,7 +4,7 @@
 
 > Overlay performance from rated contests on a user's rating graph.
 
-<p><img src="../images/rating-graph.png" alt="Performance on the rating graph"><br><sub>Performances of rated contests drawn on the rating graph.</sub></p>
+<p><img src="../images/rating-graph.png" alt="Performance on the rating graph"><br><sub>The red line is performance and the gray line is rating. “perf” in the box at the top is the performance of that contest.</sub></p>
 
 ## How it works
 

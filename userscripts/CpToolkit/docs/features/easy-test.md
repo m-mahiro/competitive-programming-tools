@@ -33,7 +33,7 @@
 - 最後に実行したコードを1問につき1件、既定で直近10問分保存します。「Restore Last Code」でその問題のコードを復元できます。
 - <kbd>Ctrl</kbd>+<kbd>Enter</kbd> でテスト後に提出し、<kbd>Alt</kbd>+<kbd>Enter</kbd> で全サンプルを実行します。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd> で画面下部のパネルを開閉します。キーは[ショートカットキー](keyboard-shortcuts.md)の詳細設定で変えられます。
 
-<p><img src="../images/easy-test-panel.png" alt="サンプルごとの結果"><br><sub>画面下部のパネル。入出力例ごとの結果をタブで切り替えて確かめられます。</sub></p>
+<p><img src="../images/easy-test-panel.png" alt="サンプルごとの結果"><br><sub>画面下部のパネル。上のタブで入出力例を切り替えます。期待する出力、標準入力、終了コード、実行時間、メモリ、標準出力を確かめられます。</sub></p>
 
 ## 詳細設定
 

@@ -33,7 +33,7 @@ Easy Test+ is based on [AtCoder Easy Test v2](https://greasyfork.org/scripts/433
 - Easy Test+ keeps the last code you ran for each task, up to 10 tasks by default. Choose “Restore Last Code” to restore it for the current task.
 - Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to test and submit, <kbd>Alt</kbd>+<kbd>Enter</kbd> to test all samples, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd> to toggle the bottom panel. You can change the keys in the detailed settings of [Keyboard shortcuts](keyboard-shortcuts.en.md).
 
-<p><img src="../images/easy-test-panel.png" alt="Result for each sample"><br><sub>The bottom panel. Switch tabs to see the result of each sample.</sub></p>
+<p><img src="../images/easy-test-panel.png" alt="Result for each sample"><br><sub>The bottom panel. Switch samples with the tabs at the top. It shows the expected output, standard input, exit code, time, memory and standard output.</sub></p>
 
 ## Detailed settings
 

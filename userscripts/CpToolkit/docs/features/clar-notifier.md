@@ -19,6 +19,8 @@
 | AtCoder を操作していないときはデスクトップ通知も出す | ON               |
 | 画面内の通知                                         | 共通の設定に従う |
 
+<p><img src="../images/clar-notifier.png" alt="Clar の通知の詳細設定"><br><sub>Clar の通知の「詳細設定」を開いた画面。</sub></p>
+
 ## 動くページ
 
 - コンテストのページ

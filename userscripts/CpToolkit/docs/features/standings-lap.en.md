@@ -4,6 +4,8 @@
 
 > Show the time since the previous AC next to each solve time in the standings.
 
+<p><img src="../images/standings-lap.png" alt="Lap times in standings"><br><sub>The score and task columns of the standings. The time in parentheses beside each solve time is the time since the previous AC.</sub></p>
+
 ## How it works
 
 - For each participant, solved tasks are ordered by time and the time since the previous AC is shown as "48:33 (12:05)". The first one counts from the start.

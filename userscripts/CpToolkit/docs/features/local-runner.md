@@ -20,6 +20,8 @@ Easy Test+ の実行は Local Runner 1.x でも使えます。提出補助の変
 |--------------|-------------------------|
 | 接続先の URL | `http://localhost:8080` |
 
+<p><img src="../images/local-runner.png" alt="接続先の URL の設定"><br><sub>設定画面の「詳細設定」にある、接続先の URL の欄。</sub></p>
+
 ## 自作のサーバーに必要な API
 
 - 詳細設定の URL へ、JSON の本文で `POST` します。応答も JSON で、HTTP のステータスは 200 番台で返します。

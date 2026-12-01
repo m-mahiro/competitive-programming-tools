@@ -17,9 +17,11 @@
 
 Choose "Open settings" in Tampermonkey or "CP Toolkit" in the AtCoder header. Toggle individual features or open their detailed settings. Settings are kept per site. Switch sites with the tabs at the top; each tab lists only the features and settings that work there. A few settings, such as the Local Runner URL, are shared by all sites. If a feature shows "Reload to apply", choose "Reload page" at the bottom.
 
+On the tab of the site you have open, the state of each feature is shown beside its switch: "Running" for a working feature, "Not on this page" for one that does not work there, and "Off" for one you turned off. It shows "Waiting" while waiting for the page to load, and "Failed to start" if the feature could not start.
+
 <p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit settings" width="640"><br><sub>The settings opened on an AtCoder task page. Switch the site to configure with the tabs at the top.</sub></p>
 
-Use "Back up settings to a file" at the bottom of the settings to save feature toggles and detailed settings to a file, and "Restore settings from a file" to load them again. The interface is available in Japanese and English.
+Use "Back up settings to a file" at the bottom of the settings to save feature toggles and detailed settings to a file, and "Restore settings from a file" to load them again. "Reset to defaults" asks for confirmation and then resets the settings of all sites. The interface is available in Japanese and English.
 
 For the notifications shown in a corner of the page, choose a position or turn them off under "Notifications" near the bottom of the settings. Each feature that notifies can override this in its options. Click or middle-click a notification to dismiss it. Errors are also reported this way, so with notifications off you will not see why a test or a submission did not start.
 

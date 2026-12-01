@@ -6,7 +6,7 @@
 
 **この機能は既定で OFF です。設定画面で有効にしてください。**
 
-<p><img src="../images/efficient-layout.png" alt="サンプルの横並び"><br><sub>入出力例を横に並べた例。</sub></p>
+<p><img src="../images/efficient-layout.png" alt="サンプルの横並び"><br><sub>入出力例を2組並べた例。1組の中では入力例の下に出力例が続き、次の組はその右に並びます。</sub></p>
 
 ## 使い方
 

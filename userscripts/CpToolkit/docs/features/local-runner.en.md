@@ -20,6 +20,8 @@ Open this feature’s “Detailed settings” in CP Toolkit.
 |------------|-------------------------|
 | Server URL | `http://localhost:8080` |
 
+<p><img src="../images/local-runner.png" alt="Server URL setting"><br><sub>The server URL field in the detailed settings.</sub></p>
+
 ## API required for your own server
 
 - Requests are `POST`ed to the URL in the detailed settings with a JSON body. Respond with JSON and an HTTP status in the 200s.

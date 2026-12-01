@@ -4,7 +4,7 @@
 
 > 数式の変数や数値にマウスカーソルを重ねると、同じ問題内の同じ変数・数値を強調します。
 
-<p><img src="../images/variable-hover.png" alt="ホバーした変数と数値の強調"><br><sub>変数にカーソルを重ねると、同じ問題内の同じ変数を強調します。</sub></p>
+<p><img src="../images/variable-hover.png" alt="ホバーした変数と数値の強調"><br><sub><code>N</code> にカーソルを重ねた例。同じ問題内の <code>N</code> の背景が黄色になります。</sub></p>
 
 ## 使い方
 

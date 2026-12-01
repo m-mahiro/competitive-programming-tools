@@ -16,6 +16,8 @@ Open this feature’s “Detailed settings” in CP Toolkit.
 |-----------------------------------------------------------|---------|
 | Content width (e.g. 75% or 1200px, blank for the default) | (empty) |
 
+<p><img src="../images/wide-layout.png" alt="Content width setting"><br><sub>The content width field set to <code>75%</code>.</sub></p>
+
 ## Pages
 
 - AtCoder pages other than the site root (/)

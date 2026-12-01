@@ -16,6 +16,8 @@ Open this feature’s “Detailed settings” in CP Toolkit.
 |------------------------------------|---------|
 | Language (e.g. c++, java, python3) | (empty) |
 
+<p><img src="../images/paiza-language.png" alt="paiza language setting"><br><sub>The language field set to <code>python3</code>.</sub></p>
+
 ## Pages
 
 - paiza

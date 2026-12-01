@@ -4,7 +4,7 @@
 
 > Hover over a variable or number in a formula to highlight matching occurrences in the same task.
 
-<p><img src="../images/variable-hover.png" alt="Highlight hovered variables and numbers"><br><sub>Hovering over a variable highlights the same variable in the task.</sub></p>
+<p><img src="../images/variable-hover.png" alt="Highlight hovered variables and numbers"><br><sub>Hovering over <code>N</code>. Every <code>N</code> in the same task gets a yellow background.</sub></p>
 
 ## How it works
 
