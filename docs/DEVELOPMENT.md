@@ -22,7 +22,7 @@ competitive-programming-tools/
 
 ## 方針
 
-- パッケージマネージャは Bun。配布物は CI と同じ版（`package.json` の `packageManager`）でビルドします。版が違うと出力が変わり、CI の配布物の検査が失敗します。CI の workflow は `bun-version` を省き、`setup-bun` が `packageManager` を読むので、版を上げるときは `packageManager` だけを変えます。`bun-version` を書き足して食い違わせると、`bun run check:docs` が見つけます。
+- パッケージマネージャは Bun。配布物は CI と同じ版（`package.json` の `packageManager`）でビルドします。版が違うと出力が変わり、CI の配布物の検査が失敗します。CI の workflow は `bun-version` を省き、`setup-bun` が `packageManager` を読むので、版を上げるときは `packageManager` だけを変えます。`bun run check:docs` は、固定版と一致するリテラル以外の `bun-version` と、別ファイルを参照する `bun-version-file` をエラーにします。
 - `@ts-nocheck` と `@ts-ignore` は使いません。
 - 型を消すだけで JS にならない構文(引数プロパティ、`enum`、`namespace`)は使いません。`tsconfig.base.json` の `erasableSyntaxOnly` で検査します。
 - 共通の設定は `tsconfig.base.json` に置きます。

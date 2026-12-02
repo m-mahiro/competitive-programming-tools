@@ -48,7 +48,7 @@ const SELF_URL_PREFIXES = [
 	"https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/",
 ];
 
-type Problem = {file: string; line: number; message: string; warning: boolean};
+type Problem = {file: string; line?: number; message: string; warning: boolean};
 
 function collectDocuments(root: string): string[] {
 	const files: string[] = [];
@@ -233,68 +233,50 @@ function checkDocument(
 	});
 }
 
-/**
- * workflow の `oven-sh/setup-bun` が入れる Bun のバージョンが、package.json の packageManager（`bun@x.y.z`）と同じかを確かめる。
- * `bun-version` を省くと、setup-bun は packageManager を読む。省いたのに packageManager が無いと、最新の Bun が入る。
- */
+type WorkflowStep = {uses?: string; with?: Record<string, unknown>};
+type Workflow = {jobs?: Record<string, {steps?: WorkflowStep[]}>};
+
+/** setup-bun が packageManager の固定版を使うことを、ジョブのステップごとに確かめる。 */
 function checkBunVersion(root: string, problems: Problem[]): void {
-	const packagePath = join(root, "package.json");
 	const workflowDirectory = join(root, ".github", "workflows");
-	if (!existsSync(packagePath) || !existsSync(workflowDirectory)) return;
+	if (!existsSync(workflowDirectory)) return;
+	const packagePath = join(root, "package.json");
 	let pinned: string | undefined;
-	try {
-		const parsed: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
-		pinned = /^bun@(.+)$/.exec((parsed as {packageManager?: string}).packageManager ?? "")?.[1];
-	} catch {
-		return;
+	if (existsSync(packagePath)) {
+		try {
+			const pkg = JSON.parse(readFileSync(packagePath, "utf8")) as {packageManager?: string};
+			pinned = /^bun@(\d+\.\d+\.\d+(?:-[\w.-]+)?)$/.exec(pkg.packageManager ?? "")?.[1];
+		} catch {
+			// setup-bun を使うステップで、固定版を読み取れなかったことを報告する。
+		}
 	}
 	for (const name of readdirSync(workflowDirectory).sort()) {
 		if (!/\.ya?ml$/.test(name)) continue;
 		const file = `.github/workflows/${name}`;
-		const lines = readFileSync(join(workflowDirectory, name), "utf8").split("\n");
-		lines.forEach((line, index) => {
-			if (!/^\s*(?:-\s+)?uses:\s*oven-sh\/setup-bun@/.test(line)) return;
-			// このステップに含まれる行は、`uses:` と同じ桁か、それより深い桁にある。
-			const column = line.indexOf("uses:");
-			let version: string | undefined;
-			let versionLine = index;
-			let hasVersionFile = false;
-			for (let next = index + 1; next < lines.length; next++) {
-				const body = lines[next] ?? "";
-				if (body.trim() === "") continue;
-				if (body.length - body.trimStart().length < column) break;
-				const found = /^\s*bun-version:\s*["']?([\w.-]+)["']?\s*(?:#.*)?$/.exec(body)?.[1];
-				if (found !== undefined) {
-					version = found;
-					versionLine = next;
+		let workflow: Workflow | null;
+		try {
+			workflow = Bun.YAML.parse(readFileSync(join(workflowDirectory, name), "utf8")) as Workflow | null;
+		} catch (error) {
+			problems.push({file, message: `YAML を読み取れない。 ${error}`, warning: false});
+			continue;
+		}
+		for (const [jobName, job] of Object.entries(workflow?.jobs ?? {})) {
+			for (const [index, step] of (job.steps ?? []).entries()) {
+				if (!step.uses?.startsWith("oven-sh/setup-bun@")) continue;
+				const inputs = step.with ?? {};
+				let message: string;
+				if (pinned === undefined) {
+					message = "package.json の packageManager に Bun の固定版（bun@x.y.z）が必要。";
+				} else if ("bun-version-file" in inputs) {
+					message = "bun-version-file では固定版との一致を確認できない。指定を省いて packageManager を使う。";
+				} else if ("bun-version" in inputs && inputs["bun-version"] !== pinned) {
+					message = `bun-version（${String(inputs["bun-version"])}）は固定値 ${pinned} に合わせるか、省いて packageManager を使う。`;
+				} else {
+					continue;
 				}
-				if (/^\s*bun-version-file:/.test(body)) hasVersionFile = true;
+				problems.push({file, message: `${jobName} のステップ ${index + 1}: ${message}`, warning: false});
 			}
-			if (version === undefined) {
-				if (!hasVersionFile && pinned === undefined) {
-					problems.push({
-						file,
-						line: index + 1,
-						message: "`bun-version` が無く、package.json にも `packageManager`（`bun@<バージョン>`）が無い。最新の Bun が入る。",
-						warning: false,
-					});
-				}
-			} else if (pinned === undefined) {
-				problems.push({
-					file,
-					line: versionLine + 1,
-					message: "`bun-version` があるのに、package.json に `packageManager`（`bun@<バージョン>`）が無い。",
-					warning: true,
-				});
-			} else if (version !== pinned) {
-				problems.push({
-					file,
-					line: versionLine + 1,
-					message: `bun-version ${version} が、package.json の packageManager（bun@${pinned}）と違う。`,
-					warning: false,
-				});
-			}
-		});
+		}
 	}
 }
 
@@ -313,7 +295,7 @@ for (const file of documents) checkDocument(root, file, maxAgentsLines, workspac
 checkBunVersion(root, problems);
 
 for (const problem of problems) {
-	console.log(`${problem.warning ? "警告" : "エラー"}  ${problem.file}:${problem.line}  ${problem.message}`);
+	console.log(`${problem.warning ? "警告" : "エラー"}  ${problem.file}${problem.line === undefined ? "" : `:${problem.line}`}  ${problem.message}`);
 }
 const errors = problems.filter((problem) => !problem.warning).length;
 console.log(`${documents.length} 件の文書を検査した。エラー ${errors} 件、警告 ${problems.length - errors} 件。`);
