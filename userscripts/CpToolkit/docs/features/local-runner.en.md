@@ -14,8 +14,6 @@ Easy Test+ works with Local Runner 1.x. Transforming submissions and fetching he
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting    | Default                 |
 |------------|-------------------------|
 | Server URL | `http://localhost:8080` |

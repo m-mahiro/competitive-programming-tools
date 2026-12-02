@@ -14,8 +14,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                                  | Default |
 |--------------------------------------------------------------------------|---------|
 | Default view                                                             | recent  |

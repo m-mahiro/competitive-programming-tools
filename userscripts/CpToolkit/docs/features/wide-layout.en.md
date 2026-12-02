@@ -14,8 +14,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                   | Default |
 |-----------------------------------------------------------|---------|
 | Content width (e.g. 75% or 1200px, blank for the default) | (empty) |

@@ -256,13 +256,7 @@ setlib C:\path\to\library\src
 
 手元の実行(`test`、`localtest`、`run`)では既定でデバッグを有効にし、`--debug=false` で無効にできます。提出物(`submit`、`tomain`、`toclip`)と `crosscheck` で比較する両方の解答では、常に無効にします。
 
-| 言語   | デバッグが有効なとき                                      | 無効なとき、提出物            |
-|--------|-----------------------------------------------------------|-------------------------------|
-| Java   | 設定の `debugFlag` に書いた名前の変数を `true` にします。 | その変数を `false` にします。 |
-| C++、C | `-DLOCAL` を付けてコンパイルします。                      | `-DLOCAL` を付けません。      |
-| Python | 設定の `debugFlag` に書いた名前の変数を `True` にします。 | その変数を `False` にします。 |
-
-`debugFlag` を書かなければ、デバッグ用変数の値は書き換えません。`languages.java` や `languages.cpython` などの `debugFlag` に変数の名前(例: `"DEBUG"`)を書くと、デバッグの有無に合わせて値を書き換えます。Go と Rust も同じです。Kotlin と C# はソースを書き換えられないので、`debugArgs` でコンパイル時に切り替えてください。対応する言語と書き換える宣言は[設定](docs/SETTINGS.md)にあります。
+C・C++ の既定設定では、デバッグ時に `-DLOCAL` を付けてコンパイルします。ソース内のデバッグ用変数は既定では書き換えません。切り替えるには、言語に応じて `debugFlag`（例：`"DEBUG"`）またはコンパイル引数 `debugArgs` を設定します。対応する宣言や指定例は、設定リファレンスの [Java](docs/SETTINGS.md#languagesjava) と [Java 以外の言語](docs/SETTINGS.md#java-以外の言語)を参照してください。
 
 デバッグ出力を標準エラー出力に出しておけば、判定に影響しません。
 

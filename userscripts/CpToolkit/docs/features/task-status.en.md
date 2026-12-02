@@ -16,8 +16,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                | Default   |
 |--------------------------------------------------------|-----------|
 | Color for tasks with an AC or a positive score         | `#c3e6cb` |

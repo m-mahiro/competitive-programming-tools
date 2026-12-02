@@ -17,9 +17,9 @@ Versions up to 3.0.2 carry a source for their history. All dates are in Japan St
 
 2026-12-02
 
-- “Side-by-side samples” and “Copy as string” are now on by default. Settings you chose in the settings screen are unchanged. If you had not chosen either way, the feature turns on after the update. Turn it off in the settings screen if you do not want it.
-- The notice that appears when a change needs a page reload has moved from the top of the settings screen to next to the “Reload page” button, which stays fixed at the bottom. You can notice it even after changing an option far down the list.
-- The version shown at the bottom of the settings screen now opens that version’s entry in the changelog. When a newer version is available, a “What’s new” link next to “Update to” opens that version’s entry, so you can check the changes before updating.
+- “Side-by-side samples” and “Copy as string” now turn on by default if you have not set a preference for that feature.
+- When a change requires a reload, a notice appears next to the “Reload page” button at the bottom of the settings.
+- Choose “Open the changelog” to see the changes in your installed version. When an update is available, choose “What's new” to see the changes in the new version.
 - Added this English changelog.
 
 ### 3.2.0

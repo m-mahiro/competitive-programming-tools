@@ -38,7 +38,7 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit. Keys are set per site, and only the actions that work on that site are shown, grouped by the pages they work on.
+Keys are set per site, and only the actions that work on that site are shown, grouped by the pages they work on.
 
 Choose “Find by shortcut” at the top right of the list and press keys to show only the actions that use them. Actions that combine modifiers with a number or letter are found by the modifiers alone or by the whole combination. “Remove” clears the search.
 

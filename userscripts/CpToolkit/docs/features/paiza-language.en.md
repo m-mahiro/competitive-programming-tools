@@ -10,8 +10,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                            | Default |
 |------------------------------------|---------|
 | Language (e.g. c++, java, python3) | (empty) |

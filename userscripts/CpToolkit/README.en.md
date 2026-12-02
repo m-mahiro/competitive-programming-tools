@@ -15,19 +15,19 @@
 
 ## 2. Usage
 
-Choose "Open settings" in Tampermonkey or "CP Toolkit" in the AtCoder header. Toggle individual features or open their detailed settings. Settings are kept per site. Switch sites with the tabs at the top; each tab lists only the features and settings that work there. A few settings, such as the Local Runner URL, are shared by all sites. If a feature shows "Reload to apply", choose "Reload page" at the bottom.
+Choose “Open settings” in Tampermonkey or “CP Toolkit” in the AtCoder header. Select a site in the tabs at the top, then toggle a feature or open its “Options”. Some settings, including the Local Runner URL, apply to all sites.
 
-On the tab of the site you have open, the state of each feature is shown beside its switch: "Running" for a working feature, "Not on this page" for one that does not work there, and "Off" for one you turned off. It shows "Waiting" while waiting for the page to load, and "Failed to start" if the feature could not start.
+On the current site’s tab, each switch shows the feature’s status. “Not on this page” means the feature works on other pages. “Waiting” means the page is still loading. “Failed to start” means the feature could not start. If you see “Reload to apply”, choose “Reload page” at the bottom.
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit settings" width="640"><br><sub>The settings opened on an AtCoder task page. Switch the site to configure with the tabs at the top.</sub></p>
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit settings" width="640"><br><sub>The settings opened on an AtCoder task page.</sub></p>
 
-Use "Back up settings to a file" at the bottom of the settings to save feature toggles and detailed settings to a file, and "Restore settings from a file" to load them again. "Reset to defaults" asks for confirmation and then resets the settings of all sites. The interface is available in Japanese and English.
+Use “Back up settings to a file” to save feature switches and options, and “Restore settings from a file” to load them. Confirming “Reset to defaults” resets all sites. The settings are available in Japanese and English.
 
-For the notifications shown in a corner of the page, choose a position or turn them off under "Notifications" near the bottom of the settings. Each feature that notifies can override this in its options. Click or middle-click a notification to dismiss it. Errors are also reported this way, so with notifications off you will not see why a test or a submission did not start.
+Choose the position of on-page notifications under “Notifications”, or override it in a feature’s options. Click or middle-click a notification to dismiss it. Hiding notifications also hides errors that explain why a test or submission did not start.
 
 <p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="Settings backup" width="640"><br><sub>Below the feature list: the notification position, and buttons to back up, restore and reset the settings.</sub></p>
 
-When a newer version exists, a notice appears once in the corner of the page, and an "Update to" link appears at the bottom right of the settings. Clicking the title of the notice, or the link, opens the update page of Tampermonkey. "Check for updates" in the settings checks right away.
+Choose “Open the changelog” at the bottom of the settings to read the changes in your installed version. Choose “Check for updates” to check immediately. When an update is available, a notification appears once. Choose “What's new” to read the changes or “Update to” to open the Tampermonkey update screen. Clicking the notification title also opens the update screen.
 
 ## 3. Supported sites
 

@@ -12,8 +12,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                   | Default                |
 |-----------------------------------------------------------|------------------------|
 | Use desktop notifications while you are away from AtCoder | On                     |

@@ -32,8 +32,6 @@ For library setup, supported imports, and **the limits on `import static` during
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                               | Default                |
 |-------------------------------------------------------|------------------------|
 | Debug variable to set to false without Local Runner   | (empty)                |

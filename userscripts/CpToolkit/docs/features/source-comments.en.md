@@ -24,8 +24,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                   | Default                |
 |-----------------------------------------------------------|------------------------|
 | Default comment style                                     | Single-line comments   |

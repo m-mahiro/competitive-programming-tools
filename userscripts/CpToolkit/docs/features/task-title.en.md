@@ -12,8 +12,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                        | Default                                        |
 |------------------------------------------------|------------------------------------------------|
 | Contests (comma-separated contest ID prefixes) | `abc, arc, agc, adt, awc, ahc, past, joi, jag` |

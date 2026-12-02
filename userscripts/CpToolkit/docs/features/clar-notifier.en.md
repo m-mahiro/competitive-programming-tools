@@ -6,13 +6,10 @@
 
 ## How it works
 
-- Notifies you on screen when the organizers post an answer or a correction (clarification) during a contest.
-- While you are not looking at AtCoder, a desktop notification is also shown.
-- Checks once a minute during a contest, but not in the first 5 minutes.
+- Checks once a minute starting five minutes into the contest.
+- By default, you also receive a desktop notification while you are away from AtCoder.
 
 ## Detailed settings
-
-Open this feature’s “Detailed settings” in CP Toolkit.
 
 | Setting                                                   | Default                |
 |-----------------------------------------------------------|------------------------|

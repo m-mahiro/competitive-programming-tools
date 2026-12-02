@@ -16,8 +16,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                   | Default |
 |-------------------------------------------|---------|
 | Language (empty for all)                  | (empty) |
