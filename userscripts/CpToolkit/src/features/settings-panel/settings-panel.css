@@ -245,6 +245,29 @@ dialog {
 	font-size: 12px;
 }
 
-.footer-version a {
-	font-weight: bold;
+/* リンクも、ほかのボタンと同じ見た目にして、押せることが分かるようにする */
+.button-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 6px 16px;
+	box-sizing: border-box;
+	border: 1px solid var(--cp-border);
+	border-radius: 6px;
+	background: var(--cp-surface-muted);
+	color: var(--cp-text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button-link:hover {
+	border-color: var(--cp-text-muted);
+}
+
+/* 更新するボタンは、ほかより目立たせる */
+.button-link.primary {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+	font-weight: 600;
 }

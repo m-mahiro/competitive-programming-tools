@@ -1601,6 +1601,10 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		return null;
 	}
 
+	function changelogAnchor(version) {
+		return version.replaceAll(".", "");
+	}
+
 	function httpsHostOf(url) {
 		return /^https:\/\/([^/:?#@]+)(?=[/:?#]|$)/i.exec(url)?.[1]?.toLowerCase() ?? null;
 	}
@@ -4019,8 +4023,31 @@ dialog {
 	font-size: 12px;
 }
 
-.footer-version a {
-	font-weight: bold;
+/* リンクも、ほかのボタンと同じ見た目にして、押せることが分かるようにする */
+.button-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 6px 16px;
+	box-sizing: border-box;
+	border: 1px solid var(--cp-border);
+	border-radius: 6px;
+	background: var(--cp-surface-muted);
+	color: var(--cp-text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button-link:hover {
+	border-color: var(--cp-text-muted);
+}
+
+/* 更新するボタンは、ほかより目立たせる */
+.button-link.primary {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+	font-weight: 600;
 }
 `;
 
@@ -4306,19 +4333,30 @@ dialog {
 	// CpToolkit/src/features/settings-panel/version-status.ts
 	function createVersionStatus(updates, translate) {
 		const element = h("span", {className: "footer-version"});
+		const changelogLink = (version, className) =>
+			h("a", {
+				className: `button-link ${className}`,
+				href: `${translate("update.changelogUrl")}#${changelogAnchor(version)}`,
+				target: "_blank",
+				rel: "noopener",
+				textContent: translate(className === "changes-link" ? "update.changes" : "update.changelog"),
+			});
 		const render = (status, checked) => {
-			const parts = [`v${status.current}`];
+			const parts = [h("span", {className: "version-text", textContent: `v${status.current}`})];
 			if (status.latest !== null && status.downloadUrl !== null) {
 				parts.push(
 					h("a", {
+						className: "button-link primary",
 						href: status.downloadUrl,
 						target: "_blank",
 						rel: "noopener",
 						textContent: `${translate("update.install")} v${status.latest}`,
 					}),
+					changelogLink(status.latest, "changes-link"),
 				);
-			} else if (checked) {
-				parts.push(h("span", {textContent: translate("update.upToDate")}));
+			} else {
+				parts.push(changelogLink(status.current, "changelog-link"));
+				if (checked) parts.push(h("span", {textContent: translate("update.upToDate")}));
 			}
 			if (status.supported) {
 				const button = h("button", {type: "button", textContent: translate("update.check")});
@@ -4829,6 +4867,10 @@ a:focus > .cp-settings-entry {
 		"update.install": "Update to",
 		"update.upToDate": "Up to date",
 		"update.notice": "A new version is available. Click the link above to open the update page.",
+		"update.changes": "What's new",
+		"update.changelog": "Open the changelog",
+		"update.changelogUrl":
+			"https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.en.md",
 		"status.disabled": "Off",
 		"status.outOfScope": "Not on this page",
 		"status.pending": "Waiting",
@@ -5157,6 +5199,10 @@ a:focus > .cp-settings-entry {
 		"update.install": "更新する",
 		"update.upToDate": "最新です",
 		"update.notice": "新しいバージョンがあります。上のリンクを押すと、更新の画面が開きます。",
+		"update.changes": "変更内容",
+		"update.changelog": "変更履歴を開く",
+		"update.changelogUrl":
+			"https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.md",
 		"status.disabled": "無効",
 		"status.outOfScope": "このページは対象外",
 		"status.pending": "待機中",

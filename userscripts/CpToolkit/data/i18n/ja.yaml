@@ -29,6 +29,9 @@ update.check: 更新を確認
 update.install: 更新する
 update.upToDate: 最新です
 update.notice: 新しいバージョンがあります。上のリンクを押すと、更新の画面が開きます。
+update.changes: 変更内容
+update.changelog: 変更履歴を開く
+update.changelogUrl: https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.md
 
 status.disabled: 無効
 status.outOfScope: このページは対象外

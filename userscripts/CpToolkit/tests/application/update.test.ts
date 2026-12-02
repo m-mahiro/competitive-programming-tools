@@ -1,6 +1,6 @@
 import {describe, expect, test} from "bun:test";
 import type {HttpResponse} from "@application/ports/services";
-import {httpsHostOf, isNewerVersion, readMetadataValue} from "@domain/update/version";
+import {changelogAnchor, httpsHostOf, isNewerVersion, readMetadataValue} from "@domain/update/version";
 import {createFakeUpdates, FakeHttpClient, MemoryStore} from "../support/fakes";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -21,6 +21,11 @@ describe("バージョンとヘッダー", () => {
 		expect(isNewerVersion("2.1", "2.0.5")).toBe(true);
 		expect(isNewerVersion("", "2.0.0")).toBe(false);
 		expect(isNewerVersion("3.0.0-beta", "2.0.0")).toBe(false);
+	});
+
+	test("変更履歴の見出しの anchor は、版から . を除いた形にする", () => {
+		expect(changelogAnchor("3.3.0")).toBe("330");
+		expect(changelogAnchor("1.0.38")).toBe("1038");
 	});
 
 	test("ヘッダーから項目の値を読む", () => {

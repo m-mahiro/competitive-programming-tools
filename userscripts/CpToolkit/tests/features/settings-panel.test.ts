@@ -99,11 +99,11 @@ describe("設定画面", () => {
 		expect(query(root, "h3").textContent).toBe(translate("category.layout"));
 		expect(query(root, ".feature-title").textContent).toBe(translate("wideLayout.title"));
 		expect(query(root, ".status").textContent).toBe(translate("status.running"));
-		expect(query(root, ".footer-version").textContent).toBe("v1.2.3");
+		expect(query(root, ".footer-version .version-text").textContent).toBe("v1.2.3");
 		expect(query<HTMLDialogElement>(root, "dialog").open).toBe(true);
 	});
 
-	test("新しいバージョンがあれば入手先へのリンクを出し、確認のボタンで確かめ直す", async () => {
+	test("今の版は変更履歴へのリンクにし、新しいバージョンがあれば入手先と変更内容へのリンクを出して、確認のボタンで確かめ直す", async () => {
 		let latest = "1.2.3";
 		const http = new FakeHttpClient(() => ({status: 200, text: `// @version ${latest}\n`}));
 		const updates = createFakeUpdates({
@@ -126,7 +126,11 @@ describe("設定画面", () => {
 
 		// 開いただけでは通信しない
 		expect(http.requests).toEqual([]);
-		expect(root.querySelector(".footer-version a")).toBeNull();
+		expect(query(root, ".footer-version .version-text").textContent).toBe("v1.2.3");
+		const versionLink = query<HTMLAnchorElement>(root, ".footer-version .changelog-link");
+		expect(versionLink.textContent).toBe(translate("update.changelog"));
+		expect(versionLink.href).toBe(`${translate("update.changelogUrl")}#123`);
+		expect(root.querySelectorAll(".footer-version a")).toHaveLength(1);
 		const check = (): HTMLButtonElement => query<HTMLButtonElement>(root, ".footer-version button");
 		expect(check().textContent).toBe(translate("update.check"));
 
@@ -139,10 +143,14 @@ describe("設定画面", () => {
 		check().click();
 		await Promise.resolve();
 		await Promise.resolve();
-		const link = query<HTMLAnchorElement>(root, ".footer-version a");
+		const link = query<HTMLAnchorElement>(root, `.footer-version a[href="https://updates.example/tool.user.js"]`);
 		expect(link.textContent).toBe(`${translate("update.install")} v1.3.0`);
-		expect(link.href).toBe("https://updates.example/tool.user.js");
 		expect(link.target).toBe("_blank");
+		expect(root.querySelector(".footer-version .changelog-link")).toBeNull();
+		const changes = query<HTMLAnchorElement>(root, ".footer-version .changes-link");
+		expect(changes.textContent).toBe(translate("update.changes"));
+		expect(changes.href).toBe(`${translate("update.changelogUrl")}#130`);
+		expect(changes.target).toBe("_blank");
 	});
 
 	test("画面を作った後にページの言語が決まっても、開いた時点の言語で表示する", async () => {

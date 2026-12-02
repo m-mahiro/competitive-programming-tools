@@ -28,6 +28,9 @@ update.check: Check for updates
 update.install: Update to
 update.upToDate: Up to date
 update.notice: A new version is available. Click the link above to open the update page.
+update.changes: What's new
+update.changelog: Open the changelog
+update.changelogUrl: https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.en.md
 
 status.disabled: "Off"
 status.outOfScope: Not on this page
