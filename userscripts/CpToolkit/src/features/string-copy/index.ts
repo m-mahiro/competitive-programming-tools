@@ -28,7 +28,7 @@ export const stringCopy = defineFeature({
 	title: "stringCopy.title",
 	description: "stringCopy.description",
 	category: "category.statement",
-	defaultEnabled: false,
+	defaultEnabled: true,
 	routes: ["atcoder:task"],
 	phase: "ready",
 	options: {

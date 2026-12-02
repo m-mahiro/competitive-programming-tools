@@ -2,7 +2,7 @@
 // @name           CP Toolkit
 // @name:en        CP Toolkit
 // @namespace      https://github.com/nsubaru11/atcoder-java-tools/tree/main/userscripts
-// @version        3.2.0
+// @version        3.3.0
 // @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
 // @description:en 32 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
 // @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
@@ -3778,16 +3778,14 @@ button {
 	padding: 6px 16px;
 }
 
-.notice {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 16px;
-	padding: 8px 12px;
+/* 足元の再読み込みボタンの横に出す。[hidden] が display に負けないよう、表示するときだけ指定する */
+.notice:not([hidden]) {
+	display: inline-block;
+	padding: 6px 12px;
 	border-radius: 8px;
 	background: var(--cp-notice-surface);
 	color: var(--cp-notice-text);
+	font-size: 13px;
 }
 
 .site-tabs {
@@ -4362,12 +4360,12 @@ dialog {
 		let selectedSite = tabSites.find(({id}) => id === currentSite)?.id ?? tabSites[0]?.id ?? null;
 		const tabs = h("div", {className: "site-tabs", role: "tablist", hidden: tabSites.length === 0});
 		tabs.setAttribute("aria-label", translate("settings.sites"));
-		const notice = h(
-			"div",
-			{className: "notice", hidden: true},
-			h("span", {textContent: translate("settings.reloadNotice")}),
-			h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
-		);
+		const notice = h("span", {
+			className: "notice",
+			role: "status",
+			textContent: translate("settings.reloadNotice"),
+			hidden: true,
+		});
 		const importError = h("p", {className: "error", textContent: translate("settings.importFailed"), hidden: true});
 		const content = h("div");
 		let rows = [];
@@ -4476,6 +4474,7 @@ dialog {
 		const backup = createBackupSection();
 		const createFooter = () => [
 			h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
+			notice,
 			createVersionStatus(updates, translate),
 		];
 		const createPanelModal = () => {
@@ -4486,7 +4485,7 @@ dialog {
 ${settings_panel_default}
 ${shortcut_list_default}`,
 			});
-			created.body.append(tabs, notice, content);
+			created.body.append(tabs, content);
 			created.footer.append(...createFooter());
 			settings.subscribe(refresh);
 			runtime.subscribe(refresh);
@@ -11413,7 +11412,7 @@ pre code {tab-size: 4;}`;
 		title: "efficientLayout.title",
 		description: "efficientLayout.description",
 		category: "category.statement",
-		defaultEnabled: false,
+		defaultEnabled: true,
 		routes: ["atcoder:task", "atcoder:tasksPrint"],
 		phase: "ready",
 		options: {
@@ -13784,7 +13783,7 @@ ${statement_highlight_default}`);
 		title: "stringCopy.title",
 		description: "stringCopy.description",
 		category: "category.statement",
-		defaultEnabled: false,
+		defaultEnabled: true,
 		routes: ["atcoder:task"],
 		phase: "ready",
 		options: {

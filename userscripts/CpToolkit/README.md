@@ -93,7 +93,7 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.md"><strong>サンプルの横並び</strong></a> <sub>既定で OFF</sub>&emsp;</td>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.md"><strong>サンプルの横並び</strong></a>&emsp;</td>
 <td>入出力例を横に並べ、幅は内容に合わせて自動で決めます。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
@@ -109,7 +109,7 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 <td>問題文や制約などを項目ごとに、またはまとめてコピーできます。</td>
 </tr>
 <tr>
-<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/string-copy.md"><strong>文字列形式でコピー</strong></a> <sub>既定で OFF</sub>&emsp;</td>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/string-copy.md"><strong>文字列形式でコピー</strong></a>&emsp;</td>
 <td>問題文のコードを引用符などで囲んで表示し、クリックでコピーできます。</td>
 </tr>
 </tbody></table>

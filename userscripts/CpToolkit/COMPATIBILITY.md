@@ -56,6 +56,8 @@ CP Toolkit と機能が重ならないので、そのまま併用できます。
 | バーチャル参加のタイマー                 | [AtCoderVirtualTimer](https://github.com/ocha98/AtCoderVirtualTimer)                                                                                                                                                                                                                               |
 | 鉄則本の難易度表示                       | [tessoku_display_difficulty](https://greasyfork.org/scripts/453352)                                                                                                                                                                                                                                |
 | レーティンググラフにパフォーマンスを表示 | [AtCoder Perf Graph](https://greasyfork.org/scripts/476103)、[New AtCoder Perf Graph](https://greasyfork.org/scripts/586685)                                                                                                                                                                       |
+| サンプルの横並び                         | [AtCoder Efficient Layout](https://greasyfork.org/scripts/453117)                                                                                                                                                                                                                                  |
+| 文字列形式でコピー                       | [AtCoder Quote & Click Copy](https://greasyfork.org/scripts/564928)                                                                                                                                                                                                                                |
 
 ### 既定で OFF の機能
 
@@ -64,9 +66,7 @@ CP Toolkit と機能が重ならないので、そのまま併用できます。
 | CP Toolkit の機能  | 同じ機能を持つスクリプト                                            | 補足                                                                 |
 |--------------------|---------------------------------------------------------------------|----------------------------------------------------------------------|
 | Easy Test+         | [AtCoder Easy Test v2](https://greasyfork.org/scripts/433152)       | 同時に有効にするとボタンが重なるので、どちらか片方を使ってください。 |
-| サンプルの横並び   | [AtCoder Efficient Layout](https://greasyfork.org/scripts/453117)   |                                                                      |
 | 提出の予約         | [AtCoder Submission Timer](https://greasyfork.org/scripts/451696)   |                                                                      |
-| 文字列形式でコピー | [AtCoder Quote & Click Copy](https://greasyfork.org/scripts/564928) |                                                                      |
 
 ### 乗り換えるとき
 

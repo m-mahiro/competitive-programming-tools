@@ -4,8 +4,6 @@
 
 > Show inline code in task statements with quotes or other wrappers, and copy it with a click.
 
-**This feature is off by default. Turn it on in the settings.**
-
 <p><img src="../images/string-copy.png" alt="Copy as string"><br><sub>Single characters in code shown inside <code>'</code>.</sub></p>
 
 ## How it works

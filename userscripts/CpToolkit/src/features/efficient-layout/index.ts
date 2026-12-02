@@ -48,7 +48,7 @@ export const efficientLayout = defineFeature({
 	title: "efficientLayout.title",
 	description: "efficientLayout.description",
 	category: "category.statement",
-	defaultEnabled: false,
+	defaultEnabled: true,
 	routes: ["atcoder:task", "atcoder:tasksPrint"],
 	phase: "ready",
 	options: {

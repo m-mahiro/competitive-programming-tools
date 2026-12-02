@@ -4,16 +4,14 @@ button {
 	padding: 6px 16px;
 }
 
-.notice {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 16px;
-	padding: 8px 12px;
+/* 足元の再読み込みボタンの横に出す。[hidden] が display に負けないよう、表示するときだけ指定する */
+.notice:not([hidden]) {
+	display: inline-block;
+	padding: 6px 12px;
 	border-radius: 8px;
 	background: var(--cp-notice-surface);
 	color: var(--cp-notice-text);
+	font-size: 13px;
 }
 
 .site-tabs {

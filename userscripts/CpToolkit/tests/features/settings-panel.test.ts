@@ -170,8 +170,7 @@ describe("設定画面", () => {
 
 		const root = document.body.lastElementChild?.shadowRoot;
 		if (!root) throw new Error("設定画面が表示されていません");
-		expect(query(root, ".notice span").textContent).toBe(translate("settings.reloadNotice"));
-		expect(query(root, ".notice button").textContent).toBe(translate("settings.reload"));
+		expect(query(root, ".notice").textContent).toBe(translate("settings.reloadNotice"));
 		expect(query(root, ".error").textContent).toBe(translate("settings.importFailed"));
 	});
 
@@ -191,10 +190,12 @@ describe("設定画面", () => {
 		expect(query(root, ".status").textContent).toBe(translate("status.disabled"));
 	});
 
-	test("再読み込みが必要になると案内を表示する", async () => {
+	test("再読み込みが必要になると、足元の再読み込みボタンの横に案内を表示する", async () => {
 		const root = await openPanel([reloadFeature]);
 		const notice = query<HTMLElement>(root, ".notice");
 		expect(notice.hidden).toBe(true);
+		expect(notice.closest(".modal-body")).toBeNull();
+		expect(notice.previousElementSibling?.textContent).toBe(translate("settings.reload"));
 
 		toggle(query<HTMLInputElement>(root, "input[role=switch]"));
 		await runtime.settled();

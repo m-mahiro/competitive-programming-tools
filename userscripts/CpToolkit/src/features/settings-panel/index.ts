@@ -64,12 +64,8 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 	let selectedSite: string | null = tabSites.find(({id}) => id === currentSite)?.id ?? tabSites[0]?.id ?? null;
 	const tabs = h("div", {className: "site-tabs", role: "tablist", hidden: tabSites.length === 0});
 	tabs.setAttribute("aria-label", translate("settings.sites"));
-	const notice = h(
-		"div",
-		{className: "notice", hidden: true},
-		h("span", {textContent: translate("settings.reloadNotice")}),
-		h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
-	);
+	// 下の方の項目を変えても気づけるよう、スクロールしない足元の再読み込みボタンの横に置く
+	const notice = h("span", {className: "notice", role: "status", textContent: translate("settings.reloadNotice"), hidden: true});
 	const importError = h("p", {className: "error", textContent: translate("settings.importFailed"), hidden: true});
 	const content = h("div");
 	let rows: FeatureRow[] = [];
@@ -169,9 +165,10 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 	};
 	const backup = createBackupSection();
 
-	/** 再読み込みで反映する機能のために、いつでもページを再読み込みできるようにする。 */
+	/** 再読み込みで反映する機能のために、いつでもページを再読み込みできるようにする。再読み込みが要るときは、その案内を横に出す。 */
 	const createFooter = (): HTMLElement[] => [
 		h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
+		notice,
 		createVersionStatus(updates, translate),
 	];
 
@@ -181,7 +178,7 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 			closeLabel: translate("settings.close"),
 			css: `${formCss}\n${panelCss}\n${shortcutListCss}`,
 		});
-		created.body.append(tabs, notice, content);
+		created.body.append(tabs, content);
 		created.footer.append(...createFooter());
 		settings.subscribe(refresh);
 		runtime.subscribe(refresh);
