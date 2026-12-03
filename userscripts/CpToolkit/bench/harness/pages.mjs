@@ -5,6 +5,7 @@ export const PAGES = {
 	contest: "https://atcoder.jp/contests/abc400?lang=ja",
 	tasks: "https://atcoder.jp/contests/abc400/tasks?lang=ja",
 	task: "https://atcoder.jp/contests/abc400/tasks/abc400_c?lang=ja",
+	horizon: "https://atcoder.jp/contests/abc239/tasks/abc239_a?lang=ja",
 	editorial: "https://atcoder.jp/contests/abc400/editorial?lang=ja",
 	user: "https://atcoder.jp/users/tourist?lang=ja",
 	history: "https://atcoder.jp/users/tourist/history?lang=ja",

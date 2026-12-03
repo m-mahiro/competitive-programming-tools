@@ -1,6 +1,6 @@
 // 通信の録画と再生。録画した応答だけを返し、計測中は外へ出ない。
 import {createHash} from "node:crypto";
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {BLOCK} from "./pages.mjs";
 import {FIXTURES} from "./paths.mjs";
@@ -12,8 +12,6 @@ const BODY_DIR = join(DIR, "bodies");
 const normalize = (url) => {
 	const u = new URL(url);
 	u.searchParams.delete("_"); // jQuery のキャッシュよけ
-	u.searchParams.delete("v");
-	u.searchParams.delete("t");
 	u.hash = "";
 	return u.href;
 };
@@ -25,10 +23,13 @@ export class FixtureStore {
 		mkdirSync(BODY_DIR, {recursive: true});
 		this.index = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, "utf8")) : {};
 		this.misses = new Map();
+		this.requiredFailures = 0;
 	}
 
 	save() {
-		writeFileSync(INDEX, JSON.stringify(this.index, null, 1));
+		const next = INDEX + ".tmp";
+		writeFileSync(next, JSON.stringify(this.index, null, 1));
+		renameSync(next, INDEX);
 	}
 
 	put(method, url, status, headers, body) {
@@ -60,6 +61,8 @@ export class FixtureStore {
 				}
 			}
 			const hit = this.get(method, url);
+			const required = ["document", "script", "stylesheet"].includes(req.resourceType());
+			if (required && (!hit || hit.status >= 400)) this.requiredFailures++;
 			if (!hit) {
 				this.misses.set(keyOf(method, url), (this.misses.get(keyOf(method, url)) || 0) + 1);
 				return route.fulfill({status: 404, body: "not recorded", headers: {"access-control-allow-origin": "*"}});

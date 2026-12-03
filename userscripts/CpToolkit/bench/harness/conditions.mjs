@@ -95,7 +95,15 @@ function toolkitSettings(enabledFeatures, features) {
 	};
 }
 
-export function loadConditions({analysisBuild = false, version = process.env.BENCH_VERSION} = {}) {
+export function loadConditions({analysisBuild = false, version = process.env.BENCH_VERSION, profile = process.env.BENCH_PROFILE} = {}) {
+	if (profile === "quick" || profile === "regression") {
+		const condition = (dir, label) => ({label, scripts: [{...parseUserscript(join(toolkitDir(dir), "CpToolkit.user.js")), id: "CpToolkit", store: {}}]});
+		return {
+			A: {label: "スクリプトなし", scripts: []},
+			C_default: condition(version, "CP Toolkit（変更後）"),
+			...(profile === "regression" ? {C_before: condition("before", "CP Toolkit（変更前）")} : {}),
+		};
+	}
 	const own = load("legacy-nsubaru");
 	const pub = load("legacy-public");
 	const features = toolkitFeatures(version);

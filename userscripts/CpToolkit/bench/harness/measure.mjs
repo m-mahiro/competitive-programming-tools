@@ -37,12 +37,13 @@ const N = Number(args.n);
 const throttle = Number(args.throttle);
 const pageKeys = args.pages.split(",");
 const condKeys = args.conds.split(",");
-const conditions = loadConditions({analysisBuild: mode === "trace" || mode === "profile" || mode === "memory"});
+const conditions = loadConditions({analysisBuild: ["trace", "profile", "memory"].includes(mode) && process.env.BENCH_PROFILE === "full"});
 const SETTLE = throttle > 1 ? 6000 : 3000;
 const out = args.out ?? join(resultsDir(), `${mode}-x${throttle}.jsonl`);
 mkdirSync(dirname(out), {recursive: true});
 
 const store = new FixtureStore();
+let failures = 0;
 const browser = await chromium.launch({args: ["--disable-features=Translate", "--no-first-run"]});
 
 const LONGTASK_JS = `(() => { if (window.top !== window) return;
@@ -146,69 +147,73 @@ async function runOnce(condKey, pageKey, iteration) {
 		bypassCSP: true,
 		serviceWorkers: "block",
 	});
-	await store.attach(context, {record: mode === "record"});
-	const page = await context.newPage();
-	const consoleErrors = [];
-	page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 300)));
-	const {script, scripts} = buildInitScript(condition, url, {trace: mode === "trace"});
-	await page.addInitScript(LONGTASK_JS);
-	await page.addInitScript(script);
-	const cdp = await context.newCDPSession(page);
-	const scriptUrls = new Map();
-	await cdp.send("Performance.enable");
-	if (throttle > 1) await cdp.send("Emulation.setCPUThrottlingRate", {rate: throttle});
-	if (mode === "profile") {
-		await cdp.send("Profiler.enable");
-		await cdp.send("Profiler.setSamplingInterval", {interval: 100});
-		await cdp.send("Profiler.start");
+	try {
+		await store.attach(context, {record: mode === "record"});
+		const page = await context.newPage();
+		const consoleErrors = [];
+		page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 300)));
+		const {script, scripts} = buildInitScript(condition, url, {trace: mode === "trace"});
+		await page.addInitScript(LONGTASK_JS);
+		await page.addInitScript(script);
+		const cdp = await context.newCDPSession(page);
+		const scriptUrls = new Map();
+		await cdp.send("Performance.enable");
+		if (throttle > 1) await cdp.send("Emulation.setCPUThrottlingRate", {rate: throttle});
+		if (mode === "profile") {
+			await cdp.send("Profiler.enable");
+			await cdp.send("Profiler.setSamplingInterval", {interval: 100});
+			await cdp.send("Profiler.start");
+		}
+		if (mode === "memory") {
+			// 自前の eval で読み込んだスクリプトは、ヒーププロファイルに URL が載らないので scriptId から引く
+			cdp.on("Debugger.scriptParsed", (e) => scriptUrls.set(e.scriptId, e.url));
+			await cdp.send("Debugger.enable");
+			await cdp.send("HeapProfiler.enable");
+			await cdp.send("HeapProfiler.startSampling", {samplingInterval: 1024});
+		}
+		const t0 = Date.now();
+		const response = await page.goto(url, {waitUntil: "load", timeout: 120000});
+		if (!response?.ok()) throw new Error("対象ページの読み込みに失敗しました: " + pageKey);
+		const loadWall = Date.now() - t0;
+		await page.waitForTimeout(SETTLE);
+		const metrics = await metricsOf(cdp);
+		const row = {mode, cond: condKey, page: pageKey, iteration, throttle, scripts, loadWall, metrics};
+		if (mode === "profile") {
+			const {profile} = await cdp.send("Profiler.stop");
+			Object.assign(row, aggregateProfile(profile));
+		}
+		if (mode === "memory") {
+			// GC を2回かけ、回収されずに残るものだけを数える
+			await cdp.send("HeapProfiler.collectGarbage");
+			await cdp.send("HeapProfiler.collectGarbage");
+			row.afterGc = await metricsOf(cdp);
+			row.domCounters = await cdp.send("Memory.getDOMCounters");
+			const {profile} = await cdp.send("HeapProfiler.getSamplingProfile");
+			await cdp.send("HeapProfiler.stopSampling");
+			Object.assign(row, aggregateHeap(profile, scriptUrls));
+		}
+		if (mode === "idle") {
+			await page.waitForTimeout(Number(args.idle));
+			const after = await metricsOf(cdp);
+			row.idleMs = Number(args.idle);
+			row.idle = Object.fromEntries(Object.keys(after).map((k) => [k, after[k] - (metrics[k] ?? 0)]));
+		}
+		row.page_ = await page.evaluate(() => {
+			const nav = performance.getEntriesByType("navigation")[0];
+			return {
+				us: window.__us ? {sync: __us.sync, errors: __us.errors, gmxhr: __us.gmxhr} : null,
+				longtasks: window.__lt,
+				dcl: nav?.domContentLoadedEventEnd,
+				load: nav?.loadEventEnd,
+				nodes: document.getElementsByTagName("*").length,
+				trace: window.__trace ? window.__trace.dump() : undefined,
+			};
+		});
+		row.pageErrors = consoleErrors;
+		return row;
+	} finally {
+		await context.close();
 	}
-	if (mode === "memory") {
-		// 自前の eval で読み込んだスクリプトは、ヒーププロファイルに URL が載らないので scriptId から引く
-		cdp.on("Debugger.scriptParsed", (e) => scriptUrls.set(e.scriptId, e.url));
-		await cdp.send("Debugger.enable");
-		await cdp.send("HeapProfiler.enable");
-		await cdp.send("HeapProfiler.startSampling", {samplingInterval: 1024});
-	}
-	const t0 = Date.now();
-	await page.goto(url, {waitUntil: "load", timeout: 120000});
-	const loadWall = Date.now() - t0;
-	await page.waitForTimeout(SETTLE);
-	const metrics = await metricsOf(cdp);
-	const row = {mode, cond: condKey, page: pageKey, iteration, throttle, scripts, loadWall, metrics};
-	if (mode === "profile") {
-		const {profile} = await cdp.send("Profiler.stop");
-		Object.assign(row, aggregateProfile(profile));
-	}
-	if (mode === "memory") {
-		// GC を2回かけ、回収されずに残るものだけを数える
-		await cdp.send("HeapProfiler.collectGarbage");
-		await cdp.send("HeapProfiler.collectGarbage");
-		row.afterGc = await metricsOf(cdp);
-		row.domCounters = await cdp.send("Memory.getDOMCounters");
-		const {profile} = await cdp.send("HeapProfiler.getSamplingProfile");
-		await cdp.send("HeapProfiler.stopSampling");
-		Object.assign(row, aggregateHeap(profile, scriptUrls));
-	}
-	if (mode === "idle") {
-		await page.waitForTimeout(Number(args.idle));
-		const after = await metricsOf(cdp);
-		row.idleMs = Number(args.idle);
-		row.idle = Object.fromEntries(Object.keys(after).map((k) => [k, after[k] - (metrics[k] ?? 0)]));
-	}
-	row.page_ = await page.evaluate(() => {
-		const nav = performance.getEntriesByType("navigation")[0];
-		return {
-			us: window.__us ? {sync: __us.sync, errors: __us.errors, gmxhr: __us.gmxhr} : null,
-			longtasks: window.__lt,
-			dcl: nav?.domContentLoadedEventEnd,
-			load: nav?.loadEventEnd,
-			nodes: document.getElementsByTagName("*").length,
-			trace: window.__trace ? window.__trace.dump() : undefined,
-		};
-	});
-	row.pageErrors = consoleErrors;
-	await context.close();
-	return row;
 }
 
 // 条件を順番に回し、時間による偏りを条件の間で均す
@@ -225,11 +230,13 @@ for (let i = 0; i < N; i++) {
 			}
 			appendFileSync(out, `${JSON.stringify(row)}\n`);
 			done++;
+			if (row.failed) failures++;
 			if (done % 10 === 0 || mode === "record") console.log(`[${mode} x${throttle}] ${done}/${total} ${pageKey} ${condKey} ${row.failed ? "FAILED " + row.failed : ""}`);
 		}
 	}
 	if (mode === "record") store.save();
 }
 if (mode === "record") store.save();
+if (failures || store.requiredFailures) process.exitCode = 1;
 if (store.misses.size) console.log("fixture misses:", JSON.stringify([...store.misses.entries()].slice(0, 50), null, 1));
 await browser.close();

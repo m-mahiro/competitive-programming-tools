@@ -1,5 +1,6 @@
 // UserScript のメタデータを読み、ページの URL に当てはまるかを判定する。
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {basename, join} from "node:path";
 import {SCRIPTS} from "./paths.mjs";
 
@@ -45,15 +46,14 @@ export function matchesUrl(script, url) {
 
 const REQUIRE_DIR = join(SCRIPTS, "requires");
 
-/** 版を書かない @require を、legacy.lock.json で固定した URL に置き換える(Tampermonkey に入れるとき用) */
-export function pinRequires(code) {
-	const lock = JSON.parse(readFileSync(new URL("../legacy.lock.json", import.meta.url), "utf8"));
-	let out = code;
-	for (const r of lock.requires) if (r.pinned) out = out.split(r.url).join(r.pinned);
-	return out;
-}
+const lock = JSON.parse(readFileSync(new URL("../legacy.lock.json", import.meta.url), "utf8"));
 
 export function loadRequire(url) {
-	const file = url.replace(/^https?:\/\//, "").replace(/[/:]/g, "_");
-	return readFileSync(join(REQUIRE_DIR, file), "utf8");
+	const entry = lock.requires.find((r) => r.url === url);
+	if (!entry) throw new Error("@require がロックにありません: " + url);
+	const bytes = readFileSync(join(REQUIRE_DIR, entry.file));
+	if (createHash("sha256").update(bytes).digest("hex") !== entry.sha256) {
+		throw new Error("@require の SHA-256 が一致しません: " + url);
+	}
+	return bytes.toString("utf8");
 }

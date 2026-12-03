@@ -1,19 +1,19 @@
-// 計測の作業用ファイルの置き場所。リポジトリには入れない(bench/.gitignore)。
-//   BENCH_WORK    … 作業用フォルダ(既定は bench/.work)
-//   BENCH_VERSION … 計測する CP Toolkit の版(run.sh が設定する)
-import {join} from "node:path";
+import {join, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 
-export const BENCH = new URL("../", import.meta.url).pathname;
-export const WORK = process.env.BENCH_WORK || join(BENCH, ".work");
+export const BENCH = fileURLToPath(new URL("../", import.meta.url));
+export const WORK = resolve(process.env.BENCH_WORK || join(BENCH, ".work"));
 export const SCRIPTS = join(WORK, "scripts");
-export const FIXTURES = join(WORK, "fixtures");
+export const FIXTURES = process.env.BENCH_FIXTURES || join(WORK, "fixtures");
 
 export function toolkitDir(version = process.env.BENCH_VERSION) {
-	if (!version) throw new Error("BENCH_VERSION が設定されていません(run.sh から実行してください)");
-	return join(WORK, "toolkit", version);
+	if (!version) throw new Error("計測する CP Toolkit の版が指定されていません");
+	return version === "before" && process.env.BENCH_BEFORE_DIR
+		? process.env.BENCH_BEFORE_DIR
+		: process.env.BENCH_TOOLKIT_DIR || join(WORK, "toolkit", version);
 }
 
 export function resultsDir(version = process.env.BENCH_VERSION) {
-	if (!version) throw new Error("BENCH_VERSION が設定されていません(run.sh から実行してください)");
+	if (!version) throw new Error("計測する CP Toolkit の版が指定されていません");
 	return join(WORK, "results", version);
 }
