@@ -2,7 +2,9 @@ import {describe, expect, test} from "bun:test";
 import {contestCatalog} from "@catalog/tables";
 import {buildCalendarUrl} from "@domain/contest/calendar";
 import {adjustRange, contestCategory, defaultRange, rangeIndices} from "@domain/contest/category";
+import {formatElapsed, lapTimes, parseElapsed} from "@domain/contest/laps";
 import {contestPagesOf, neighborTask, taskKeyOf} from "@domain/contest/pages";
+import {contestLabelOf, parseSeriesList} from "@domain/contest/title";
 import {formatClock, virtualClock} from "@domain/contest/virtual";
 
 describe("コンテストのページ", () => {
@@ -94,5 +96,42 @@ describe("バーチャル参加の時計", () => {
 		expect(formatClock(1)).toBe("00:00:01");
 		expect(formatClock(3_661_000)).toBe("01:01:01");
 		expect(formatClock(90_000_000)).toBe("25:00:00");
+	});
+});
+
+describe("順位表のラップタイム", () => {
+	test("分と秒の時刻だけを読み、分は60を超えてもよい", () => {
+		expect(parseElapsed("1:30")).toBe(90);
+		expect(parseElapsed("120:05")).toBe(7205);
+		expect(parseElapsed("(1)")).toBeNull();
+		expect(parseElapsed("-")).toBeNull();
+		expect(formatElapsed(7205)).toBe("120:05");
+	});
+
+	test("解いた順に、直前の AC からの時間を問題の順で返す", () => {
+		expect(lapTimes([300, 90, null, 600])).toEqual([210, 90, null, 300]);
+		expect(lapTimes([null, null])).toEqual([null, null]);
+	});
+});
+
+describe("タブのタイトルのコンテスト名", () => {
+	const label = (id: string, targets = parseSeriesList(contestCatalog.titleSeries.map(({prefix}) => prefix).join(","))) => {
+		return contestLabelOf(id, targets, contestCatalog.titleSeries);
+	};
+
+	test("番号のあるシリーズは番号まで、ほかはシリーズ名だけにする", () => {
+		expect(label("abc486")).toBe("ABC486");
+		expect(label("awc0211")).toBe("AWC0211");
+		expect(label("past24-open")).toBe("PAST24");
+		expect(label("adt_easy_20261130_1")).toBe("ADT");
+		expect(label("joig2026final")).toBe("JOI");
+		expect(label("jag2018summer-day2")).toBe("JAG");
+	});
+
+	test("対象にないコンテストは変えない", () => {
+		expect(label("practice")).toBeNull();
+		expect(label("abc486", parseSeriesList("arc、 agc"))).toBeNull();
+		expect(label("typical90", parseSeriesList("Typical"))).toBe("TYPICAL");
+		expect(label("abc486", parseSeriesList(""))).toBeNull();
 	});
 });

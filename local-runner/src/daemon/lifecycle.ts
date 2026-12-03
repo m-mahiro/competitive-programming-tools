@@ -9,11 +9,12 @@ import * as color from "../utils/color";
 import * as filesystem from "../utils/filesystem";
 import * as logging from "../utils/logging";
 import {CommandEngine} from "./commandEngine";
-import * as compiler from "./compiler";
 import * as dispatcher from "./dispatcher";
+import * as javaTools from "./javaTools";
+import {warmUpDispatcher} from "./warmUp";
 import {EMBEDDED_FILES, extractEmbeddedFile} from "./embedded";
 import {setCommandEngine, setLanguages} from "./execution";
-import {pruneHeaderUnits} from "./headerUnit";
+import {headerUnitArguments, headerUnitKey, pruneHeaderUnits} from "./headerUnit";
 import {resolveLanguages} from "./languages";
 import {ALLOWED_ORIGIN_HOSTS} from "./origin";
 import {ensureLauncher} from "./processRunner";
@@ -26,7 +27,7 @@ const server = createRunnerServer(() => shutdown("api"), () => ready);
 
 /** 設定から使える言語を決め、コマンドで動かす言語の実行環境を用意する。 */
 async function prepareLanguages(): Promise<void> {
-	const resolved = resolveLanguages(config.SETTINGS, compiler.RUNNER_LABEL, config.resolveConfiguredPath, process.platform === "linux");
+	const resolved = resolveLanguages(config.SETTINGS, javaTools.RUNNER_LABEL, config.resolveConfiguredPath, process.platform === "linux");
 	setLanguages(resolved.languages, resolved.skipped);
 	logging.logInfo(`Languages: ${resolved.languages.map(({name}) => name).join(", ")}`);
 	for (const {name, reason} of resolved.skipped) {
@@ -49,29 +50,33 @@ async function prepareLanguages(): Promise<void> {
 		runTimeoutMs: config.RUNNER_CONFIG.runTimeoutMs,
 		outputLimitBytes: config.RUNNER_CONFIG.outputLimitBytes,
 		maxPrograms: config.RUNNER_CONFIG.maxCacheSize,
+		maxParallelRuns: config.RUNNER_CONFIG.maxParallelRuns,
 		launcher,
 		log: logging.logInfo,
 	});
 	setCommandEngine(engine);
-	const headerUnitLanguages = commandLanguages.filter(({headerUnit}) => headerUnit);
-	pruneHeaderUnits(
-		config.RUNNER_CONFIG.headerUnitCacheDir,
-		headerUnitLanguages.flatMap((language) => [true, false].map((debug) => engine.compileTemplate(language, debug) ?? [])),
-	);
-	await Promise.all(headerUnitLanguages.map((language) => engine.warmUp(language)));
+	const headerUnitLanguages = commandLanguages.filter(({setup}) => setup === "builtin:gcc-header-unit");
+	const activeUnits = new Set<string>();
+	for (const language of headerUnitLanguages) {
+		for (const debug of [true, false]) {
+			const args = headerUnitArguments(engine.compileTemplate(language, debug) ?? []);
+			activeUnits.add(headerUnitKey(args, language.compileSearchPath));
+		}
+	}
+	pruneHeaderUnits(config.RUNNER_CONFIG.headerUnitCacheDir, activeUnits);
+	await Promise.all(commandLanguages.map((language) => engine.warmUp(language)));
 }
 
 async function prepareJava(): Promise<void> {
-	compiler.warmUpJavaTools();
 	filesystem.ensureDirectory(config.RUNNER_CONFIG.dispatcherBuildDir);
 	await dispatcher.ensureDispatcherReady();
-	await dispatcher.warmUpDispatcher(resolveLibrarySourceRoot());
+	await warmUpDispatcher(resolveLibrarySourceRoot());
 }
 
 async function bootstrap() {
 	migrateFromEarlierVersions({warn: logging.logWarn, info: logging.logInfo});
-	if (compiler.JAVA_VERSION === "Unknown") {
-		throw new Error(`Java was not found: ${compiler.JAVA_PATH}. Install a JDK, or write its java command in "languages.java.command" of ${config.SETTINGS_FILE}.`);
+	if (javaTools.JAVA_VERSION === "Unknown") {
+		throw new Error(`Java was not found: ${javaTools.JAVA_PATH}. Install a JDK, or write its java command in "languages.java.command" of ${config.SETTINGS_FILE}.`);
 	}
 	filesystem.ensureDirectory(config.RUNNER_CONFIG.baseDir);
 	filesystem.ensureDirectory(config.RUNNER_CONFIG.compileRootDir);
@@ -89,8 +94,8 @@ async function bootstrap() {
 	}
 	logging.logInfo(`Log file: ${config.LOG_FILE_PATH}`);
 	logging.logInfo(`Log rotation size: ${config.RUNNER_CONFIG.maxLogFileSize} bytes`);
-	if (compiler.JAVA_VERSION !== config.TARGET_JAVA_VERSION) {
-		logging.logWarn(`Java ${compiler.JAVA_VERSION} differs from the submission target Java ${config.TARGET_JAVA_VERSION}.`);
+	if (javaTools.JAVA_VERSION !== config.TARGET_JAVA_VERSION) {
+		logging.logWarn(`Java ${javaTools.JAVA_VERSION} differs from the submission target Java ${config.TARGET_JAVA_VERSION}.`);
 	}
 	logging.logInfo(`Output limit: ${config.RUNNER_CONFIG.outputLimitBytes} bytes`);
 	dispatcher.logCaptureAndBodySizeBalance();
@@ -105,7 +110,7 @@ async function bootstrap() {
 	const link = `http://${host}:${port}`;
 	logging.logInfo(color.supportsRunnerColor() ? `${color.ANSI.GREEN}${message}${color.ANSI.RESET} ${color.ANSI.CYAN}${link}${color.ANSI.RESET}` : `${message} ${link}`);
 	logging.logInfo(`Allowed browser origins: ${[...ALLOWED_ORIGIN_HOSTS, ...config.SETTINGS.server.extraOrigins].join(", ")}`);
-	logging.logInfo(`Runner label: ${compiler.RUNNER_LABEL}`);
+	logging.logInfo(`Runner label: ${javaTools.RUNNER_LABEL}`);
 	if (config.SETTINGS.update.check) void checkForUpdate(config.SETTINGS.update.repository, VERSION, (message) => logging.logInfo(color.colorizeWarning(message)));
 }
 

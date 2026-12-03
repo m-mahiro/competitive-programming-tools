@@ -15,8 +15,6 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting     | Default  |
 |-------------|----------|
 | Copy format | Markdown |

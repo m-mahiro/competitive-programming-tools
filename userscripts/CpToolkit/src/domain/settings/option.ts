@@ -1,4 +1,5 @@
 import {parseStoredObject} from "@atcoder-tools/shared";
+import {readModifierSetting, readShortcutSetting} from "./shortcut";
 
 type OptionBase<T, L extends string> = {
 	readonly defaultValue: T;
@@ -11,9 +12,25 @@ type OptionBase<T, L extends string> = {
 	readonly sites?: readonly string[];
 	/** 全サイトで同じ値を使う(Local Runner の URL など)。省略するとサイトごとに値を持つ。 */
 	readonly shared?: boolean;
+	/** 同じ機能の別の項目がこの値のときだけ、設定画面に表示する。省略すると常に表示する。 */
+	readonly shownWhen?: OptionCondition;
 };
 
-export type BooleanOption<L extends string = string> = OptionBase<boolean, L> & {readonly kind: "boolean"};
+export type OptionCondition = {
+	readonly key: string;
+	readonly value: string | boolean;
+};
+
+export type BooleanOption<L extends string = string> = OptionBase<boolean, L> & {
+	readonly kind: "boolean";
+	/** 指定すると、チェックボックスではなく、2つの状態の名前を並べたボタンで選ぶ。 */
+	readonly buttons?: ToggleLabels<L>;
+};
+
+export type ToggleLabels<L extends string = string> = {
+	readonly off: L;
+	readonly on: L;
+};
 export type TextOption<L extends string = string> = OptionBase<string, L> & {readonly kind: "text"};
 export type ColorOption<L extends string = string> = OptionBase<string, L> & {readonly kind: "color"};
 export type NumberOption<L extends string = string> = OptionBase<number, L> & {
@@ -22,6 +39,18 @@ export type NumberOption<L extends string = string> = OptionBase<number, L> & {
 	readonly max?: number;
 	/** 整数だけを受け付けるか(件数など)。 */
 	readonly integer?: boolean;
+};
+/** 設定画面でショートカットキーをまとめる見出し。 */
+export type ShortcutGroup<L extends string = string> = {
+	readonly title: L;
+	/** 見出しの下に添える補足。指定したサイトの設定画面だけに出す。 */
+	readonly note?: {readonly message: L; readonly sites: readonly string[]};
+};
+export type ShortcutOption<L extends string = string> = OptionBase<string, L> & {
+	readonly kind: "shortcut";
+	readonly group: ShortcutGroup<L>;
+	/** 修飾キーだけを保存する項目の、後ろに続けて押すキー。 */
+	readonly suffixes?: readonly string[];
 };
 export type SelectChoice<T extends string = string, L extends string = string> = {
 	readonly value: T;
@@ -37,6 +66,7 @@ export type OptionDefinition<L extends string = string> =
 	| TextOption<L>
 	| ColorOption<L>
 	| NumberOption<L>
+	| ShortcutOption<L>
 	| SelectOption<string, L>;
 
 export type OptionSet<L extends string = string> = Readonly<Record<string, OptionDefinition<L>>>;
@@ -80,6 +110,21 @@ export const option = {
 			},
 		};
 	},
+	shortcut<L extends string>(
+		defaultValue: string,
+		label: L,
+		{group, suffixes}: {group: ShortcutGroup<L>; suffixes?: readonly string[]},
+	): ShortcutOption<L> {
+		const read = suffixes ? readModifierSetting : readShortcutSetting;
+		return {
+			kind: "shortcut",
+			defaultValue,
+			label,
+			group,
+			...(suffixes !== undefined && {suffixes}),
+			normalize: (value) => (typeof value === "string" ? read(value.trim()) : undefined),
+		};
+	},
 	color<L extends string>(defaultValue: string, label: L): ColorOption<L> {
 		return {kind: "color", defaultValue, label, normalize: normalizeColor};
 	},
@@ -113,9 +158,19 @@ export const option = {
 	},
 };
 
+/** ON/OFF の項目を、状態の名前を並べたボタンで選ぶものにする。保存する値は変わらない。 */
+export function asButtons<L extends string>(definition: BooleanOption<L>, buttons: ToggleLabels<L>): BooleanOption<L> {
+	return {...definition, buttons};
+}
+
 /** 項目を、指定したサイトの設定画面だけに表示する。 */
 export function onSites<D extends OptionDefinition>(definition: D, sites: readonly string[]): D {
 	return {...definition, sites};
+}
+
+/** 項目を、別の項目が指定の値のときだけ設定画面に表示する。 */
+export function shownWhen<D extends OptionDefinition>(definition: D, key: string, value: string | boolean): D {
+	return {...definition, shownWhen: {key, value}};
 }
 
 /** 項目を、全サイトで同じ値を使うものにする。 */

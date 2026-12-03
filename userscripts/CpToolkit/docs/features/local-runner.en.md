@@ -2,7 +2,7 @@
 
 [Back to the feature list](../../README.en.md#4-feature-list) ・ [日本語](local-runner.md)
 
-> Set the server used by Easy Test+ and the submission helper.
+> Set the server for Easy Test+, submission transforms and headers.
 
 ## How it works
 
@@ -14,11 +14,11 @@ Easy Test+ works with Local Runner 1.x. Transforming submissions and fetching he
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting    | Default                 |
 |------------|-------------------------|
 | Server URL | `http://localhost:8080` |
+
+<p><img src="../images/local-runner.png" alt="Server URL setting"><br><sub>The server URL field in the detailed settings.</sub></p>
 
 ## API required for your own server
 
@@ -29,7 +29,7 @@ Open this feature’s “Detailed settings” in CP Toolkit.
 |--------------|-------------------------------|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `list`       | Easy Test+                    | None                                                                            | An array of `{language, compilerName, label}`. `language` is a language name (e.g. `Java`, `C++`, `Python`), and entries of the same family as the submission language become candidate environments. `label` is the name shown on screen |
 | `precompile` | Easy Test+                    | `sourceCode`, `compilerName`, `debug`                                           | `{status: "accepted"}`. Compiles the code being edited in advance. Respond at once, without waiting for the result                                                                                                                        |
-| `run`        | Easy Test+                    | `sourceCode`, `stdin`, `compilerName`, `debug`                                  | `status`, `exitCode`, `stdout`, `stderr`, `time` (ms), `memory` (cumulative allocation in KB; 0 hides it), `peakMemory` (optional; peak usage in KB), `lineOffset` (optional; lines added by the transformation)                              |
+| `run`        | Easy Test+                    | `sourceCode`, `stdin`, `compilerName`, `debug`                                  | `status`, `exitCode`, `stdout`, `stderr`, `time` (ms), `memory` (cumulative allocation in KB; 0 hides it), `peakMemory` (optional; peak usage in KB), `lineOffset` (optional; lines added by the transformation)                          |
 | `transform`  | Submission helper             | `sourceCode`, `compilerName`, `header: false`, `debug: false`, `validate: true` | `status` (`success` or `compileError`), `sourceCode`, `diagnostics`, `diagnosticItems` and `inlinedClasses`. An import diagnostic can include `importName`.                                                                               |
 | `status`     | Submission helper and headers | None                                                                            | `{status: "running", version: "2.0.0"}`, with the running server’s version.                                                                                                                                                               |
 | `header`     | Code header and footer        | `compilerName`, `header`                                                        | `{status: "success", header}`. `header` is the text to put at the top of the submission, or `null` when none is set. A request `header` of `true` means the language default, and a string means the header with that name                |

@@ -8,9 +8,11 @@
 
 - Enter a width such as `75%` or `1200px`. Leave it blank to use AtCoder’s default width.
 
-## Detailed settings
+<p><img src="../images/wide-layout-before.png" alt="Task page before widening"><br><sub>Before: AtCoder’s default width (1170px).</sub></p>
 
-Open this feature’s “Detailed settings” in CP Toolkit.
+<p><img src="../images/wide-layout-after.png" alt="Task page after widening"><br><sub>After: the content width set to <code>75%</code> (1440px on a 1920px-wide window).</sub></p>
+
+## Detailed settings
 
 | Setting                                                   | Default |
 |-----------------------------------------------------------|---------|

@@ -1,17 +1,21 @@
 import type {MessageKey, Translate} from "@catalog/messages";
 import type {Feature} from "@application/feature/definition";
 import type {FeatureRuntime} from "@application/feature/runtime";
-import type {SettingsService} from "@application/settings/settings-service";
+import type {FeatureSettingsStore, SettingsService} from "@application/settings/settings-service";
 import type {UpdateChecker} from "@application/update/update-checker";
+import {readToastPlace, TOAST_SETTINGS_ID, toastPlaceOption} from "@domain/settings/toast-place";
 import {createModal, type Modal} from "@ui/dialog/modal";
 import formCss from "@ui/form/form.css" with {type: "text"};
 import {h} from "@ui/element";
 import {createFeatureRow, type FeatureRow} from "./feature-row";
+import {createOptionField} from "./option-field";
 import panelCss from "./settings-panel.css" with {type: "text"};
+import {createShortcutDialog} from "./shortcut-dialog";
+import shortcutListCss from "./shortcut-list.css" with {type: "text"};
 import {createVersionStatus} from "./version-status";
 
 /** 設定画面のタブに並べるサイト。 */
-export type SettingsSite = {
+type SettingsSite = {
 	readonly id: string;
 	readonly name: string;
 };
@@ -60,16 +64,13 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 	let selectedSite: string | null = tabSites.find(({id}) => id === currentSite)?.id ?? tabSites[0]?.id ?? null;
 	const tabs = h("div", {className: "site-tabs", role: "tablist", hidden: tabSites.length === 0});
 	tabs.setAttribute("aria-label", translate("settings.sites"));
-	const notice = h(
-		"div",
-		{className: "notice", hidden: true},
-		h("span", {textContent: translate("settings.reloadNotice")}),
-		h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
-	);
+	// 下の方の項目を変えても気づけるよう、スクロールしない足元の再読み込みボタンの横に置く
+	const notice = h("span", {className: "notice", role: "status", textContent: translate("settings.reloadNotice"), hidden: true});
 	const importError = h("p", {className: "error", textContent: translate("settings.importFailed"), hidden: true});
 	const content = h("div");
 	let rows: FeatureRow[] = [];
 	let modal: Modal | null = null;
+	const shortcutDialog = createShortcutDialog(translate);
 
 	const refresh = (): void => {
 		for (const row of rows) row.refresh();
@@ -96,7 +97,7 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 		const visible = selectedSite === null ? features : features.filter(({routes}) => routes.some((route) => siteOf(route) === selectedSite));
 		const showStatus = selectedSite === currentSite;
 		const sections = [...Map.groupBy(visible, ({category}) => category)].map(([category, members]) => {
-			const memberRows = members.map((feature) => createFeatureRow({feature, settings: store, runtime, translate, showStatus}));
+			const memberRows = members.map((feature) => createFeatureRow({feature, settings: store, runtime, translate, showStatus, shortcutDialog}));
 			rows.push(...memberRows);
 			return h(
 				"section",
@@ -110,8 +111,19 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 			content.append(h("p", {className: "empty", textContent: translate("settings.empty")}));
 		}
 		// たまにしか使わないので、機能の一覧の下に置く
-		content.append(backup);
+		content.append(createToastSection(store), backup);
 		refresh();
+	};
+
+	/** 画面内の通知の全体の設定。機能ごとの指定は、各機能のオプションにある。 */
+	const createToastSection = (store: FeatureSettingsStore): HTMLElement => {
+		const field = createOptionField({
+			definition: toastPlaceOption,
+			value: readToastPlace(store.storedOptions(TOAST_SETTINGS_ID)),
+			translate,
+			onChange: (value) => store.setOption(TOAST_SETTINGS_ID, "place", value),
+		});
+		return h("section", {className: "category toast-settings"}, h("h3", {textContent: translate("category.notification")}), field);
 	};
 
 	const importFile = async (file: File): Promise<void> => {
@@ -153,9 +165,10 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 	};
 	const backup = createBackupSection();
 
-	/** 再読み込みで反映する機能のために、いつでもページを再読み込みできるようにする。 */
+	/** 再読み込みで反映する機能のために、いつでもページを再読み込みできるようにする。再読み込みが要るときは、その案内を横に出す。 */
 	const createFooter = (): HTMLElement[] => [
 		h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
+		notice,
 		createVersionStatus(updates, translate),
 	];
 
@@ -163,9 +176,9 @@ function createPanelView(dependencies: SettingsPanelDependencies): SettingsPanel
 		const created = createModal({
 			title: translate("settings.title"),
 			closeLabel: translate("settings.close"),
-			css: `${formCss}\n${panelCss}`,
+			css: `${formCss}\n${panelCss}\n${shortcutListCss}`,
 		});
-		created.body.append(tabs, notice, content);
+		created.body.append(tabs, content);
 		created.footer.append(...createFooter());
 		settings.subscribe(refresh);
 		runtime.subscribe(refresh);

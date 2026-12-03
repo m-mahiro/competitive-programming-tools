@@ -55,6 +55,46 @@ describe("statementCopy", () => {
 		expect(text).not.toContain("Sample Input");
 	});
 
+	test("入出力形式の欄がない講座のページでは、欄の外の本文もコピーする", async () => {
+		document.body.innerHTML = `
+			<h2 class="h2">B - 出力</h2>
+			<div id="task-statement">
+				<span class="lang-ja">
+					<style>.hidden { display: none; }</style>
+					<h1>キーポイント</h1><ul><li>cout で出力する</li></ul>
+					<div class="part"><section><h3>main関数</h3><p>説明</p><pre>int main() {}</pre><pre class="source-code-for-copy">int main() {}</pre></section></div>
+				</span>
+			</div>`;
+		const target = clipboard();
+		await run(statementCopy, undefined, {clipboard: target, statementConverter: new TurndownStatementConverter()});
+		document.querySelector<HTMLElement>(".pull-right button")?.click();
+
+		const text = target.write.mock.calls[0]?.[0] ?? "";
+		expect(text).toContain("キーポイント");
+		expect(text).toContain("cout で出力する");
+		expect(text).toContain("### main関数");
+		expect(text).not.toContain("display: none");
+		// AtCoder がコピーのボタン用に隠して持つ複製は、写さない
+		expect(text.split("int main()")).toHaveLength(2);
+	});
+
+	test("「Input Example #1」の形の見出しも、サンプルとして除く", async () => {
+		document.body.innerHTML = `
+			<h2 class="h2">A - Sample</h2>
+			<div id="task-statement">
+				<span class="lang-en">
+					<div class="io-style"><div class="part"><section><h3>Input</h3><p>N</p></section></div></div>
+					<div class="part"><section><h3>Input Example #1</h3><pre>12345</pre></section></div>
+				</span>
+			</div>`;
+		const target = clipboard();
+		await run(statementCopy, undefined, {clipboard: target, statementConverter: new TurndownStatementConverter()});
+		document.querySelector<HTMLElement>(".pull-right button")?.click();
+
+		expect(target.write.mock.calls[0]?.[0]).not.toContain("12345");
+		expect(document.querySelectorAll("h3 button")).toHaveLength(1);
+	});
+
 	test("プレーンテキストでもコピーできる", async () => {
 		renderStatement();
 		const target = clipboard();

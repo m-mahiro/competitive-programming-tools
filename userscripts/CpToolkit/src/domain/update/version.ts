@@ -24,6 +24,11 @@ export function readMetadataValue(metadata: string, key: string): string | null 
 	return null;
 }
 
+/** 変更履歴の見出し(`### 3.3.0`)に GitHub が付ける anchor。`.` を除いた形になる。 */
+export function changelogAnchor(version: string): string {
+	return version.replaceAll(".", "");
+}
+
 /** https の URL のホストを返す。https でなければ null。 */
 export function httpsHostOf(url: string): string | null {
 	return /^https:\/\/([^/:?#@]+)(?=[/:?#]|$)/i.exec(url)?.[1]?.toLowerCase() ?? null;

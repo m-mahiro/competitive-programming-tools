@@ -1,0 +1,22 @@
+.cp-string::before {
+	content: attr(data-cp-before);
+}
+
+.cp-string::after {
+	content: attr(data-cp-after);
+}
+
+.cp-string-clickable {
+	cursor: pointer;
+}
+
+.cp-string-clickable:hover {
+	outline: 1px dashed rgba(0, 0, 0, .35);
+	outline-offset: 2px;
+}
+
+.cp-string-copied,
+.cp-string-copied:hover {
+	outline: 2px solid #2e7d32;
+	outline-offset: 2px;
+}

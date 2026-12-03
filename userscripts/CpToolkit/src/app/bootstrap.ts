@@ -13,6 +13,7 @@ import {GmHttpClient} from "@adapters/userscript/gm-services";
 import {createSettingsPanel, type SettingsPanel} from "@features/settings-panel/index";
 import {addNavigationEntry} from "@features/settings-panel/navigation-entry";
 import {notifyUpdate} from "@features/settings-panel/update-notice";
+import {readToastPlace, TOAST_SETTINGS_ID} from "@domain/settings/toast-place";
 import {configureToasts} from "@ui/toast/toast";
 import {createServices, judges} from "./container";
 import {features} from "./registry";
@@ -37,7 +38,11 @@ export function bootstrap(): void {
 	const siteSettings = settings.forSite(page?.judge.id ?? null);
 	let panel: SettingsPanel | null = null;
 	const services = createServices(page, siteSettings, () => panel?.open());
-	configureToasts({region: host.name, close: () => services.translate("settings.close")});
+	configureToasts({
+		region: host.name,
+		close: () => services.translate("settings.close"),
+		defaultPlace: () => readToastPlace(siteSettings.storedOptions(TOAST_SETTINGS_ID)),
+	});
 
 	const runtime = new FeatureRuntime({
 		features,

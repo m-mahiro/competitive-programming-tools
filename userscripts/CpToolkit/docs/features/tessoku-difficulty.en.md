@@ -4,7 +4,7 @@
 
 > Show the difficulty ratings from the book on the Tessoku task list.
 
-<p><img src="../images/tessoku-difficulty.png" alt="Tessoku difficulty"><br><sub>Book difficulties shown in the Tessoku task list.</sub></p>
+<p><img src="../images/tessoku-difficulty.png" alt="Tessoku difficulty"><br><sub>The Tessoku task list. Difficulties precede the task names, and “Sort by difficulty” at the top left changes the order.</sub></p>
 
 ## How it works
 

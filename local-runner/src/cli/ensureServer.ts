@@ -1,6 +1,7 @@
 import {spawn} from "node:child_process";
 import path from "node:path";
 import {PROJECT_ROOT, SETTINGS, SETTINGS_FILE} from "../config";
+import type {RunnerStatusInfo} from "../types";
 import {getRunnerStatus} from "../runnerClient";
 
 const READY_TIMEOUT_MS = SETTINGS.server.startTimeoutMs;
@@ -40,12 +41,12 @@ function startServer(): void {
 			return;
 		}
 		// 新しいコンソール窓で wsl を直接起動（PowerShell を介さない）。
-		// --cd で Windows パスのまま作業ディレクトリ指定（スペース対応）、bash で .sh 実行（実行権限ビット不要）。
-		// cmd /k により .sh 終了後も窓が残り、エラーログを読める。
+		// bash で .sh を実行する（実行権限ビット不要）。cmd /k により .sh 終了後も窓が残り、エラーログを読める。
+		// フォルダは引数に入れず作業フォルダで渡す。パスの & などを cmd が命令の区切りと解釈しないようにするため。
 		const child = spawn(
 			"cmd.exe",
-			["/c", "start", "Local Runner", "cmd", "/k", "wsl.exe", "--cd", binDir, "--", "bash", "./start-local-runner.sh"],
-			{stdio: "ignore"},
+			["/c", "start", "Local Runner", "cmd", "/k", "wsl.exe", "--", "bash", "./start-local-runner.sh"],
+			{cwd: binDir, stdio: "ignore"},
 		);
 		child.unref();
 		return;
@@ -63,23 +64,24 @@ function startServer(): void {
 }
 
 /** CLI が server を叩く前に呼ぶ。未起動なら自動起動して ready まで待つ。 */
-export async function ensureLocalRunnerReady(startIfStopped = SETTINGS.server.autoStart): Promise<void> {
+export async function ensureLocalRunnerReady(startIfStopped = SETTINGS.server.autoStart): Promise<RunnerStatusInfo> {
 	const status = await getRunnerStatus(1500);
-	if (status?.status === "running") return;
+	if (status?.status === "running") return status;
 	if (!status && !startIfStopped) throw new Error("Local Runner is unavailable. Run serve to start it.");
 
 	try {
 		if (!status) startServer();
 	} catch (e) {
-		throw new Error(`Could not start Local Runner: ${e instanceof Error ? e.message : String(e)}`);
+		throw new Error(`Could not start Local Runner: ${e instanceof Error ? e.message : String(e)}`, {cause: e});
 	}
 
 	const deadline = Date.now() + READY_TIMEOUT_MS;
 	while (Date.now() < deadline) {
 		await new Promise(r => setTimeout(r, POLL_INTERVAL_MS));
-		if ((await getRunnerStatus(1500))?.status === "running") {
+		const ready = await getRunnerStatus(1500);
+		if (ready?.status === "running") {
 			console.error("Local Runner is ready.");
-			return;
+			return ready;
 		}
 	}
 	throw new Error(

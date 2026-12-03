@@ -1,10 +1,10 @@
 <div align="center">
 <h1>CP Toolkit</h1>
-<p><strong>27の機能を1本にまとめた競技プログラミング用 UserScript</strong></p>
+<p><strong>32の機能を1本にまとめた競技プログラミング用 UserScript</strong></p>
 <p>AtCoder の入出力例を横に並べる、提出結果を通知する、「問題」タブから各問題へ移動するなど、使いたい機能だけを有効にできます。</p>
 <p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><img src="https://img.shields.io/greasyfork/v/603262?label=Greasy%20Fork&color=670000" alt="Greasy Fork の版"></a>
 <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/greasyfork/l/603262" alt="ライセンス"></a></p>
-<p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><strong>インストール</strong></a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/COMPATIBILITY.md">他のスクリプトとの併用</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/issues">不具合と要望</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/README.en.md">English</a></p>
+<p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><strong>インストール</strong></a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.md">変更履歴</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/COMPATIBILITY.md">他のスクリプトとの併用</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/issues">不具合と要望</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/README.en.md">English</a></p>
 </div>
 
 ## 1. インストール
@@ -15,15 +15,19 @@
 
 ## 2. 使い方
 
-Tampermonkey の「設定を開く」、または AtCoder のヘッダーにある「CP Toolkit」から設定画面を開きます。各機能の ON/OFF や詳細設定を変更できます。設定はサイトごとに分かれていて、上のタブで切り替えます。タブには、そのサイトで動く機能と項目だけが並びます。Local Runner の URL など一部の項目は、全サイトで共通です。「再読み込みで反映」と表示されたら、下の「ページを再読み込み」を押してください。
+Tampermonkey の「設定を開く」か、AtCoder のヘッダーの「CP Toolkit」から設定画面を開きます。上部のタブでサイトを選び、各機能のスイッチや「詳細設定」を変更します。Local Runner の URL など、一部の設定は全サイトで共通です。
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit の設定画面" width="640"><br><sub>AtCoder の問題ページで開いた設定画面。上のタブで、設定するサイトを切り替えます。</sub></p>
+現在のサイトのタブでは、スイッチの横に機能の状態が表示されます。「このページは対象外」は別のページで使える機能、「待機中」はページの読み込み待ち、「起動に失敗」は機能を開始できなかったことを示します。「再読み込みで反映」と表示されたら、下部の「ページを再読み込み」を押してください。
 
-設定画面の一番下の「設定をファイルにバックアップ」で、機能の ON/OFF と詳細設定をファイルに保存できます。「ファイルから設定を復元」で読み込み直せます。設定画面は日本語と英語に対応しています。
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit の設定画面" width="640"><br><sub>AtCoder の問題ページで開いた設定画面。</sub></p>
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="設定のバックアップ" width="640"><br><sub>機能の一覧の一番下にある、設定のバックアップ、復元、初期化のボタン。</sub></p>
+「設定をファイルにバックアップ」で機能の ON/OFF と詳細設定を保存し、「ファイルから設定を復元」で読み込めます。「初期設定に戻す」を選んで確認すると、全サイトの設定が初期化されます。設定画面は日本語と英語に対応しています。
 
-新しいバージョンがあると通知が届きます。設定画面の「更新する」から更新できます。手動で確認するには「更新を確認」を押します。
+「通知」で画面内の通知の位置を選べます。機能ごとに変えるには、その機能の「詳細設定」を開きます。通知はクリックまたは中クリックで閉じます。非表示にすると、実行や提出が始まらなかった理由を知らせるエラー通知も表示されません。
+
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="設定のバックアップ" width="640"><br><sub>機能の一覧の下にある、通知の位置の指定と、設定のバックアップ、復元、初期化のボタン。</sub></p>
+
+設定画面下部の「変更履歴を開く」で使用中の版の変更点を確認できます。「更新を確認」を押すと、その場で新版を確認します。新版があると一度だけ通知が表示され、「変更内容」で新版の変更点を確認できます。「更新する」か通知の題名を押すと、Tampermonkey の更新画面が開きます。
 
 ## 3. 対象サイト
 
@@ -36,7 +40,7 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 </thead>
 <tbody><tr>
 <td>AtCoder&emsp;</td>
-<td>paiza の言語選択を除く26機能</td>
+<td>paiza の言語選択を除く31機能</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td>yukicoder&emsp;</td>
@@ -89,7 +93,7 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.md"><strong>サンプルの横並び</strong></a> <sub>既定で OFF</sub>&emsp;</td>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.md"><strong>サンプルの横並び</strong></a>&emsp;</td>
 <td>入出力例を横に並べ、幅は内容に合わせて自動で決めます。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
@@ -103,6 +107,10 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/statement-copy.md"><strong>問題文のコピー</strong></a>&emsp;</td>
 <td>問題文や制約などを項目ごとに、またはまとめてコピーできます。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/string-copy.md"><strong>文字列形式でコピー</strong></a>&emsp;</td>
+<td>問題文のコードを引用符などで囲んで表示し、クリックでコピーできます。</td>
 </tr>
 </tbody></table>
 
@@ -167,12 +175,28 @@ Tampermonkey の「設定を開く」、または AtCoder のヘッダーにあ�
 <td>解説一覧で、各解説の本文をリンクの下に展開します。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/editorial-dropdown.md"><strong>解説のドロップダウン</strong></a>&emsp;</td>
+<td>「解説」タブから、解説のある問題の解説ページへ移動できます。</td>
+</tr>
+<tr>
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/tessoku-difficulty.md"><strong>鉄則本の難易度表示</strong></a>&emsp;</td>
 <td>『競技プログラミングの鉄則』の問題一覧に、書籍の難易度を表示します。</td>
 </tr>
-<tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/virtual-timer.md"><strong>バーチャル参加のタイマー</strong></a>&emsp;</td>
 <td>バーチャル参加の開始までの時間と、競技中の残り時間を表示します。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/first-task-button.md"><strong>最初の問題へのボタン</strong></a>&emsp;</td>
+<td>コンテスト開始時のポップアップから、最初の問題を開けます。</td>
+</tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/task-title.md"><strong>タブのタイトルにコンテスト名</strong></a>&emsp;</td>
+<td>問題ページのタイトルの先頭に、コンテスト名を追加します。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/standings-lap.md"><strong>順位表のラップタイム</strong></a>&emsp;</td>
+<td>順位表の解いた時刻の横に、直前の AC からの時間を表示します。</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/clar-notifier.md"><strong>Clar の通知</strong></a>&emsp;</td>
@@ -261,6 +285,8 @@ KaTeX、Prettify、Pyodide、AtCoder Library は、版を固定して読み込�
 <li><strong>提出結果による問題の色分け</strong>: 問題一覧を開いたときと、ドロップダウンを初めて開いたときに、自分の提出一覧を全ページ順に取得します。開始から5分は取得しません。</li>
 <li><strong>問題のドロップダウン</strong>: コンテストごとに1回取得し、10日間記憶します。</li>
 <li><strong>解説の一覧表示</strong>: 画面に表示された解説だけを、0.5秒間隔で取得します。</li>
+<li><strong>解説のドロップダウン</strong>: メニューを初めて開いたときに、解説一覧を1回取得します。</li>
+<li><strong>最初の問題へのボタン</strong>: ボタンを押したときに問題一覧を取得します。記憶した一覧があれば取得しません。</li>
 <li><strong>次のコンテスト</strong>: 「次のコンテスト」を開いたときだけ取得し、1時間記憶します。</li>
 <li><strong>レーティンググラフにパフォーマンスを表示</strong>: ユーザーのページを開いたときに1回取得します。</li>
 <li><strong>Easy Test+</strong> は、提出ページで入出力例を取得します。AtCoder のコードテストで実行するときはコードと入力を送ります。</li>

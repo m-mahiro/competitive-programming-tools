@@ -4,7 +4,7 @@
 
 > 『競技プログラミングの鉄則』の問題一覧に、書籍の難易度を表示します。
 
-<p><img src="../images/tessoku-difficulty.png" alt="鉄則本の難易度表示"><br><sub>鉄則本の問題一覧に、書籍の難易度を表示した例。</sub></p>
+<p><img src="../images/tessoku-difficulty.png" alt="鉄則本の難易度表示"><br><sub>鉄則本の問題一覧の例。問題名の前に難易度が付き、左上の「難易度順で並べ替え」で並び順を切り替えます。</sub></p>
 
 ## 使い方
 

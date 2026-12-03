@@ -90,6 +90,35 @@ describe("AtCoderSite", () => {
 		expect(samples[0]?.anchors[0]).toBe(document.querySelector(".btn-copy") ?? undefined);
 	});
 
+	test.each([
+		["入力例１", "出力例１"],
+		["Input Example #1", "Output Example #1"],
+		["Input Example1", "Output Example1"],
+		["Sample Input 1", "Output for the Sample Input 1"],
+		["入力例 1", "入力例 1 に対する出力例"],
+	])("見出しが「%s」「%s」でも、入力と出力の組にする", async (input, output) => {
+		history.replaceState(null, "", "/contests/abc3/tasks/abc3_a");
+		// 先頭のコードの欄があると、見出しを読めないときの代替の読み方では組にならない
+		document.body.innerHTML = `<div id="task-statement"><pre>code</pre><h3>${input}</h3><pre>1</pre><h3>${output}</h3><pre>2</pre></div>`;
+		expect(await new AtCoderSite(bridge, noHttp).samples()).toMatchObject([{input: "1", output: "2"}]);
+	});
+
+	test("入出力形式の欄がない講座のページでは、本文のコードをサンプルにしない", async () => {
+		history.replaceState(null, "", "/contests/abc4/tasks/abc4_a");
+		document.body.innerHTML = `<div id="task-statement">
+			<div class="part"><section><h3>main関数</h3><pre>int main() {}</pre></section></div>
+			<div class="part"><section><h3>実行結果</h3><pre>こんにちは</pre></section></div>
+		</div>`;
+		expect(await new AtCoderSite(bridge, noHttp).samples()).toEqual([]);
+	});
+
+	test("整形で行ごとに分かれたサンプルは、改行を戻して読む", async () => {
+		history.replaceState(null, "", "/contests/arc1/tasks/arc1_1");
+		const pre = (...lines: string[]) => `<pre class="prettyprint linenums prettyprinted"><ol class="linenums">${lines.map((line) => `<li><span>${line}</span></li>`).join("")}</ol></pre>`;
+		document.body.innerHTML = `<div id="task-statement"><h3>入力例 1</h3>${pre("1", "2 3")}<h3>出力例 1</h3>${pre("6")}</div>`;
+		expect(await new AtCoderSite(bridge, noHttp).samples()).toMatchObject([{input: "1\n2 3\n", output: "6\n"}]);
+	});
+
 	describe("日英併記の問題ページ", () => {
 		const block = (title: string, body: string) => `<div class="part"><section><h3>${title}</h3><div class="div-btn-copy"></div><pre>${body}</pre></section></div>`;
 		const language = (name: string, style: string, ...parts: string[]) => `<span class="lang-${name}" style="${style}">${parts.join("")}</span>`;
@@ -127,7 +156,7 @@ describe("AtCoderSite", () => {
 		const blocks = '<div class="part"><section><pre>1</pre></section></div><div class="part"><section><pre>2</pre></section></div>'
 			+ '<div class="part"><section><pre>3</pre></section></div><div class="part"><section><pre>4</pre></section></div>';
 		const html = `<div id="task-statement"><span class="lang">
-			<span class="lang-ja">${blocks}</span><span class="lang-en">${blocks}</span>
+			<span class="lang-ja"><div class="io-style"></div>${blocks}</span><span class="lang-en"><div class="io-style"></div>${blocks}</span>
 		</span></div>`;
 		const http = new FakeHttpClient(() => ({status: 200, text: html}));
 		const site = new AtCoderSite(bridge, http);

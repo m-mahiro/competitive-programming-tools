@@ -1,5 +1,5 @@
-import {afterEach, beforeEach, describe, expect, test} from "bun:test";
-import {configureToasts, showToast, type Toast} from "@ui/toast/toast";
+import {beforeEach, describe, expect, test} from "bun:test";
+import {configureToasts, showToast, type Toast, type ToastPlace} from "@ui/toast/toast";
 import {wait} from "../support/dom";
 
 function toasts(): HTMLElement[] {
@@ -14,17 +14,18 @@ function toastRegion(): HTMLElement | null {
 	return null;
 }
 
-const base: Toast = {title: "AC: A - Problem", detail: "12 ms", tone: "success", durationMs: 10_000};
+/** 通知の領域の位置と、その中の通知の題名。 */
+function placed(): string[] {
+	return [...document.body.children].flatMap((host) => [...host.shadowRoot?.querySelectorAll(".toast-title") ?? []]
+		.map((title) => `${(host as HTMLElement).dataset.position} ${title.textContent}`));
+}
+
+const base: Toast = {title: "AC: A - Problem", detail: "12 ms", tone: "success", durationMs: 10_000, place: "inherit"};
+let defaultPlace: ToastPlace = "top-left";
 
 beforeEach(() => {
-	configureToasts({region: "CP Toolkit", close: () => "閉じる"});
-	// ほかのテストが残した通知と、待たされたままの通知を片付ける
-	showToast({...base, title: "leftover"});
-	for (const toast of toasts()) toast.click();
-});
-
-afterEach(() => {
-	for (const toast of toasts()) toast.click();
+	defaultPlace = "top-left";
+	configureToasts({region: "CP Toolkit", close: () => "閉じる", defaultPlace: () => defaultPlace});
 });
 
 describe("通知", () => {
@@ -47,6 +48,37 @@ describe("通知", () => {
 		button!.click();
 		expect(toasts()).toEqual([second!]);
 		second!.click();
+		expect(toasts()).toEqual([]);
+	});
+
+	test("指定がなければ全体の設定の位置に出し、指定があればその位置に出す", () => {
+		showToast({...base, title: "inherit"});
+		defaultPlace = "bottom-right";
+		showToast({...base, title: "later"});
+		showToast({...base, title: "own", place: "top-right"});
+		expect(placed().sort()).toEqual(["bottom-right later", "top-left inherit", "top-right own"]);
+	});
+
+	test("表示しない指定は出さない。全体が表示しないでも、位置の指定があれば出す", () => {
+		showToast({...base, title: "own off", place: "off"});
+		defaultPlace = "off";
+		showToast({...base, title: "all off"});
+		showToast({...base, title: "own on", place: "bottom-left"});
+		expect(placed()).toEqual(["bottom-left own on"]);
+	});
+
+	test("中ボタンのクリックで消し、リンクは開かず、自動スクロールも始めない", () => {
+		showToast({...base, href: "https://example.invalid/submissions/1"});
+		const link = toasts()[0]!.querySelector("a")!;
+		const down = new MouseEvent("mousedown", {button: 1, bubbles: true, cancelable: true});
+		link.dispatchEvent(down);
+		expect(down.defaultPrevented).toBe(true);
+		const right = new MouseEvent("auxclick", {button: 2, bubbles: true, cancelable: true});
+		link.dispatchEvent(right);
+		expect(toasts().length).toBe(1);
+		const middle = new MouseEvent("auxclick", {button: 1, bubbles: true, cancelable: true});
+		link.dispatchEvent(middle);
+		expect(middle.defaultPrevented).toBe(true);
 		expect(toasts()).toEqual([]);
 	});
 

@@ -1,4 +1,4 @@
-import {describe, expect, mock, test} from "bun:test";
+import {describe, expect, mock, spyOn, test} from "bun:test";
 import type {FeatureServices} from "@application/feature/definition";
 import type {CodeEditor} from "@application/ports/code-editor";
 import {SHORTCUT_ACTIONS, ShortcutActions} from "@application/shortcuts/shortcut-actions";
@@ -75,9 +75,10 @@ describe("keyboardShortcuts の入出力例、問題、ページの操作", () =
 		history.replaceState(null, "", "/contests/abc1/tasks/abc1_b");
 		const tasks = ["a", "b", "x"].map((id) => ({url: `/contests/abc1/tasks/abc1_${id}`, label: id.toUpperCase(), name: ""}));
 		const visited: string[] = [];
-		const assign = mock((url: string | URL) => visited.push(String(url)));
-		const original = Object.getOwnPropertyDescriptor(window.location, "assign");
-		Object.defineProperty(window.location, "assign", {value: assign, configurable: true});
+		// assign は location 自身ではなく prototype にあるので、上書きせずに spyOn で包み、最後に戻す
+		const assign = spyOn(window.location, "assign").mockImplementation((url: string | URL) => {
+			visited.push(String(url));
+		});
 		try {
 			await start({contestTasks: async () => tasks});
 			pressKey("ArrowRight", {ctrlKey: true, shiftKey: true, altKey: true});
@@ -88,7 +89,7 @@ describe("keyboardShortcuts の入出力例、問題、ページの操作", () =
 			await wait();
 			expect(visited).toEqual(["/contests/abc1/tasks/abc1_x", "/contests/abc1/tasks/abc1_a", "/contests/abc1/tasks/abc1_x"]);
 		} finally {
-			if (original) Object.defineProperty(window.location, "assign", original);
+			assign.mockRestore();
 		}
 	});
 });
@@ -103,7 +104,7 @@ describe("keyboardShortcuts の折りたたみと Mac のキー", () => {
 		const editor = {foldAtCursor: fold, unfoldAtCursor: unfold} as unknown as CodeEditor;
 		await keyboardShortcuts.run(undefined, createFakeServices({
 			judge: site,
-			isOnRoute: () => false,
+			isOnRoute: (route) => route === "atcoder:task",
 			openSettings: () => undefined,
 			editors: {locate: async () => editor},
 		}));
@@ -135,7 +136,7 @@ describe("keyboardShortcuts の重なったキー", () => {
 		// Easy Test+ の動かないページで、提出を Easy Test+ と同じキーにする
 		await keyboardShortcuts.run({submit: "Ctrl+Enter"}, createFakeServices({
 			judge: paiza,
-			isOnRoute: () => false,
+			isOnRoute: (route) => route === "paiza:page",
 			openSettings: () => undefined,
 			editors: {locate: async () => null},
 		}));
@@ -149,12 +150,22 @@ describe("keyboardShortcuts の提出", () => {
 	const target = {editor: "ace", editorElements: ["#editor"], submitButtons: ["#submit"]} as const;
 	const judge = {id: "atcoder", name: "AtCoder", matches: [], routes: {}, navigationLists: [], submission: target};
 	const noEditor = {locate: async () => null};
+	const onTask = {judge, editors: noEditor, isOnRoute: (route: string) => route === "atcoder:task", openSettings: () => undefined};
+
+	test("提出欄の無いページでは、提出欄とエディタを探さない", async () => {
+		const locate = mock(async () => null);
+		const submissionForm = mock(() => new Promise<never>(() => undefined));
+		await keyboardShortcuts.run(undefined, createFakeServices({...onTask, isOnRoute: () => false, editors: {locate}, submissionForm}));
+		await wait();
+		expect(submissionForm).not.toHaveBeenCalled();
+		expect(locate).not.toHaveBeenCalled();
+	});
 
 	test("ショートカットキーの機能で提出ボタンを押す", async () => {
 		document.body.innerHTML = '<button id="submit"></button>';
 		const click = mock(() => undefined);
 		document.querySelector("#submit")?.addEventListener("click", click);
-		await keyboardShortcuts.run(undefined, createFakeServices({judge, editors: noEditor, openSettings: () => undefined}));
+		await keyboardShortcuts.run(undefined, createFakeServices(onTask));
 		await wait();
 
 		pressKey("Enter", {ctrlKey: true});
@@ -164,7 +175,7 @@ describe("keyboardShortcuts の提出", () => {
 	});
 
 	test("提出ボタンにカーソルを乗せるとショートカットを表示する", async () => {
-		await keyboardShortcuts.run(undefined, createFakeServices({judge, editors: noEditor, openSettings: () => undefined}));
+		await keyboardShortcuts.run(undefined, createFakeServices(onTask));
 		await wait();
 		// 起動の後にサイトが作ったボタンでも表示する
 		document.body.innerHTML = '<button id="submit"></button>';
@@ -172,12 +183,12 @@ describe("keyboardShortcuts の提出", () => {
 		expect(tooltipText()).toBe("Ctrl+Shift+Enter");
 	});
 
-	test("ショートカットキーは自分で選べ、none で使わない", async () => {
+	test("ショートカットキーは自分で選べ、空欄(以前の none も)で使わない", async () => {
 		document.body.innerHTML = '<button id="submit"></button>';
 		const click = mock(() => undefined);
 		const openSettings = mock(() => undefined);
 		document.querySelector("#submit")?.addEventListener("click", click);
-		await keyboardShortcuts.run({submit: "alt+s", openSettings: "none"}, createFakeServices({judge, editors: noEditor, openSettings}));
+		await keyboardShortcuts.run({submit: "alt+s", openSettings: "none"}, createFakeServices({...onTask, openSettings}));
 		await wait();
 		pressKey("s", {altKey: true});
 		expect(click).toHaveBeenCalledTimes(1);

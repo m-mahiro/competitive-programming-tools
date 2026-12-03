@@ -6,10 +6,10 @@ function toasts(): HTMLElement[] {
 	return [...document.body.children].flatMap((host) => [...host.shadowRoot?.querySelectorAll<HTMLElement>(".toast") ?? []]);
 }
 
-const base: Toast = {title: "AC: A - Problem", detail: "12 ms", tone: "success", durationMs: 10_000};
+const base: Toast = {title: "AC: A - Problem", detail: "12 ms", tone: "success", durationMs: 10_000, place: "inherit"};
 
 beforeEach(() => {
-	configureToasts({region: "CP Toolkit", close: () => "閉じる"});
+	configureToasts({region: "CP Toolkit", close: () => "閉じる", defaultPlace: () => "top-left"});
 	// ほかのテストが残した通知と、待たされたままの通知を片付ける
 	showToast({...base, title: "leftover"});
 	for (const toast of toasts()) toast.click();

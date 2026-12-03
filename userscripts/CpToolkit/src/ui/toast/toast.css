@@ -1,7 +1,6 @@
-/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の左上に固定する */
+/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の隅に固定する */
 :host {
 	position: fixed;
-	inset: 120px auto auto 20px;
 	z-index: 2147483000;
 	width: min(360px, calc(100vw - 40px));
 	height: auto;
@@ -10,6 +9,22 @@
 	border: 0;
 	background: transparent;
 	overflow: visible;
+}
+
+:host([data-position="top-left"]) {
+	inset: 120px auto auto 20px;
+}
+
+:host([data-position="top-right"]) {
+	inset: 120px 20px auto auto;
+}
+
+:host([data-position="bottom-left"]) {
+	inset: auto auto 20px 20px;
+}
+
+:host([data-position="bottom-right"]) {
+	inset: auto 20px 20px auto;
 }
 
 .toasts {

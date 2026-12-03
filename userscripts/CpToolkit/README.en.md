@@ -1,10 +1,10 @@
 <div align="center">
 <h1>CP Toolkit</h1>
-<p><strong>27 competitive programming features in one userscript</strong></p>
+<p><strong>32 competitive programming features in one userscript</strong></p>
 <p>View samples side by side, get verdict notifications and jump between tasks on AtCoder. Turn on just the features you want.</p>
 <p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><img src="https://img.shields.io/greasyfork/v/603262?label=Greasy%20Fork&color=670000" alt="Greasy Fork version"></a>
 <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/greasyfork/l/603262" alt="License"></a></p>
-<p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><strong>Install</strong></a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/COMPATIBILITY.md">Using other scripts</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/issues">Bugs and requests</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/README.md">日本語</a></p>
+<p><a href="https://greasyfork.org/scripts/603262-cp-toolkit"><strong>Install</strong></a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.en.md">Changelog</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/COMPATIBILITY.md">Using other scripts</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/issues">Bugs and requests</a> ・ <a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/README.md">日本語</a></p>
 </div>
 
 ## 1. Installation
@@ -15,15 +15,19 @@
 
 ## 2. Usage
 
-Choose "Open settings" in Tampermonkey or "CP Toolkit" in the AtCoder header. Toggle individual features or open their detailed settings. Settings are kept per site. Switch sites with the tabs at the top; each tab lists only the features and settings that work there. A few settings, such as the Local Runner URL, are shared by all sites. If a feature shows "Reload to apply", choose "Reload page" at the bottom.
+Choose “Open settings” in Tampermonkey or “CP Toolkit” in the AtCoder header. Select a site in the tabs at the top, then toggle a feature or open its “Options”. Some settings, including the Local Runner URL, apply to all sites.
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit settings" width="640"><br><sub>The settings opened on an AtCoder task page. Switch the site to configure with the tabs at the top.</sub></p>
+On the current site’s tab, each switch shows the feature’s status. “Not on this page” means the feature works on other pages. “Waiting” means the page is still loading. “Failed to start” means the feature could not start. If you see “Reload to apply”, choose “Reload page” at the bottom.
 
-Use "Back up settings to a file" at the bottom of the settings to save feature toggles and detailed settings to a file, and "Restore settings from a file" to load them again. The interface is available in Japanese and English.
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings.png" alt="CP Toolkit settings" width="640"><br><sub>The settings opened on an AtCoder task page.</sub></p>
 
-<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="Settings backup" width="640"><br><sub>Buttons to back up, restore and reset the settings, at the bottom of the feature list.</sub></p>
+Use “Back up settings to a file” to save feature switches and options, and “Restore settings from a file” to load them. Confirming “Reset to defaults” resets all sites. The settings are available in Japanese and English.
 
-When a newer version exists, a notice appears once in the corner of the page, and an "Update to" link appears at the bottom right of the settings. Opening the link shows the update page of Tampermonkey. "Check for updates" in the settings checks right away.
+Choose the position of on-page notifications under “Notifications”, or override it in a feature’s options. Click or middle-click a notification to dismiss it. Hiding notifications also hides errors that explain why a test or submission did not start.
+
+<p><img src="https://raw.githubusercontent.com/nsubaru11/competitive-programming-tools/main/userscripts/CpToolkit/docs/images/settings-backup.png" alt="Settings backup" width="640"><br><sub>Below the feature list: the notification position, and buttons to back up, restore and reset the settings.</sub></p>
+
+Choose “Open the changelog” at the bottom of the settings to read the changes in your installed version. Choose “Check for updates” to check immediately. When an update is available, a notification appears once. Choose “What's new” to read the changes or “Update to” to open the Tampermonkey update screen. Clicking the notification title also opens the update screen.
 
 ## 3. Supported sites
 
@@ -36,7 +40,7 @@ When a newer version exists, a notice appears once in the corner of the page, an
 </thead>
 <tbody><tr>
 <td>AtCoder&emsp;</td>
-<td>26 features (all except paiza language selection)</td>
+<td>31 features (all except paiza language selection)</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td>yukicoder&emsp;</td>
@@ -89,7 +93,7 @@ All features are enabled from the start, except those marked <sub>off by default
 </tr>
 </thead>
 <tbody><tr>
-<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.en.md"><strong>Side-by-side samples</strong></a> <sub>off by default</sub>&emsp;</td>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/efficient-layout.en.md"><strong>Side-by-side samples</strong></a>&emsp;</td>
 <td>Show samples side by side, with each pair's width fitted to its contents automatically.</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
@@ -103,6 +107,10 @@ All features are enabled from the start, except those marked <sub>off by default
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/statement-copy.en.md"><strong>Copy statement</strong></a>&emsp;</td>
 <td>Copy sections such as the statement and constraints individually or together.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/string-copy.en.md"><strong>Copy as string</strong></a>&emsp;</td>
+<td>Show inline code in task statements with quotes or other wrappers, and copy it with a click.</td>
 </tr>
 </tbody></table>
 
@@ -167,12 +175,28 @@ All features are enabled from the start, except those marked <sub>off by default
 <td>Read editorials directly below their links on the editorials page.</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/editorial-dropdown.en.md"><strong>Editorial dropdown</strong></a>&emsp;</td>
+<td>Open the editorial page of a task that has editorials from the Editorial tab.</td>
+</tr>
+<tr>
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/tessoku-difficulty.en.md"><strong>Tessoku difficulty</strong></a>&emsp;</td>
 <td>Show the difficulty ratings from the book on the Tessoku task list.</td>
 </tr>
-<tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/virtual-timer.en.md"><strong>Virtual contest timer</strong></a>&emsp;</td>
 <td>See the time until your virtual contest starts and the time remaining once it begins.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/first-task-button.en.md"><strong>First task button</strong></a>&emsp;</td>
+<td>Open the first task from the popup shown when a contest starts.</td>
+</tr>
+<tr style="background-color: rgba(128, 128, 128, 0.1)">
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/task-title.en.md"><strong>Contest name in the tab title</strong></a>&emsp;</td>
+<td>Prefix task page titles with the contest name.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/standings-lap.en.md"><strong>Lap times in standings</strong></a>&emsp;</td>
+<td>Show the time since the previous AC next to each solve time in the standings.</td>
 </tr>
 <tr style="background-color: rgba(128, 128, 128, 0.1)">
 <td><a href="https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/docs/features/clar-notifier.en.md"><strong>Clarification notifications</strong></a>&emsp;</td>
@@ -261,6 +285,8 @@ KaTeX, Prettify, Pyodide and AtCoder Library are loaded at pinned versions. "Add
 <li><strong>Task status colors</strong>: Fetches every page of your submissions in order when you open the task list or open the dropdown for the first time, but not in the first 5 minutes of a contest</li>
 <li><strong>Tasks dropdown</strong>: Fetches once per contest and remembers it for 10 days</li>
 <li><strong>All editorials</strong>: Fetches only the editorials shown on screen, every 0.5 seconds</li>
+<li><strong>Editorial dropdown</strong>: Fetches the editorial list once, when you open the menu for the first time</li>
+<li><strong>First task button</strong>: Fetches the task list when you press the button, unless it is already remembered</li>
 <li><strong>Next contests</strong>: Fetches only when you open Next contests and remembers it for 1 hour</li>
 <li><strong>Performance on the rating graph</strong>: Fetches once when you open a user page</li>
 <li><strong>Easy Test+</strong> fetches samples on the submission page and sends code and input when you run an AtCoder custom test.</li>

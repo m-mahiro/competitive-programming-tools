@@ -6,6 +6,8 @@
 
 **This feature is off by default. Turn it on in the settings.**
 
+<p><img src="../images/submission-timer.png" alt="Delayed submission input"><br><sub>The input screen opened by “Delayed submission”. Enter the minutes until submission and choose “Schedule”.</sub></p>
+
 ## How it works
 
 - Open “Delayed submission” beside the submit button, enter the delay in minutes and choose “Schedule”.

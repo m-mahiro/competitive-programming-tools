@@ -69,9 +69,11 @@
 	display: inline-block;
 	margin: 3px;
 	padding: 0.2em 0.6em 0.3em;
+	border: 0;
 	border-radius: 0.25em;
 	background: #777;
 	color: #fff;
+	font-family: inherit;
 	font-size: 75%;
 	font-weight: 700;
 	line-height: 1;

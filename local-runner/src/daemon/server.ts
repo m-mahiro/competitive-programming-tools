@@ -10,6 +10,7 @@ import * as color from "../utils/color";
 import * as logging from "../utils/logging";
 import * as compiler from "./compiler";
 import * as dispatcher from "./dispatcher";
+import * as javaTools from "./javaTools";
 import {
 	availableLanguages,
 	BadRequestError,
@@ -54,13 +55,14 @@ function statusResponse(): RunnerStatusInfo {
 		latestVersion: latestVersion(),
 		pid: process.pid,
 		uptimeMs: Date.now() - serverStartedAt,
-		javaVersion: compiler.JAVA_VERSION,
-		runnerLabel: compiler.RUNNER_LABEL,
+		javaVersion: javaTools.JAVA_VERSION,
+		runnerLabel: javaTools.RUNNER_LABEL,
 		dispatcherRunning: dispatcher.isDispatcherRunning(),
 		librarySource: loadedLibrarySource(),
 		languages: availableLanguages().map(({name}) => name),
 		skippedLanguages: describeSkippedLanguages(),
 		compileCacheSize: compiler.getCompileCacheSize(),
+		maxParallelRuns: config.RUNNER_CONFIG.maxParallelRuns,
 		compileCacheMax: config.RUNNER_CONFIG.maxCacheSize,
 		settingsFile: config.SETTINGS_FILE,
 		settingsDigest: serverSettingsDigest(config.SETTINGS),
@@ -197,7 +199,8 @@ export function createRunnerServer(requestShutdown: () => void, isReady = () => 
 			if (!res.headersSent) res.writeHead(200, {"Content-Type": "application/json"});
 			res.end(JSON.stringify(response));
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
+			// 応答に載せるのは Error の message だけにする。ほかの値は、中身を文字列にして返さない。
+			const message = error instanceof Error ? error.message : "Unknown error.";
 			if (res.headersSent) {
 				res.end(JSON.stringify({status: "internalError", stderr: message}));
 				return;

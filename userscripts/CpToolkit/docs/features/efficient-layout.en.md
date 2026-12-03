@@ -4,9 +4,7 @@
 
 > Show samples side by side, with each pair's width fitted to its contents automatically.
 
-**This feature is off by default. Turn it on in the settings.**
-
-<p><img src="../images/efficient-layout.png" alt="Side-by-side samples"><br><sub>Samples placed side by side.</sub></p>
+<p><img src="../images/efficient-layout.png" alt="Side-by-side samples"><br><sub>Two sample pairs. In each pair the output follows below the input, and the next pair sits to its right.</sub></p>
 
 ## How it works
 
@@ -15,8 +13,6 @@
 - For equal widths, select “Fixed” and enter a percentage of the viewport width.
 
 ## Detailed settings
-
-Open this feature’s “Detailed settings” in CP Toolkit.
 
 | Setting                                            | Default |
 |----------------------------------------------------|---------|

@@ -1,13 +1,17 @@
-.notice {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 16px;
-	padding: 8px 12px;
+/* 押しやすいように、この画面のボタンは高くする */
+button {
+	min-height: 36px;
+	padding: 6px 16px;
+}
+
+/* 足元の再読み込みボタンの横に出す。[hidden] が display に負けないよう、表示するときだけ指定する */
+.notice:not([hidden]) {
+	display: inline-block;
+	padding: 6px 12px;
 	border-radius: 8px;
 	background: var(--cp-notice-surface);
 	color: var(--cp-notice-text);
+	font-size: 13px;
 }
 
 .site-tabs {
@@ -20,7 +24,7 @@
 
 .site-tabs button {
 	margin-bottom: -1px;
-	padding: 6px 10px;
+	padding: 6px 12px;
 	font-size: 13px;
 	border: 1px solid transparent;
 	border-radius: 6px 6px 0 0;
@@ -108,7 +112,7 @@
 }
 
 .feature-options {
-	padding: 0 12px 10px;
+	padding: 0 12px 4px;
 }
 
 .feature-options summary {
@@ -117,10 +121,113 @@
 	cursor: pointer;
 }
 
+/* 「詳細設定」の見出しは、上下の余白まで押せるようにする */
+.feature-options > summary {
+	padding: 6px 0;
+}
+
+/* 長い項目名が折り返さないよう、ほかの画面より広くする */
+dialog {
+	width: min(720px, calc(100vw - 32px));
+}
+
+/* 詳細設定が縦に長くならないよう、小さな項目は横に並べる */
 .feature-fields {
-	display: grid;
-	gap: 12px;
-	margin-top: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	padding: 4px 0 8px;
+}
+
+.feature-fields > * {
+	flex: 0 0 100%;
+	min-width: 0;
+}
+
+/* 半分の幅に収まるものは2つ並べる。相手がいないか、収まらないものは、右の端まで使う */
+.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+	flex: 1 0 auto;
+	min-width: calc(50% - 8px);
+	max-width: 100%;
+}
+
+/* チェックボックスと色は、見出しを右に添える */
+.field.field-boolean,
+.field.field-color {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	cursor: pointer;
+}
+
+.field-boolean .field-label,
+.field-color .field-label {
+	color: var(--cp-text);
+}
+
+/* そのほかの項目は、見出しの右に入力欄を置く。見出しが長ければ、入力欄を次の行の右端に送る */
+.field.field-text,
+.field.field-number,
+.field.field-select {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+}
+
+:is(.field-text, .field-number, .field-select) > .field-label {
+	flex: 1 1 auto;
+}
+
+:is(.field-text, .field-number, .field-select) > :is(input, select, .segmented) {
+	flex: 0 0 240px;
+	max-width: 100%;
+	margin-left: auto;
+}
+
+/* 2つの状態をつなげて並べ、選んでいる方を塗る */
+.segmented {
+	display: flex;
+}
+
+.segmented > button {
+	flex: 1;
+	border-radius: 0;
+}
+
+.segmented > button:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+.segmented > button:last-child {
+	margin-left: -1px;
+	border-radius: 0 6px 6px 0;
+}
+
+.segmented > button[aria-pressed="true"] {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+}
+
+/* 組で使う文字の欄は、入力欄が残りの幅を使う */
+.field.field-paired {
+	flex-wrap: nowrap;
+	gap: 8px;
+}
+
+.field-paired > .field-label {
+	flex: none;
+}
+
+.field.field-paired > input {
+	flex: 1 1 80px;
+	min-width: 80px;
+}
+
+.field-error {
+	flex-basis: 100%;
 }
 
 .backup-actions {
@@ -138,6 +245,29 @@
 	font-size: 12px;
 }
 
-.footer-version a {
-	font-weight: bold;
+/* リンクも、ほかのボタンと同じ見た目にして、押せることが分かるようにする */
+.button-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 6px 16px;
+	box-sizing: border-box;
+	border: 1px solid var(--cp-border);
+	border-radius: 6px;
+	background: var(--cp-surface-muted);
+	color: var(--cp-text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button-link:hover {
+	border-color: var(--cp-text-muted);
+}
+
+/* 更新するボタンは、ほかより目立たせる */
+.button-link.primary {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+	font-weight: 600;
 }

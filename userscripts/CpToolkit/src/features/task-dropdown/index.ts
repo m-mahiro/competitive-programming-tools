@@ -5,6 +5,7 @@ import {contestIdOf} from "@domain/page/route";
 import {isRecordOf} from "@domain/validation/guards";
 import {defineFeature} from "@application/feature/definition";
 import {type KeyValueStore, readStored} from "@application/ports/key-value-store";
+import {attachTabMenu} from "@ui/dropdown/tab-menu";
 import {h, injectStyle} from "@ui/element";
 import {createOpenTasksModal} from "./open-tasks-modal";
 import css from "./task-dropdown.css" with {type: "text"};
@@ -20,14 +21,7 @@ function turnIntoDropdown(tab: HTMLAnchorElement): HTMLElement {
 	tab.setAttribute("role", "button");
 	tab.setAttribute("aria-haspopup", "true");
 	tab.setAttribute("aria-expanded", "false");
-	tab.append(h("span", {className: "caret"}));
-	const menu = h("ul", {className: "dropdown-menu cp-task-menu"});
-	const item = tab.parentElement;
-	item?.classList.add("dropdown");
-	item?.append(menu);
-	item?.addEventListener("mouseenter", () => item.classList.add("open"));
-	item?.addEventListener("mouseleave", () => item.classList.remove("open"));
-	return menu;
+	return attachTabMenu(tab, "cp-task-menu");
 }
 
 function createNewTabToggle(state: KeyValueStore, translate: Translate): HTMLElement {

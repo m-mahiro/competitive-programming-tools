@@ -2,10 +2,10 @@
 // @name           CP Toolkit
 // @name:en        CP Toolkit
 // @namespace      https://github.com/nsubaru11/atcoder-java-tools/tree/main/userscripts
-// @version        3.0.2
-// @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
-// @description:en 27 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
-// @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全27機能をまとめた UserScript です。機能ごとに ON/OFF できます。
+// @version        3.3.0
+// @description    入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
+// @description:en 32 individually configurable features for competitive programming, primarily on AtCoder, including side-by-side samples, verdict notifications and a Tasks dropdown.
+// @description:ja 入出力例の横並び、提出結果の通知、問題のドロップダウンなど、AtCoder を中心に使える全32機能をまとめた UserScript です。機能ごとに ON/OFF できます。
 // @author         nsubaru
 // @license        MIT AND Apache-2.0 AND 0BSD
 // @homepageURL    https://github.com/nsubaru11/competitive-programming-tools/tree/main/userscripts/CpToolkit
@@ -271,6 +271,16 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 
 (() => {
 	// CpToolkit/src/domain/page/route.ts
+	var SUBMISSION_ROUTES = [
+		"atcoder:task",
+		"atcoder:submit",
+		"atcoder:customTest",
+		"codeforces:page",
+		"aoj:page",
+		"libraryChecker:page",
+		"paiza:page",
+		"yukicoder:problem",
+	];
 	var PATH_AND_QUERY_PATTERN = /^[a-z]+:\/\/[^/?#]+([^#]*)/i;
 	var CONTEST_PATH_PATTERN = /^\/contests\/([^/?#]+)/;
 
@@ -427,10 +437,22 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	}
 
 	// ../shared/src/atcoder-samples.ts
+	var SAMPLE_HEADINGS = [
+		{input: true, pattern: /^(?:入力例|Sample Input|Input Example)\s*#?\s*(\d*)$/i},
+		{
+			input: false,
+			pattern: /^(?:出力例|Sample Output|Output Example|Output for (?:the )?Sample Input)\s*#?\s*(\d*)$/i,
+		},
+		{input: false, pattern: /^入力例\s*#?\s*(\d*)\s*に対する出力例$/},
+	];
+
 	function atCoderSampleHeading(text) {
-		const match = /^(入力例|出力例|Sample Input|Sample Output)\s*(\d*)$/i.exec(text.trim());
-		if (!match) return null;
-		return {input: /^(入力例|Sample Input)$/i.test(match[1]), number: match[2] ? Number(match[2]) : undefined};
+		const heading = text.normalize("NFKC").trim();
+		for (const {input, pattern} of SAMPLE_HEADINGS) {
+			const match = pattern.exec(heading);
+			if (match) return {input, number: match[1] ? Number(match[1]) : undefined};
+		}
+		return null;
 	}
 
 	// ../shared/src/query.ts
@@ -1280,7 +1302,7 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	}
 
 	// CpToolkit/src/domain/settings/migrations.ts
-	var EASY_TEST_KEYS_OFF = {testAndSubmit: "none", testAll: "none", toggleEasyTest: "none"};
+	var EASY_TEST_KEYS_OFF = {testAndSubmit: "", testAll: "", toggleEasyTest: ""};
 
 	function migrateToVersion2(settings) {
 		const easyTest = settings.features["easy-test"];
@@ -1579,6 +1601,10 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		return null;
 	}
 
+	function changelogAnchor(version) {
+		return version.replaceAll(".", "");
+	}
+
 	function httpsHostOf(url) {
 		return /^https:\/\/([^/:?#@]+)(?=[/:?#]|$)/i.exec(url)?.[1]?.toLowerCase() ?? null;
 	}
@@ -1739,6 +1765,45 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	var contests_default = {
 		regularPrefixes: ["abc", "arc", "agc", "ahc", "past", "joi", "jag"],
 		permanentPrefixes: ["practice", "APG4b", "abs", "practice2", "typical90", "math-and-algorithm", "tessoku-book"],
+		titleSeries: [
+			{
+				prefix: "abc",
+				numbered: true,
+			},
+			{
+				prefix: "arc",
+				numbered: true,
+			},
+			{
+				prefix: "agc",
+				numbered: true,
+			},
+			{
+				prefix: "adt",
+				numbered: false,
+			},
+			{
+				prefix: "awc",
+				numbered: true,
+			},
+			{
+				prefix: "ahc",
+				numbered: true,
+			},
+			{
+				prefix: "past",
+				numbered: true,
+			},
+			{
+				prefix: "joi",
+				numbered: false,
+			},
+			{
+				prefix: "jag",
+				numbered: false,
+			},
+		],
+		lapExcludedPrefixes: ["ahc"],
 		maxTabsAtOnce: 20,
 		taskCacheDays: 10,
 		latest: {
@@ -2338,7 +2403,7 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 	// CpToolkit/data/statement.yaml
 	var statement_default = {
 		targetHeadings: ["問題文", "Problem Statement", "制約", "Constraints"],
-		sampleHeadings: ["入力例", "出力例", "Sample Input", "Sample Output"],
+		sampleHeadings: ["入力例", "出力例", "Sample Input", "Sample Output", "Input Example", "Output Example"],
 		timeLimitKeywords: ["Time Limit", "実行時間制限"],
 		memoryLimitKeywords: ["Memory Limit", "メモリ制限"],
 		commonTimeLimit: 2,
@@ -2636,6 +2701,217 @@ The Apache License 2.0 below applies to the parts derived from AtCoder Listing T
 		}
 	}
 
+	// CpToolkit/src/domain/settings/shortcut.ts
+	var MODIFIERS2 = ["Ctrl", "Shift", "Alt", "Cmd"];
+	var MODIFIER_ALIASES = {
+		ctrl: "Ctrl",
+		shift: "Shift",
+		alt: "Alt",
+		option: "Alt",
+		cmd: "Cmd",
+		command: "Cmd",
+	};
+	var NAMED_KEYS = {
+		enter: "Enter",
+		escape: "Escape",
+		esc: "Escape",
+		space: " ",
+		tab: "Tab",
+		backspace: "Backspace",
+		delete: "Delete",
+		arrowleft: "ArrowLeft",
+		left: "ArrowLeft",
+		arrowright: "ArrowRight",
+		right: "ArrowRight",
+		arrowup: "ArrowUp",
+		up: "ArrowUp",
+		arrowdown: "ArrowDown",
+		down: "ArrowDown",
+	};
+	var LEGACY_NO_SHORTCUT = "none";
+	var SETTING_KEY_NAMES = {
+		" ": "Space",
+		ArrowLeft: "Left",
+		ArrowRight: "Right",
+		ArrowUp: "Up",
+		ArrowDown: "Down",
+	};
+
+	function normalizeShortcut(text) {
+		const parts = text.split("+");
+		const last = parts.pop() ?? "";
+		const key = last === " " ? "Space" : last.trim();
+		const modifiers = readModifiers(parts.map((part) => part.trim()));
+		if (!modifiers) return null;
+		const named = NAMED_KEYS[key.toLowerCase()];
+		const normalizedKey =
+			named ??
+			(/^\S$/u.test(key) ? key.toUpperCase() : /^F([1-9]|1[0-2])$/i.test(key) ? key.toUpperCase() : null);
+		if (!normalizedKey) return null;
+		return [...modifiers, normalizedKey].join("+");
+	}
+
+	function readModifiers(parts) {
+		const modifiers = new Set();
+		for (const part of parts) {
+			const modifier = MODIFIER_ALIASES[part.toLowerCase()];
+			if (!modifier) return null;
+			modifiers.add(modifier);
+		}
+		return MODIFIERS2.filter((name) => modifiers.has(name));
+	}
+
+	function normalizeModifiers(text) {
+		const modifiers = readModifiers(text.split("+").map((part) => part.trim()));
+		return modifiers && modifiers.length > 0 ? modifiers.join("+") : null;
+	}
+
+	function readShortcutSetting(text) {
+		if (isUnused(text)) return "";
+		const combo = normalizeShortcut(text);
+		if (combo === null) return;
+		const parts = combo.split("+");
+		const key = parts.pop() ?? "";
+		return [...parts, SETTING_KEY_NAMES[key] ?? key].join("+");
+	}
+
+	function readModifierSetting(text) {
+		return isUnused(text) ? "" : (normalizeModifiers(text) ?? undefined);
+	}
+
+	function isUnused(text) {
+		return text === "" || text.toLowerCase() === LEGACY_NO_SHORTCUT;
+	}
+
+	function matchesShortcut(value, pressed, suffixes) {
+		if (!suffixes) return value !== "" && normalizeShortcut(value) === pressed;
+		const modifiers = normalizeModifiers(value);
+		return (
+			modifiers !== null &&
+			(pressed === modifiers || suffixes.some((suffix) => pressed === `${modifiers}+${suffix}`))
+		);
+	}
+
+	// CpToolkit/src/domain/settings/option.ts
+	var SHORT_HEX_COLOR_PATTERN = /^#[0-9a-f]{3}$/;
+	var HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+
+	function normalizeColor(value) {
+		if (typeof value !== "string") return;
+		const color = value.trim().toLowerCase();
+		if (HEX_COLOR_PATTERN.test(color)) return color;
+		if (!SHORT_HEX_COLOR_PATTERN.test(color)) return;
+		return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
+	}
+
+	var option = {
+		boolean(defaultValue, label) {
+			return {
+				kind: "boolean",
+				defaultValue,
+				label,
+				normalize: (value) => (typeof value === "boolean" ? value : undefined),
+			};
+		},
+		text(defaultValue, label, {validate, invalidMessage} = {}) {
+			return {
+				kind: "text",
+				defaultValue,
+				label,
+				...(invalidMessage !== undefined && {invalidMessage}),
+				normalize(value) {
+					if (typeof value !== "string") return;
+					const text = value.trim();
+					return !validate || validate(text) ? text : undefined;
+				},
+			};
+		},
+		shortcut(defaultValue, label, {group, suffixes}) {
+			const read = suffixes ? readModifierSetting : readShortcutSetting;
+			return {
+				kind: "shortcut",
+				defaultValue,
+				label,
+				group,
+				...(suffixes !== undefined && {suffixes}),
+				normalize: (value) => (typeof value === "string" ? read(value.trim()) : undefined),
+			};
+		},
+		color(defaultValue, label) {
+			return {kind: "color", defaultValue, label, normalize: normalizeColor};
+		},
+		number(defaultValue, label, {min = -Infinity, max = Infinity, integer = false} = {}) {
+			return {
+				kind: "number",
+				defaultValue,
+				label,
+				min,
+				max,
+				integer,
+				normalize: (value) =>
+					typeof value === "number" && value >= min && value <= max && (!integer || Number.isInteger(value))
+						? value
+						: undefined,
+			};
+		},
+		select(defaultValue, label, choices) {
+			return {
+				kind: "select",
+				defaultValue,
+				label,
+				choices,
+				normalize: (value) => choices.find((choice) => choice.value === value)?.value,
+			};
+		},
+	};
+
+	function asButtons(definition, buttons) {
+		return {...definition, buttons};
+	}
+
+	function onSites(definition, sites) {
+		return {...definition, sites};
+	}
+
+	function shownWhen(definition, key, value) {
+		return {...definition, shownWhen: {key, value}};
+	}
+
+	function sharedAcrossSites(definition) {
+		return {...definition, shared: true};
+	}
+
+	function isOptionOnSite(definition, site) {
+		return site === null || definition.sites === undefined || definition.sites.includes(site);
+	}
+
+	function normalizeOptions(schema, stored) {
+		const source = parseStoredObject(stored);
+		const entries = Object.entries(schema).map(([key, definition]) => {
+			return [key, definition.normalize(source[key]) ?? definition.defaultValue];
+		});
+		return Object.fromEntries(entries);
+	}
+
+	// CpToolkit/src/domain/settings/toast-place.ts
+	var TOAST_SETTINGS_ID = "toast";
+	var PLACES = [
+		{value: "top-left", label: "toast.topLeft"},
+		{value: "top-right", label: "toast.topRight"},
+		{value: "bottom-left", label: "toast.bottomLeft"},
+		{value: "bottom-right", label: "toast.bottomRight"},
+		{value: "off", label: "toast.off"},
+	];
+	var toastPlaceOption = option.select("top-left", "toast.place", PLACES);
+	var featureToastPlaceOption = option.select("inherit", "toast.place", [
+		{value: "inherit", label: "toast.inherit"},
+		...PLACES,
+	]);
+
+	function readToastPlace(stored) {
+		return normalizeOptions({place: toastPlaceOption}, stored).place;
+	}
+
 	// CpToolkit/src/ui/element.ts
 	function h(tagName, props, ...children) {
 		const element = document.createElement(tagName);
@@ -2715,10 +2991,9 @@ button:hover {
 `;
 
 	// CpToolkit/src/ui/toast/toast.css
-	var toast_default = `/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の左上に固定する */
+	var toast_default = `/* popover の既定の見た目(中央寄せ、枠、背景)を打ち消し、画面の隅に固定する */
 :host {
 	position: fixed;
-	inset: 120px auto auto 20px;
 	z-index: 2147483000;
 	width: min(360px, calc(100vw - 40px));
 	height: auto;
@@ -2727,6 +3002,22 @@ button:hover {
 	border: 0;
 	background: transparent;
 	overflow: visible;
+}
+
+:host([data-position="top-left"]) {
+	inset: 120px auto auto 20px;
+}
+
+:host([data-position="top-right"]) {
+	inset: 120px 20px auto auto;
+}
+
+:host([data-position="bottom-left"]) {
+	inset: auto auto 20px 20px;
+}
+
+:host([data-position="bottom-right"]) {
+	inset: auto 20px 20px auto;
 }
 
 .toasts {
@@ -2834,9 +3125,9 @@ button:hover {
 		showToast({...warning, tone: "warning", durationMs: 15000});
 	}
 
-	var labels = {region: "Notifications", close: () => "Close"};
-	var host = null;
-	var container = null;
+	var DEFAULT_LABELS = {region: "Notifications", close: () => "Close", defaultPlace: () => "top-left"};
+	var labels = DEFAULT_LABELS;
+	var regions = new Map();
 	var blockers = new Set();
 	var waiting = [];
 
@@ -2844,11 +3135,13 @@ button:hover {
 		labels = next;
 	}
 
-	function ensureContainer() {
-		if (container?.isConnected) return container;
+	function ensureRegion(position) {
+		const current = regions.get(position);
+		if (current?.list.isConnected) return current;
 		const list = h("div", {className: "toasts"});
 		list.setAttribute("role", "region");
 		const element = h("div");
+		element.dataset.position = position;
 		if (typeof element.showPopover === "function") element.setAttribute("popover", "manual");
 		element.attachShadow({mode: "open"}).append(
 			h("style", {
@@ -2858,15 +3151,15 @@ ${toast_default}`,
 			list,
 		);
 		document.body.append(element);
-		host = element;
-		container = list;
-		return list;
+		const region = {host: element, list};
+		regions.set(position, region);
+		return region;
 	}
 
-	function syncVisibility() {
-		if (!host || !container || !host.hasAttribute("popover")) return;
+	function syncVisibility({host, list}) {
+		if (!host.hasAttribute("popover")) return;
 		const open = host.matches(":popover-open");
-		const needed = container.childElementCount > 0;
+		const needed = list.childElementCount > 0;
 		if (needed && !open) host.showPopover();
 		if (!needed && open) host.hidePopover();
 	}
@@ -2880,7 +3173,7 @@ ${toast_default}`,
 		);
 	}
 
-	function present({title, detail, tone, href, durationMs, more}) {
+	function present({title, detail, tone, href, durationMs, more, place}) {
 		const heading = href ? h("a", {href, target: "_blank", rel: "noopener", textContent: title}) : title;
 		const closeButton = h("button", {type: "button", className: "toast-close", textContent: "×"});
 		closeButton.setAttribute("aria-label", labels.close());
@@ -2898,10 +3191,11 @@ ${toast_default}`,
 		let startedAt = 0;
 		let timer;
 		let holds = 0;
+		const region = ensureRegion(place);
 		const dismiss = () => {
 			clearTimeout(timer);
 			toast.remove();
-			syncVisibility();
+			syncVisibility(region);
 		};
 		const start = () => {
 			startedAt = Date.now();
@@ -2922,10 +3216,17 @@ ${toast_default}`,
 		toast.addEventListener("click", (event) => {
 			if (!(event.target instanceof Element && event.target.closest(".toast-more"))) dismiss();
 		});
-		const list = ensureContainer();
-		list.setAttribute("aria-label", labels.region);
-		list.append(toast);
-		syncVisibility();
+		toast.addEventListener("mousedown", (event) => {
+			if (event.button === 1) event.preventDefault();
+		});
+		toast.addEventListener("auxclick", (event) => {
+			if (event.button !== 1) return;
+			event.preventDefault();
+			dismiss();
+		});
+		region.list.setAttribute("aria-label", labels.region);
+		region.list.append(toast);
+		syncVisibility(region);
 		start();
 	}
 
@@ -2951,7 +3252,9 @@ ${toast_default}`,
 	}
 
 	function showToast(toast) {
-		waiting.push(toast);
+		const place = toast.place === "inherit" ? labels.defaultPlace() : toast.place;
+		if (place === "off") return;
+		waiting.push({...toast, place});
 		flush();
 	}
 
@@ -3021,16 +3324,21 @@ dialog::backdrop {
 	function createModal({title, closeLabel, css}) {
 		const body = h("div", {className: "modal-body"});
 		const footer = h("footer", {className: "modal-footer"});
-		const closeButton = h("button", {type: "button", textContent: closeLabel});
+		const closeButton = closeLabel === undefined ? null : h("button", {type: "button", textContent: closeLabel});
 		const dialog = h(
 			"dialog",
 			{},
-			h("header", {className: "modal-header"}, h("h2", {id: TITLE_ID, textContent: title}), closeButton),
+			h(
+				"header",
+				{className: "modal-header"},
+				h("h2", {id: TITLE_ID, textContent: title}),
+				...(closeButton ? [closeButton] : []),
+			),
 			body,
 			footer,
 		);
 		dialog.setAttribute("aria-labelledby", TITLE_ID);
-		closeButton.addEventListener("click", () => dialog.close());
+		closeButton?.addEventListener("click", () => dialog.close());
 		if ("closedBy" in HTMLDialogElement.prototype) {
 			dialog.setAttribute("closedby", "any");
 		} else {
@@ -3075,8 +3383,8 @@ ${css}`,
 	position: relative;
 	display: inline-flex;
 	flex: none;
-	width: 36px;
-	height: 20px;
+	width: 44px;
+	height: 24px;
 }
 
 .switch input {
@@ -3089,7 +3397,7 @@ ${css}`,
 
 .switch span {
 	width: 100%;
-	border-radius: 10px;
+	border-radius: 12px;
 	background: var(--cp-border);
 	transition: background 120ms;
 }
@@ -3099,8 +3407,8 @@ ${css}`,
 	position: absolute;
 	top: 2px;
 	left: 2px;
-	width: 16px;
-	height: 16px;
+	width: 20px;
+	height: 20px;
 	border-radius: 50%;
 	background: var(--cp-surface);
 	transition: transform 120ms;
@@ -3111,7 +3419,7 @@ ${css}`,
 }
 
 .switch input:checked + span::after {
-	transform: translateX(16px);
+	transform: translateX(20px);
 }
 
 .switch input:focus-visible + span {
@@ -3140,6 +3448,22 @@ ${css}`,
 	font: inherit;
 }
 
+.field input[type="checkbox"] {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.field input[type="color"] {
+	flex: none;
+	width: 44px;
+	height: 28px;
+	padding: 0 2px;
+	cursor: pointer;
+}
+
 .field input[aria-invalid="true"] {
 	border-color: var(--cp-danger);
 }
@@ -3149,88 +3473,6 @@ ${css}`,
 	font-size: 12px;
 }
 `;
-
-	// CpToolkit/src/domain/settings/option.ts
-	var SHORT_HEX_COLOR_PATTERN = /^#[0-9a-f]{3}$/;
-	var HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
-
-	function normalizeColor(value) {
-		if (typeof value !== "string") return;
-		const color = value.trim().toLowerCase();
-		if (HEX_COLOR_PATTERN.test(color)) return color;
-		if (!SHORT_HEX_COLOR_PATTERN.test(color)) return;
-		return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
-	}
-
-	var option = {
-		boolean(defaultValue, label) {
-			return {
-				kind: "boolean",
-				defaultValue,
-				label,
-				normalize: (value) => (typeof value === "boolean" ? value : undefined),
-			};
-		},
-		text(defaultValue, label, {validate, invalidMessage} = {}) {
-			return {
-				kind: "text",
-				defaultValue,
-				label,
-				...(invalidMessage !== undefined && {invalidMessage}),
-				normalize(value) {
-					if (typeof value !== "string") return;
-					const text = value.trim();
-					return !validate || validate(text) ? text : undefined;
-				},
-			};
-		},
-		color(defaultValue, label) {
-			return {kind: "color", defaultValue, label, normalize: normalizeColor};
-		},
-		number(defaultValue, label, {min = -Infinity, max = Infinity, integer = false} = {}) {
-			return {
-				kind: "number",
-				defaultValue,
-				label,
-				min,
-				max,
-				integer,
-				normalize: (value) =>
-					typeof value === "number" && value >= min && value <= max && (!integer || Number.isInteger(value))
-						? value
-						: undefined,
-			};
-		},
-		select(defaultValue, label, choices) {
-			return {
-				kind: "select",
-				defaultValue,
-				label,
-				choices,
-				normalize: (value) => choices.find((choice) => choice.value === value)?.value,
-			};
-		},
-	};
-
-	function onSites(definition, sites) {
-		return {...definition, sites};
-	}
-
-	function sharedAcrossSites(definition) {
-		return {...definition, shared: true};
-	}
-
-	function isOptionOnSite(definition, site) {
-		return site === null || definition.sites === undefined || definition.sites.includes(site);
-	}
-
-	function normalizeOptions(schema, stored) {
-		const source = parseStoredObject(stored);
-		const entries = Object.entries(schema).map(([key, definition]) => {
-			return [key, definition.normalize(source[key]) ?? definition.defaultValue];
-		});
-		return Object.fromEntries(entries);
-	}
 
 	// CpToolkit/src/ui/form/controls.ts
 	function createSwitch(accessibleName, onChange) {
@@ -3245,17 +3487,33 @@ ${css}`,
 		};
 	}
 
+	function createToggleButtons(labels, checked, onChange) {
+		const buttons = [false, true].map((value) => {
+			const button = h("button", {type: "button", textContent: value ? labels.on : labels.off});
+			button.setAttribute("aria-pressed", String(value === checked));
+			button.addEventListener("click", () => {
+				for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+				onChange(value);
+			});
+			return button;
+		});
+		const group = h("span", {className: "segmented"}, ...buttons);
+		group.setAttribute("role", "group");
+		return group;
+	}
+
 	function createField(label, control, errorMessage) {
 		const error = h("span", {className: "field-error", textContent: errorMessage, hidden: true});
+		const caption = h("span", {className: "field-label", textContent: label});
+		const leading =
+			control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "color");
+		const grouped = control.getAttribute("role") === "group";
+		if (grouped) control.setAttribute("aria-label", label);
 		return {
 			element: h(
-				"label",
+				grouped ? "div" : "label",
 				{className: "field"},
-				h("span", {
-					className: "field-label",
-					textContent: label,
-				}),
-				control,
+				...(leading ? [control, caption] : [caption, control]),
 				error,
 			),
 			setInvalid(invalid) {
@@ -3269,6 +3527,10 @@ ${css}`,
 	function createControl(definition, value, translate, {validate, commit}) {
 		switch (definition.kind) {
 			case "boolean": {
+				if (definition.buttons) {
+					const {off, on} = definition.buttons;
+					return createToggleButtons({off: translate(off), on: translate(on)}, value === true, commit);
+				}
 				const input = h("input", {type: "checkbox", checked: value === true});
 				input.addEventListener("change", () => commit(input.checked));
 				return input;
@@ -3319,7 +3581,110 @@ ${css}`,
 		});
 		const invalidMessage = translate(definition.invalidMessage ?? "settings.invalidValue");
 		const field = createField(translate(definition.label), control, invalidMessage);
+		const layout = definition.kind === "boolean" && definition.buttons ? "select" : definition.kind;
+		field.element.classList.add(`field-${layout}`);
+		if (definition.kind === "text" && definition.shownWhen) field.element.classList.add("field-paired");
 		return field.element;
+	}
+
+	// CpToolkit/src/features/settings-panel/shortcut-list.ts
+	function createKeyCaps(value) {
+		const keys = value === "" ? [] : value.split("+");
+		return h("span", {className: "shortcut-keys"}, ...keys.map((key) => h("kbd", {textContent: key})));
+	}
+
+	function createRow({definition, value, onChange}, {translate, dialog}, refreshFilter) {
+		let current = value;
+		let keys = createKeyCaps(current);
+		const label = translate(definition.label);
+		const element = h("button", {type: "button", className: "shortcut-row"}, h("span", {textContent: label}), keys);
+		const edit = (event) => {
+			event.preventDefault();
+			dialog.edit({
+				action: label,
+				value: current,
+				modifiersOnly: definition.suffixes !== undefined,
+				onCommit(next) {
+					current = next;
+					const updated = createKeyCaps(current);
+					keys.replaceWith(updated);
+					keys = updated;
+					onChange(next);
+					refreshFilter();
+				},
+			});
+		};
+		element.addEventListener("dblclick", edit);
+		element.addEventListener("contextmenu", edit);
+		element.addEventListener("keydown", (event) => {
+			if (event.key === "Enter" && !event.repeat) edit(event);
+		});
+		return {element, matches: (combo) => matchesShortcut(current, combo, definition.suffixes)};
+	}
+
+	function createShortcutList(params) {
+		const {entries, site, translate, dialog} = params;
+		let pressed = null;
+		const refreshFilter = () => {
+			if (pressed) filter(pressed);
+		};
+		const groups = [...Map.groupBy(entries, ({definition}) => definition.group)].map(([group, members]) => {
+			const rows = members.map((entry) => createRow(entry, params, refreshFilter));
+			return {element: createGroup(group, rows, site, translate), rows};
+		});
+		const searching = h("span", {className: "shortcut-searching", hidden: true});
+		const noMatch = h("p", {className: "empty", textContent: translate("settings.shortcutNoMatch"), hidden: true});
+		const filter = (next) => {
+			pressed = next;
+			let found = false;
+			for (const {element, rows} of groups) {
+				let visible = false;
+				for (const row of rows) {
+					row.element.hidden = next !== null && !row.matches(next.combo);
+					visible ||= !row.element.hidden;
+				}
+				element.hidden = !visible;
+				if (next !== null && visible) element.open = true;
+				found ||= visible;
+			}
+			noMatch.hidden = found;
+			searching.hidden = next === null;
+			searching.replaceChildren(
+				h("span", {textContent: translate("settings.shortcutSearching")}),
+				createKeyCaps(next?.value ?? ""),
+				h("button", {
+					type: "button",
+					textContent: translate("settings.shortcutRemove"),
+					onclick: () => filter(null),
+				}),
+			);
+		};
+		const search = h("button", {
+			type: "button",
+			className: "shortcut-search",
+			textContent: translate("settings.shortcutSearch"),
+			onclick: () => dialog.search({pressed, onSearch: filter}),
+		});
+		return h(
+			"div",
+			{className: "shortcut-list"},
+			h("div", {className: "shortcut-toolbar"}, searching, search),
+			...groups.map(({element}) => element),
+			noMatch,
+		);
+	}
+
+	function createGroup(group, rows, site, translate) {
+		const showNote = group.note && (site === null || group.note.sites.includes(site));
+		return h(
+			"details",
+			{className: "shortcut-group", open: true},
+			h("summary", {textContent: translate(group.title)}),
+			...(showNote && group.note
+				? [h("p", {className: "shortcut-note", textContent: translate(group.note.message)})]
+				: []),
+			...rows.map((row) => row.element),
+		);
 	}
 
 	// CpToolkit/src/features/settings-panel/feature-row.ts
@@ -3332,23 +3697,39 @@ ${css}`,
 		failed: "status.failed",
 	};
 
-	function createOptionsSection({feature, settings, translate}) {
+	function createOptionsSection({feature, settings, translate, shortcutDialog}) {
 		const definitions = Object.entries(feature.options).filter(([, definition]) =>
 			isOptionOnSite(definition, settings.site),
 		);
 		if (definitions.length === 0) return null;
-		const values = normalizeOptions(feature.options, settings.storedOptions(feature.id));
-		const fields = definitions.map(([key, definition]) =>
-			createOptionField({
-				definition,
-				value: values[key],
-				translate,
-				onChange: (value) => {
-					if (definition.shared) settings.setSharedOption(feature.id, key, value);
-					else settings.setOption(feature.id, key, value);
-				},
-			}),
-		);
+		const values = {...normalizeOptions(feature.options, settings.storedOptions(feature.id))};
+		const fields = [];
+		const shortcuts = [];
+		const conditional = [];
+		const showMatching = () => {
+			for (const {field, condition} of conditional) field.hidden = values[condition.key] !== condition.value;
+		};
+		for (const [key, definition] of definitions) {
+			const onChange = (value) => {
+				if (definition.shared) settings.setSharedOption(feature.id, key, value);
+				else settings.setOption(feature.id, key, value);
+				values[key] = value;
+				showMatching();
+			};
+			if (definition.kind === "shortcut") {
+				shortcuts.push({definition, value: String(values[key]), onChange});
+				continue;
+			}
+			const field = createOptionField({definition, value: values[key], translate, onChange});
+			if (definition.shownWhen) conditional.push({field, condition: definition.shownWhen});
+			fields.push(field);
+		}
+		showMatching();
+		if (shortcuts.length > 0) {
+			fields.push(
+				createShortcutList({entries: shortcuts, site: settings.site, translate, dialog: shortcutDialog}),
+			);
+		}
 		return h(
 			"details",
 			{className: "feature-options"},
@@ -3395,16 +3776,20 @@ ${css}`,
 	}
 
 	// CpToolkit/src/features/settings-panel/settings-panel.css
-	var settings_panel_default = `.notice {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 16px;
-	padding: 8px 12px;
+	var settings_panel_default = `/* 押しやすいように、この画面のボタンは高くする */
+button {
+	min-height: 36px;
+	padding: 6px 16px;
+}
+
+/* 足元の再読み込みボタンの横に出す。[hidden] が display に負けないよう、表示するときだけ指定する */
+.notice:not([hidden]) {
+	display: inline-block;
+	padding: 6px 12px;
 	border-radius: 8px;
 	background: var(--cp-notice-surface);
 	color: var(--cp-notice-text);
+	font-size: 13px;
 }
 
 .site-tabs {
@@ -3417,7 +3802,7 @@ ${css}`,
 
 .site-tabs button {
 	margin-bottom: -1px;
-	padding: 6px 10px;
+	padding: 6px 12px;
 	font-size: 13px;
 	border: 1px solid transparent;
 	border-radius: 6px 6px 0 0;
@@ -3505,7 +3890,7 @@ ${css}`,
 }
 
 .feature-options {
-	padding: 0 12px 10px;
+	padding: 0 12px 4px;
 }
 
 .feature-options summary {
@@ -3514,10 +3899,113 @@ ${css}`,
 	cursor: pointer;
 }
 
+/* 「詳細設定」の見出しは、上下の余白まで押せるようにする */
+.feature-options > summary {
+	padding: 6px 0;
+}
+
+/* 長い項目名が折り返さないよう、ほかの画面より広くする */
+dialog {
+	width: min(720px, calc(100vw - 32px));
+}
+
+/* 詳細設定が縦に長くならないよう、小さな項目は横に並べる */
 .feature-fields {
-	display: grid;
-	gap: 12px;
-	margin-top: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	padding: 4px 0 8px;
+}
+
+.feature-fields > * {
+	flex: 0 0 100%;
+	min-width: 0;
+}
+
+/* 半分の幅に収まるものは2つ並べる。相手がいないか、収まらないものは、右の端まで使う */
+.feature-fields > :is(.field-boolean, .field-color, .field-paired) {
+	flex: 1 0 auto;
+	min-width: calc(50% - 8px);
+	max-width: 100%;
+}
+
+/* チェックボックスと色は、見出しを右に添える */
+.field.field-boolean,
+.field.field-color {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	cursor: pointer;
+}
+
+.field-boolean .field-label,
+.field-color .field-label {
+	color: var(--cp-text);
+}
+
+/* そのほかの項目は、見出しの右に入力欄を置く。見出しが長ければ、入力欄を次の行の右端に送る */
+.field.field-text,
+.field.field-number,
+.field.field-select {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 16px;
+}
+
+:is(.field-text, .field-number, .field-select) > .field-label {
+	flex: 1 1 auto;
+}
+
+:is(.field-text, .field-number, .field-select) > :is(input, select, .segmented) {
+	flex: 0 0 240px;
+	max-width: 100%;
+	margin-left: auto;
+}
+
+/* 2つの状態をつなげて並べ、選んでいる方を塗る */
+.segmented {
+	display: flex;
+}
+
+.segmented > button {
+	flex: 1;
+	border-radius: 0;
+}
+
+.segmented > button:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+.segmented > button:last-child {
+	margin-left: -1px;
+	border-radius: 0 6px 6px 0;
+}
+
+.segmented > button[aria-pressed="true"] {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+}
+
+/* 組で使う文字の欄は、入力欄が残りの幅を使う */
+.field.field-paired {
+	flex-wrap: nowrap;
+	gap: 8px;
+}
+
+.field-paired > .field-label {
+	flex: none;
+}
+
+.field.field-paired > input {
+	flex: 1 1 80px;
+	min-width: 80px;
+}
+
+.field-error {
+	flex-basis: 100%;
 }
 
 .backup-actions {
@@ -3535,27 +4023,340 @@ ${css}`,
 	font-size: 12px;
 }
 
-.footer-version a {
-	font-weight: bold;
+/* リンクも、ほかのボタンと同じ見た目にして、押せることが分かるようにする */
+.button-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 6px 16px;
+	box-sizing: border-box;
+	border: 1px solid var(--cp-border);
+	border-radius: 6px;
+	background: var(--cp-surface-muted);
+	color: var(--cp-text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button-link:hover {
+	border-color: var(--cp-text-muted);
+}
+
+/* 更新するボタンは、ほかより目立たせる */
+.button-link.primary {
+	border-color: var(--cp-accent);
+	background: var(--cp-accent);
+	color: var(--cp-on-accent);
+	font-weight: 600;
+}
+`;
+
+	// CpToolkit/src/ui/shortcuts.ts
+	var EDITOR_ELEMENTS = ".ace_editor, .monaco-editor, #editor, #editor-div";
+	var POSITIONAL_SYMBOLS = {Comma: ",", Period: "."};
+	var SHIFTED_SYMBOLS = {"{": "[", "}": "]"};
+	var IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
+	var shortcuts = new Map();
+	var listening = false;
+	var suspensions = 0;
+
+	function keyOf(event) {
+		if (/^Key[A-Z]$/.test(event.code)) return event.code.slice(3);
+		if (/^Digit[0-9]$/.test(event.code)) return event.code.slice(5);
+		const symbol = POSITIONAL_SYMBOLS[event.code] ?? (event.shiftKey ? SHIFTED_SYMBOLS[event.key] : undefined);
+		if (symbol) return symbol;
+		return event.key.length === 1 ? event.key.toUpperCase() : event.key;
+	}
+
+	function modifiersOf(event) {
+		return [
+			event.ctrlKey && "Ctrl",
+			event.shiftKey && "Shift",
+			event.altKey && "Alt",
+			event.metaKey && "Cmd",
+		].filter((name) => name !== false);
+	}
+
+	function comboOf(event) {
+		return [...modifiersOf(event), keyOf(event)].join("+");
+	}
+
+	function isAltGraphInput(event) {
+		return !IS_MAC && event.ctrlKey && event.altKey && event.getModifierState("AltGraph");
+	}
+
+	function isTextField(target) {
+		if (!(target instanceof HTMLElement)) return false;
+		const isEditable = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+		return isEditable && target.closest(EDITOR_ELEMENTS) === null;
+	}
+
+	function onKeyDown(event) {
+		if (suspensions > 0 || isAltGraphInput(event)) return;
+		const shortcut = shortcuts.get(comboOf(event));
+		if (!shortcut || (!shortcut.inTextFields && isTextField(event.target))) return;
+		if (!shortcut.handler()) return;
+		event.preventDefault();
+		event.stopPropagation();
+	}
+
+	function registerShortcut(combo, handler, {inTextFields = false} = {}) {
+		if (!listening) {
+			document.addEventListener("keydown", onKeyDown, true);
+			listening = true;
+		}
+		const shortcut = {handler, inTextFields};
+		shortcuts.set(combo, shortcut);
+		return () => {
+			if (shortcuts.get(combo) === shortcut) shortcuts.delete(combo);
+		};
+	}
+
+	function suspendShortcuts() {
+		suspensions++;
+		let resumed = false;
+		return () => {
+			if (resumed) return;
+			resumed = true;
+			suspensions = Math.max(0, suspensions - 1);
+		};
+	}
+
+	// CpToolkit/src/features/settings-panel/shortcut-dialog.css
+	var shortcut_dialog_default = `dialog {
+	width: min(360px, calc(100vw - 32px));
+}
+
+.shortcut-action {
+	margin: 0 0 8px;
+}
+
+.shortcut-input {
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid var(--cp-border);
+	border-radius: 6px;
+	background: var(--cp-surface);
+	color: var(--cp-text);
+	font: inherit;
+}
+
+.shortcut-prompt {
+	margin: 8px 0 0;
+	color: var(--cp-text-muted);
+	font-size: 12px;
+}
+
+.modal-footer {
+	justify-content: flex-end;
+}
+`;
+
+	// CpToolkit/src/features/settings-panel/shortcut-dialog.ts
+	function readModifiers2(event) {
+		const value = readModifierSetting(modifiersOf(event).join("+"));
+		return value ? {value, combo: value} : null;
+	}
+
+	function readCombo(event) {
+		const combo = comboOf(event);
+		const value = readShortcutSetting(combo);
+		return value ? {value, combo} : null;
+	}
+
+	function createShortcutDialog(translate) {
+		let modal = null;
+		let session = null;
+		let resume = null;
+		const action = h("p", {className: "shortcut-action"});
+		const field = h("input", {type: "text", readOnly: true, className: "shortcut-input"});
+		const prompt = h("p", {className: "shortcut-prompt"});
+		field.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				event.stopPropagation();
+				modal?.close();
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			if (!session || event.repeat || event.isComposing || isAltGraphInput(event)) return;
+			const pressed = session.read(event);
+			if (!pressed) return;
+			field.value = pressed.value;
+			session.onPress(pressed);
+		});
+		const create = () => {
+			const created = createModal({title: translate("settings.shortcutTitle"), css: shortcut_dialog_default});
+			field.setAttribute("aria-label", translate("settings.shortcutTitle"));
+			created.body.append(action, field, prompt);
+			const dialog = created.body.closest("dialog");
+			dialog?.addEventListener("close", () => {
+				if (dialog.open) return;
+				resume?.();
+				resume = null;
+			});
+			return created;
+		};
+		const open = (next) => {
+			modal ??= create();
+			session = next;
+			action.textContent = next.action;
+			action.hidden = next.action === "";
+			prompt.textContent = translate(next.prompt);
+			field.value = next.value;
+			modal.footer.replaceChildren(
+				...next.buttons.map(([label, run]) =>
+					h("button", {
+						type: "button",
+						textContent: translate(label),
+						onclick: () => {
+							run();
+							modal?.close();
+						},
+					}),
+				),
+			);
+			resume?.();
+			resume = suspendShortcuts();
+			modal.open();
+			field.focus();
+		};
+		return {
+			edit({action: name, value, modifiersOnly, onCommit}) {
+				open({
+					prompt: modifiersOnly ? "settings.shortcutModifierPrompt" : "settings.shortcutPrompt",
+					action: name,
+					value,
+					read: modifiersOnly ? readModifiers2 : readCombo,
+					onPress: () => {
+					},
+					buttons: [
+						["settings.shortcutRemove", () => onCommit("")],
+						["settings.shortcutCancel", () => {
+						}],
+						["settings.shortcutOk", () => onCommit(field.value)],
+					],
+				});
+			},
+			search({pressed, onSearch}) {
+				open({
+					prompt: "settings.shortcutSearchPrompt",
+					action: translate("settings.shortcutSearch"),
+					value: pressed?.value ?? "",
+					read: (event) => readCombo(event) ?? readModifiers2(event),
+					onPress: onSearch,
+					buttons: [
+						["settings.shortcutRemove", () => onSearch(null)],
+						["settings.shortcutOk", () => {
+						}],
+					],
+				});
+			},
+		};
+	}
+
+	// CpToolkit/src/features/settings-panel/shortcut-list.css
+	var shortcut_list_default = `.shortcut-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.shortcut-searching {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-right: auto;
+	color: var(--cp-text-muted);
+	font-size: 13px;
+}
+
+.shortcut-group {
+	margin-top: 8px;
+}
+
+.shortcut-group summary {
+	font-weight: 600;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.shortcut-note {
+	margin: 4px 0;
+	color: var(--cp-text-muted);
+	font-size: 12px;
+}
+
+.shortcut-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	width: 100%;
+	min-height: 30px;
+	padding: 3px 8px 3px 16px;
+	border: 1px solid transparent;
+	background: none;
+	text-align: left;
+	/* ダブルクリックで文字が選択されないようにする */
+	user-select: none;
+	cursor: default;
+}
+
+.shortcut-row:hover {
+	border-color: transparent;
+	background: var(--cp-surface-muted);
+}
+
+.shortcut-keys {
+	display: inline-flex;
+	gap: 3px;
+	margin-left: auto;
+}
+
+.shortcut-keys kbd {
+	min-width: 24px;
+	padding: 0 6px;
+	border: 1px solid var(--cp-border);
+	border-radius: 5px;
+	color: var(--cp-text-muted);
+	font: 12px/20px system-ui, -apple-system, "Segoe UI", sans-serif;
+	text-align: center;
 }
 `;
 
 	// CpToolkit/src/features/settings-panel/version-status.ts
 	function createVersionStatus(updates, translate) {
 		const element = h("span", {className: "footer-version"});
+		const changelogLink = (version, className) =>
+			h("a", {
+				className: `button-link ${className}`,
+				href: `${translate("update.changelogUrl")}#${changelogAnchor(version)}`,
+				target: "_blank",
+				rel: "noopener",
+				textContent: translate(className === "changes-link" ? "update.changes" : "update.changelog"),
+			});
 		const render = (status, checked) => {
-			const parts = [`v${status.current}`];
+			const parts = [h("span", {className: "version-text", textContent: `v${status.current}`})];
 			if (status.latest !== null && status.downloadUrl !== null) {
 				parts.push(
 					h("a", {
+						className: "button-link primary",
 						href: status.downloadUrl,
 						target: "_blank",
 						rel: "noopener",
 						textContent: `${translate("update.install")} v${status.latest}`,
 					}),
+					changelogLink(status.latest, "changes-link"),
 				);
-			} else if (checked) {
-				parts.push(h("span", {textContent: translate("update.upToDate")}));
+			} else {
+				parts.push(changelogLink(status.current, "changelog-link"));
+				if (checked) parts.push(h("span", {textContent: translate("update.upToDate")}));
 			}
 			if (status.supported) {
 				const button = h("button", {type: "button", textContent: translate("update.check")});
@@ -3597,16 +4398,17 @@ ${css}`,
 		let selectedSite = tabSites.find(({id}) => id === currentSite)?.id ?? tabSites[0]?.id ?? null;
 		const tabs = h("div", {className: "site-tabs", role: "tablist", hidden: tabSites.length === 0});
 		tabs.setAttribute("aria-label", translate("settings.sites"));
-		const notice = h(
-			"div",
-			{className: "notice", hidden: true},
-			h("span", {textContent: translate("settings.reloadNotice")}),
-			h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
-		);
+		const notice = h("span", {
+			className: "notice",
+			role: "status",
+			textContent: translate("settings.reloadNotice"),
+			hidden: true,
+		});
 		const importError = h("p", {className: "error", textContent: translate("settings.importFailed"), hidden: true});
 		const content = h("div");
 		let rows = [];
 		let modal = null;
+		const shortcutDialog = createShortcutDialog(translate);
 		const refresh = () => {
 			for (const row of rows) row.refresh();
 			notice.hidden =
@@ -3641,7 +4443,7 @@ ${css}`,
 			const showStatus = selectedSite === currentSite;
 			const sections = [...Map.groupBy(visible, ({category}) => category)].map(([category, members]) => {
 				const memberRows = members.map((feature) =>
-					createFeatureRow({feature, settings: store, runtime, translate, showStatus}),
+					createFeatureRow({feature, settings: store, runtime, translate, showStatus, shortcutDialog}),
 				);
 				rows.push(...memberRows);
 				return h(
@@ -3655,8 +4457,22 @@ ${css}`,
 			if (visible.length === 0) {
 				content.append(h("p", {className: "empty", textContent: translate("settings.empty")}));
 			}
-			content.append(backup);
+			content.append(createToastSection(store), backup);
 			refresh();
+		};
+		const createToastSection = (store) => {
+			const field = createOptionField({
+				definition: toastPlaceOption,
+				value: readToastPlace(store.storedOptions(TOAST_SETTINGS_ID)),
+				translate,
+				onChange: (value) => store.setOption(TOAST_SETTINGS_ID, "place", value),
+			});
+			return h(
+				"section",
+				{className: "category toast-settings"},
+				h("h3", {textContent: translate("category.notification")}),
+				field,
+			);
 		};
 		const importFile = async (file) => {
 			const imported = settings.importJson(await file.text());
@@ -3696,6 +4512,7 @@ ${css}`,
 		const backup = createBackupSection();
 		const createFooter = () => [
 			h("button", {type: "button", textContent: translate("settings.reload"), onclick: () => location.reload()}),
+			notice,
 			createVersionStatus(updates, translate),
 		];
 		const createPanelModal = () => {
@@ -3703,9 +4520,10 @@ ${css}`,
 				title: translate("settings.title"),
 				closeLabel: translate("settings.close"),
 				css: `${form_default}
-${settings_panel_default}`,
+${settings_panel_default}
+${shortcut_list_default}`,
 			});
-			created.body.append(tabs, notice, content);
+			created.body.append(tabs, content);
 			created.footer.append(...createFooter());
 			settings.subscribe(refresh);
 			runtime.subscribe(refresh);
@@ -3736,9 +4554,11 @@ ${settings_panel_default}`,
 	white-space: nowrap;
 }
 
-.cp-settings-entry::before {
-	content: "\\2699\\FE0E";
+/* 歯車は AtCoder が読み込む Bootstrap のアイコン。文字より大きいので小さくする。
+   上下の位置は、Bootstrap の指定(1px 下げる)で文字と揃う */
+.cp-settings-entry > .glyphicon {
 	margin-right: 4px;
+	font-size: 11px;
 }
 
 a:hover > .cp-settings-entry,
@@ -3807,7 +4627,8 @@ a:focus > .cp-settings-entry {
 			.find((element) => element !== null);
 		if (!list) return;
 		injectStyle(navigation_entry_default);
-		const link = h("a", {href: "#"}, h("span", {className: "cp-settings-entry", textContent: label}));
+		const gear = h("span", {className: "glyphicon glyphicon-cog", ariaHidden: "true"});
+		const link = h("a", {href: "#"}, h("span", {className: "cp-settings-entry"}, gear, label));
 		link.addEventListener("click", (event) => {
 			event.preventDefault();
 			onOpen();
@@ -3821,6 +4642,7 @@ a:focus > .cp-settings-entry {
 	function notifyUpdate(scriptName, status, translate) {
 		if (status.latest === null || status.downloadUrl === null) return;
 		showToast({
+			place: "inherit",
 			title: `${scriptName} v${status.latest}`,
 			detail: translate("update.notice"),
 			tone: "success",
@@ -3862,6 +4684,7 @@ a:focus > .cp-settings-entry {
 			submissions: "^/contests/[^/]+/submissions(/me)?/?(\\?|$)",
 			submissionDetail: "^/contests/[^/]+/submissions/\\d+",
 			editorial: "^/contests/[^/]+/(tasks/[^/?#]+/)?editorial/?(\\?|$)",
+			standings: "^/contests/[^/]+/standings(/virtual)?/?(\\?|$)",
 			virtual: "^/contests/[^/]+/virtual/?(\\?|$)",
 			user: "^/users/[^/?#]+/?(\\?(?!.*graph=(rank|dist)).*)?$",
 		},
@@ -4030,10 +4853,24 @@ a:focus > .cp-settings-entry {
 		"settings.importFailed": "The settings file could not be read.",
 		"settings.reset": "Reset to defaults",
 		"settings.resetConfirm": "The settings of all sites will be reset to their defaults. Continue?",
+		"settings.shortcutTitle": "Keyboard shortcut",
+		"settings.shortcutPrompt": "Press the keys to assign. Esc closes this.",
+		"settings.shortcutModifierPrompt": "Press modifier keys. Esc closes this.",
+		"settings.shortcutSearch": "Find by shortcut",
+		"settings.shortcutSearchPrompt": "Press the keys to look for. Esc closes this.",
+		"settings.shortcutSearching": "Searching",
+		"settings.shortcutNoMatch": "No action uses this shortcut.",
+		"settings.shortcutRemove": "Remove",
+		"settings.shortcutCancel": "Cancel",
+		"settings.shortcutOk": "OK",
 		"update.check": "Check for updates",
 		"update.install": "Update to",
 		"update.upToDate": "Up to date",
 		"update.notice": "A new version is available. Click the link above to open the update page.",
+		"update.changes": "What's new",
+		"update.changelog": "Open the changelog",
+		"update.changelogUrl":
+			"https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.en.md",
 		"status.disabled": "Off",
 		"status.outOfScope": "Not on this page",
 		"status.pending": "Waiting",
@@ -4046,6 +4883,14 @@ a:focus > .cp-settings-entry {
 		"category.contest": "Contest",
 		"category.rating": "Results",
 		"category.execution": "Testing and submission tools",
+		"category.notification": "Notifications",
+		"toast.place": "On-page notifications",
+		"toast.inherit": "Use the common setting",
+		"toast.topLeft": "Show at top left",
+		"toast.topRight": "Show at top right",
+		"toast.bottomLeft": "Show at bottom left",
+		"toast.bottomRight": "Show at bottom right",
+		"toast.off": "Do not show",
 		"wideLayout.title": "Wider page",
 		"wideLayout.description": "Set the width of the main content column.",
 		"wideLayout.width": "Content width (e.g. 75% or 1200px, blank for the default)",
@@ -4069,6 +4914,21 @@ a:focus > .cp-settings-entry {
 		"statementCopy.copyAll": "Copy All",
 		"statementCopy.copied": "Copied!",
 		"statementCopy.defaultTitle": "Task",
+		"stringCopy.title": "Copy as string",
+		"stringCopy.description":
+			"Show inline code in task statements with quotes or other wrappers, and copy it with a click.",
+		"stringCopy.numberStyle": "Wrapper for numbers",
+		"stringCopy.characterStyle": "Wrapper for single characters",
+		"stringCopy.stringStyle": "Wrapper for other strings",
+		"stringCopy.none": "None",
+		"stringCopy.single": "Single quotes (')",
+		"stringCopy.double": 'Double quotes (")',
+		"stringCopy.mixed": `' for one digit, " otherwise`,
+		"stringCopy.custom": "Custom",
+		"stringCopy.customBefore": "Prefix",
+		"stringCopy.customAfter": "Suffix",
+		"stringCopy.clickToCopy": "Copy on click",
+		"stringCopy.hint": "Click to copy",
 		"efficientLayout.title": "Side-by-side samples",
 		"efficientLayout.description":
 			"Show samples side by side, with each pair's width fitted to its contents automatically.",
@@ -4165,6 +5025,22 @@ a:focus > .cp-settings-entry {
 		"taskDropdown.tabLimit": "Note: up to {count} tabs can be opened at once.",
 		"editorialList.title": "All editorials",
 		"editorialList.description": "Read editorials directly below their links on the editorials page.",
+		"editorialDropdown.title": "Editorial dropdown",
+		"editorialDropdown.description":
+			"Open the editorial page of a task that has editorials from the Editorial tab.",
+		"editorialDropdown.all": "All editorials",
+		"editorialDropdown.loading": "Loading...",
+		"editorialDropdown.loadFailed": "(Failed to load)",
+		"firstTaskButton.title": "First task button",
+		"firstTaskButton.description":
+			"Add a button that opens the first task to the popup shown when a contest starts.",
+		"firstTaskButton.open": "Open the first task",
+		"firstTaskButton.failed": "Could not open the task",
+		"taskTitle.title": "Contest name in the tab title",
+		"taskTitle.description": 'Prefix task page titles with a contest name such as "ABC486".',
+		"taskTitle.series": "Contests (comma-separated contest ID prefixes)",
+		"standingsLap.title": "Lap times in standings",
+		"standingsLap.description": "Show the time since the previous AC next to each solve time in the standings.",
 		"variableHover.title": "Highlight hovered variables and numbers",
 		"variableHover.description":
 			"Hover over a variable or number in a formula to highlight matching occurrences in the same task.",
@@ -4191,7 +5067,7 @@ a:focus > .cp-settings-entry {
 		"tessokuDifficulty.sortById": "Sort by task number",
 		"ratingGraph.title": "Performance on the rating graph",
 		"ratingGraph.description": "Overlay performance from rated contests on a user's rating graph.",
-		"ratingGraph.recentByDefault": "Show only recent results at first",
+		"ratingGraph.recentByDefault": "Default view",
 		"ratingGraph.recentRange": "Recent range (e.g. 20 for the last 20 contests, 50% for the latest half)",
 		"ratingGraph.recentRangeInvalid": "Enter a whole number of 1 or more, or a percentage from 1% to 100%.",
 		"ratingGraph.togglePerformance": "Toggle performance",
@@ -4204,7 +5080,7 @@ a:focus > .cp-settings-entry {
 		"submissionHelper.fallbackFailed": "The browser could not safely transform this source.",
 		"keyboardShortcuts.title": "Keyboard shortcuts",
 		"keyboardShortcuts.description":
-			"Submit, copy samples, switch tasks, open pages and more with keys you choose. Write keys like Ctrl+Shift+Enter, or none to turn one off.",
+			"Submit, copy samples, switch tasks, open pages and more with keys you choose. Double-click or right-click an action in the options to change its key.",
 		"keyboardShortcuts.openSettings": "Open the CP Toolkit settings",
 		"keyboardShortcuts.submit": "Submit",
 		"keyboardShortcuts.fold": "Fold the block at the cursor",
@@ -4229,8 +5105,11 @@ a:focus > .cp-settings-entry {
 		"keyboardShortcuts.acByCreated": "Open AC submissions by submission time",
 		"keyboardShortcuts.acByMemory": "Open AC submissions by memory",
 		"keyboardShortcuts.share": "Open a post to X for the current page",
-		"keyboardShortcuts.invalidKey": "This key combination is not valid (e.g. Ctrl+Shift+Enter, Alt+S).",
-		"keyboardShortcuts.invalidModifiers": "Write only modifier keys joined with + (e.g. Ctrl+Alt).",
+		"keyboardShortcuts.groupGlobal": "Global",
+		"keyboardShortcuts.groupEditor": "Submission & Editor",
+		"keyboardShortcuts.groupProblem": "Problem Page",
+		"keyboardShortcuts.groupProblemNote": "Easy Test+ and sample copying also work on the AtCoder submit page.",
+		"keyboardShortcuts.groupContest": "Contest Pages",
 		"keyboardShortcuts.sampleInput": "Sample input {number}",
 		"keyboardShortcuts.sampleOutput": "Sample output {number}",
 		"keyboardShortcuts.sampleCopied": "Copied {sample}",
@@ -4306,10 +5185,24 @@ a:focus > .cp-settings-entry {
 		"settings.importFailed": "設定ファイルを読み込めませんでした。",
 		"settings.reset": "初期設定に戻す",
 		"settings.resetConfirm": "すべてのサイトの設定を初期設定に戻します。よろしいですか?",
+		"settings.shortcutTitle": "ショートカットキー",
+		"settings.shortcutPrompt": "割り当てるキーを押してください。Esc で閉じます。",
+		"settings.shortcutModifierPrompt": "修飾キーを押してください。Esc で閉じます。",
+		"settings.shortcutSearch": "キーで検索",
+		"settings.shortcutSearchPrompt": "探すキーを押してください。Esc で閉じます。",
+		"settings.shortcutSearching": "検索中",
+		"settings.shortcutNoMatch": "このキーを割り当てた操作はありません。",
+		"settings.shortcutRemove": "削除",
+		"settings.shortcutCancel": "キャンセル",
+		"settings.shortcutOk": "OK",
 		"update.check": "更新を確認",
 		"update.install": "更新する",
 		"update.upToDate": "最新です",
 		"update.notice": "新しいバージョンがあります。上のリンクを押すと、更新の画面が開きます。",
+		"update.changes": "変更内容",
+		"update.changelog": "変更履歴を開く",
+		"update.changelogUrl":
+			"https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.md",
 		"status.disabled": "無効",
 		"status.outOfScope": "このページは対象外",
 		"status.pending": "待機中",
@@ -4322,6 +5215,14 @@ a:focus > .cp-settings-entry {
 		"category.contest": "コンテスト",
 		"category.rating": "成績",
 		"category.execution": "実行・提出の補助",
+		"category.notification": "通知",
+		"toast.place": "画面内の通知",
+		"toast.inherit": "共通の設定に従う",
+		"toast.topLeft": "左上に表示",
+		"toast.topRight": "右上に表示",
+		"toast.bottomLeft": "左下に表示",
+		"toast.bottomRight": "右下に表示",
+		"toast.off": "表示しない",
 		"wideLayout.title": "ページ幅の拡張",
 		"wideLayout.description": "ページ本文の表示幅を指定できます。",
 		"wideLayout.width": "表示幅（例：75%、1200px。空欄で標準の幅）",
@@ -4343,6 +5244,20 @@ a:focus > .cp-settings-entry {
 		"statementCopy.copyAll": "Copy All",
 		"statementCopy.copied": "Copied!",
 		"statementCopy.defaultTitle": "問題",
+		"stringCopy.title": "文字列形式でコピー",
+		"stringCopy.description": "問題文のコードを引用符などで囲んで表示し、クリックでコピーできるようにします。",
+		"stringCopy.numberStyle": "数値の囲み方",
+		"stringCopy.characterStyle": "1文字の囲み方",
+		"stringCopy.stringStyle": "そのほかの文字列の囲み方",
+		"stringCopy.none": "そのまま",
+		"stringCopy.single": "シングルクォーテーション（'）",
+		"stringCopy.double": 'ダブルクォーテーション（"）',
+		"stringCopy.mixed": `1桁は '、ほかは "`,
+		"stringCopy.custom": "カスタム",
+		"stringCopy.customBefore": "前に付ける文字列",
+		"stringCopy.customAfter": "後ろに付ける文字列",
+		"stringCopy.clickToCopy": "クリックでコピーする",
+		"stringCopy.hint": "クリックでコピー",
 		"efficientLayout.title": "サンプルの横並び",
 		"efficientLayout.description": "入出力例を横に並べ、幅は内容に合わせて自動で決めます。",
 		"efficientLayout.widthMode": "サンプル1組の幅の決め方",
@@ -4435,6 +5350,20 @@ a:focus > .cp-settings-entry {
 		"taskDropdown.tabLimit": "※一度に開けるタブは {count} 個までです。",
 		"editorialList.title": "解説の一覧表示",
 		"editorialList.description": "解説一覧で、各解説の本文をリンクの下に展開します。",
+		"editorialDropdown.title": "解説のドロップダウン",
+		"editorialDropdown.description": "「解説」タブから、解説のある問題の解説ページへ移動できます。",
+		"editorialDropdown.all": "解説一覧",
+		"editorialDropdown.loading": "読み込み中...",
+		"editorialDropdown.loadFailed": "（読み込み失敗）",
+		"firstTaskButton.title": "最初の問題へのボタン",
+		"firstTaskButton.description": "コンテスト開始時のポップアップに、最初の問題を開くボタンを追加します。",
+		"firstTaskButton.open": "最初の問題を開く",
+		"firstTaskButton.failed": "問題を開けませんでした",
+		"taskTitle.title": "タブのタイトルにコンテスト名",
+		"taskTitle.description": "問題ページのタイトルの先頭に、「ABC486」などのコンテスト名を追加します。",
+		"taskTitle.series": "対象のコンテスト（コンテスト ID の先頭をカンマで区切る）",
+		"standingsLap.title": "順位表のラップタイム",
+		"standingsLap.description": "順位表の解いた時刻の横に、直前の AC からの時間を表示します。",
 		"variableHover.title": "ホバーした変数と数値の強調",
 		"variableHover.description":
 			"数式の変数や数値にマウスカーソルを重ねると、同じ問題内の同じ変数・数値を強調します。",
@@ -4461,8 +5390,8 @@ a:focus > .cp-settings-entry {
 		"ratingGraph.title": "レーティンググラフにパフォーマンスを表示",
 		"ratingGraph.description":
 			"ユーザーページのレーティンググラフに、Rated 参加時のパフォーマンスを重ねて表示します。",
-		"ratingGraph.recentByDefault": "最初は最近の結果だけを表示する",
-		"ratingGraph.recentRange": "最近の結果の範囲（例：20 で直近20回、50% で直近の半分）",
+		"ratingGraph.recentByDefault": "デフォルトの表示",
+		"ratingGraph.recentRange": "直近の結果の範囲（例：20 で直近20回、50% で直近の半分）",
 		"ratingGraph.recentRangeInvalid": "1 以上の整数か、1% から 100% の割合を入力してください。",
 		"ratingGraph.togglePerformance": "パフォーマンスの ON/OFF",
 		"ratingGraph.showAll": "all",
@@ -4474,7 +5403,7 @@ a:focus > .cp-settings-entry {
 		"submissionHelper.fallbackFailed": "ブラウザで安全に変換できませんでした。",
 		"keyboardShortcuts.title": "ショートカットキー",
 		"keyboardShortcuts.description":
-			"提出、入出力例のコピー、問題の切り替え、ページを開く操作などを、好きなキーで行えます。キーは Ctrl+Shift+Enter のように書き、none で使わなくなります。",
+			"提出、入出力例のコピー、問題の切り替え、ページを開く操作などを、好きなキーで行えます。キーは詳細設定の操作をダブルクリックか右クリックして変更します。",
 		"keyboardShortcuts.openSettings": "CP Toolkit の設定を開く",
 		"keyboardShortcuts.submit": "提出する",
 		"keyboardShortcuts.fold": "カーソルのあるブロックを折りたたむ",
@@ -4498,8 +5427,11 @@ a:focus > .cp-settings-entry {
 		"keyboardShortcuts.acByCreated": "AC の提出を提出日時順に開く",
 		"keyboardShortcuts.acByMemory": "AC の提出をメモリ順に開く",
 		"keyboardShortcuts.share": "表示中のページを X に投稿する画面を開く",
-		"keyboardShortcuts.invalidKey": "キーの書き方が正しくありません（例：Ctrl+Shift+Enter、Alt+S）。",
-		"keyboardShortcuts.invalidModifiers": "修飾キーだけを + でつないで書いてください（例：Ctrl+Alt）。",
+		"keyboardShortcuts.groupGlobal": "全ページ共通",
+		"keyboardShortcuts.groupEditor": "提出欄とエディタ",
+		"keyboardShortcuts.groupProblem": "問題ページ",
+		"keyboardShortcuts.groupProblemNote": "Easy Test+ と入出力例のコピーは、AtCoder の提出ページでも動きます。",
+		"keyboardShortcuts.groupContest": "コンテストのページ",
 		"keyboardShortcuts.sampleInput": "入力例 {number}",
 		"keyboardShortcuts.sampleOutput": "出力例 {number}",
 		"keyboardShortcuts.sampleCopied": "{sample} をコピーしました",
@@ -5509,6 +6441,25 @@ ${reason}`
 		}
 	}
 
+	// CpToolkit/src/adapters/page/pre-text.ts
+	function preText(node, render = () => null) {
+		if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+		if (node.nodeType !== Node.ELEMENT_NODE) return "";
+		const element = node;
+		const rendered = render(element);
+		if (rendered !== null) return rendered;
+		if (element.tagName === "BR")
+			return `
+`;
+		const lines = element.tagName === "OL" && element.classList.contains("linenums");
+		const parts = [...(lines ? element.children : element.childNodes)].map((child) => preText(child, render));
+		return lines
+			? `${parts.join(`
+`)}
+`
+			: parts.join("");
+	}
+
 	// CpToolkit/src/adapters/judges/languages.ts
 	function toLanguage({value, text}) {
 		const label = text.trim();
@@ -5561,12 +6512,7 @@ ${reason}`
 
 	// CpToolkit/src/adapters/judges/atcoder.ts
 	function sample(index, input, output, anchor) {
-		return {
-			title: `Sample ${index + 1}`,
-			input: input.textContent ?? "",
-			output: output.textContent ?? "",
-			anchors: [anchor],
-		};
+		return {title: `Sample ${index + 1}`, input: preText(input), output: preText(output), anchors: [anchor]};
 	}
 
 	function parseSamplesIn(root) {
@@ -5596,6 +6542,7 @@ ${reason}`
 		}
 		if (input) return null;
 		if (samples.length) return samples;
+		if (root.querySelector(".part") && !root.querySelector(".io-style")) return samples;
 		for (const {selector, container, insideIoStyle} of atcoderSampleSelectors) {
 			const elements = [...root.querySelectorAll(selector)].filter((element) => {
 				if (insideIoStyle) return element.childElementCount === 0;
@@ -8351,6 +9298,14 @@ ${texOf(element, "")}
 $$`;
 	}
 
+	function codeOf(pre) {
+		return preText(pre, (element) => {
+			if (element.classList.contains("katex-display")) return displayMath(element);
+			if (element.tagName !== "VAR" && !element.classList.contains("katex")) return null;
+			return inlineMath(element, element.textContent ?? "");
+		}).trim();
+	}
+
 	function hasClass(node, className) {
 		return isElement(node) && node.classList.contains(className);
 	}
@@ -8358,6 +9313,7 @@ $$`;
 	function createTurndown() {
 		const service = new TurndownService({headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-"});
 		service.use(gfm);
+		service.remove(["script", "style", "noscript"]);
 		service.addRule("math", {
 			filter: (node) => node.nodeName === "VAR" || hasClass(node, "katex"),
 			replacement: (content, node) => (isElement(node) ? inlineMath(node, content) : content),
@@ -8375,9 +9331,9 @@ ${displayMath(node)}
 		});
 		service.addRule("pre", {
 			filter: "pre",
-			replacement: (content) => `
+			replacement: (_content, node) => `
 \`\`\`text
-${content.trim()}
+${codeOf(node)}
 \`\`\`
 `,
 		});
@@ -8436,7 +9392,7 @@ ${displayMath(node)}
 		if (tag === "CODE") return `\`${node.textContent ?? ""}\``;
 		if (tag === "PRE")
 			return `
-${(node.textContent ?? "").trim()}
+${codeOf(node)}
 `;
 		const inner = [...node.childNodes].map(plainTextOf).join("");
 		if (tag === "H3")
@@ -8578,7 +9534,7 @@ ${inner}
 		const getContestTasks = () => {
 			contestTasks ??= loadTasks().catch(() => null);
 			contestTasks.then((tasks) => {
-				if (tasks === null) contestTasks = null;
+				if (!tasks?.length) contestTasks = null;
 			});
 			return contestTasks;
 		};
@@ -8756,6 +9712,7 @@ ${inner}
 		phase: "ready",
 		options: {
 			desktop: option.boolean(true, "clarNotifier.desktop"),
+			notification: featureToastPlaceOption,
 		},
 		live: true,
 		start({options, notifier, page, site, state, ticker, translate}) {
@@ -8779,7 +9736,14 @@ ${inner}
 				const url = buildAtCoderClarificationsUrl(contestId);
 				const title = translate("clarNotifier.arrived").replace("{count}", String(added));
 				const text = document.querySelector(".contest-title")?.textContent?.trim() ?? contestId;
-				showToast({title, detail: text, tone: "warning", href: url, durationMs: TOAST_DURATION_MS});
+				showToast({
+					place: options.notification,
+					title,
+					detail: text,
+					tone: "warning",
+					href: url,
+					durationMs: TOAST_DURATION_MS,
+				});
 				if (options.desktop && !document.hasFocus())
 					notifier.notify({title, text, url, tag: `clar-notifier:${contestId}:${count}`});
 			};
@@ -9046,9 +10010,7 @@ ${inner}
 
 .dock-tab {
 	display: inline-flex;
-	align-items: center;
 	margin-bottom: -1px;
-	padding: 10px 15px;
 	border: 1px solid #ccc;
 	border-radius: 4px 4px 0 0;
 	background: rgb(150 150 150 / 50%);
@@ -9081,9 +10043,22 @@ ${inner}
 	background: #eee;
 }
 
+/* 見た目はタブのまま。共通のボタンの指定を打ち消し、タブ全体を押せる大きさにする */
+.dock-tab-label {
+	padding: 10px 15px;
+	border: 0;
+	background: none;
+	color: inherit;
+	line-height: inherit;
+}
+
+.dock-tab-label:has(+ .dock-tab-close) {
+	padding-right: 0;
+}
+
 .dock-tab-close {
-	margin-right: -6px;
-	padding: 0 0 0 6px;
+	min-width: 24px;
+	padding: 0 9px 0 6px;
 	border: 0;
 	background: none;
 	color: #333;
@@ -9135,7 +10110,9 @@ ${css}`,
 			};
 			tabs.setPointerCapture(event.pointerId);
 			tabs.addEventListener("pointermove", onMove);
-			tabs.addEventListener("pointerup", () => tabs.removeEventListener("pointermove", onMove), {once: true});
+			tabs.addEventListener("lostpointercapture", () => tabs.removeEventListener("pointermove", onMove), {
+				once: true,
+			});
 		});
 		const entries = new Set();
 		let active;
@@ -9148,7 +10125,11 @@ ${css}`,
 		};
 		return {
 			addTab(label, pane, {closable = false} = {}) {
-				const tab = h("div", {className: "dock-tab", textContent: label});
+				const tab = h(
+					"div",
+					{className: "dock-tab"},
+					h("button", {type: "button", className: "dock-tab-label", textContent: label}),
+				);
 				const entry = {tab, pane};
 				const select = () => activate(entry);
 				const show = () => {
@@ -9216,7 +10197,7 @@ ${css}`,
 	var GAP_PX = 6;
 	var tooltips = [];
 	var bubble = null;
-	var listening = false;
+	var listening2 = false;
 	var hovered = null;
 
 	function ensureBubble() {
@@ -9262,10 +10243,10 @@ ${tooltip_default}`,
 	}
 
 	function addTooltip(anchor, text) {
-		if (!listening) {
+		if (!listening2) {
 			document.addEventListener("mouseover", onPointerMove);
 			document.addEventListener("click", refresh);
-			listening = true;
+			listening2 = true;
 		}
 		tooltips.push({anchor, text});
 	}
@@ -9539,9 +10520,11 @@ summary {
 	display: inline-block;
 	margin: 3px;
 	padding: 0.2em 0.6em 0.3em;
+	border: 0;
 	border-radius: 0.25em;
 	background: #777;
 	color: #fff;
+	font-family: inherit;
 	font-size: 75%;
 	font-weight: 700;
 	line-height: 1;
@@ -9691,7 +10674,12 @@ summary {
 		return {
 			element,
 			track(result, onShow) {
-				const label = h("div", {className: "cp-et-label", textContent: "WJ", onclick: onShow});
+				const label = h("button", {
+					type: "button",
+					className: "cp-et-label",
+					textContent: "WJ",
+					onclick: onShow,
+				});
 				element.append(label);
 				result.then(({status}) => {
 					label.textContent = status;
@@ -9707,8 +10695,13 @@ summary {
 		};
 	}
 
-	function formRow(label, control) {
-		return h("div", {className: "form-row"}, h("span", {className: "form-row-label", textContent: label}), control);
+	function formRow(name, control) {
+		return h(
+			"label",
+			{className: "form-row"},
+			h("span", {className: "form-row-label", textContent: name}),
+			control,
+		);
 	}
 
 	function createTestPanel(translate, allowableError, {onRun, onOpenSettings}) {
@@ -9731,6 +10724,15 @@ summary {
 			},
 		});
 		markAllowable();
+		const allowableName = translate("easyTest.allowableError");
+		useAllowable.ariaLabel = allowableName;
+		allowable.ariaLabel = allowableName;
+		const allowableRow = h(
+			"div",
+			{className: "form-row"},
+			h("span", {className: "form-row-label", textContent: allowableName}),
+			h("div", {className: "input-group"}, h("span", {className: "input-group-addon"}, useAllowable), allowable),
+		);
 		const runButton = h("button", {
 			type: "button",
 			className: "run-button",
@@ -9753,15 +10755,7 @@ summary {
 					"details",
 					{},
 					h("summary", {textContent: translate("easyTest.expectedOutput")}),
-					formRow(
-						translate("easyTest.allowableError"),
-						h(
-							"div",
-							{className: "input-group"},
-							h("span", {className: "input-group-addon"}, useAllowable),
-							allowable,
-						),
-					),
+					allowableRow,
 					formRow(translate("easyTest.expectedOutput"), expected),
 				),
 			),
@@ -9804,6 +10798,7 @@ summary {
 			validate: (value) => parseAllowableError(value) !== null,
 			invalidMessage: "easyTest.invalidAllowableError",
 		}),
+		notification: featureToastPlaceOption,
 	};
 
 	class EasyTest {
@@ -9902,7 +10897,8 @@ summary {
 			}
 			if (sideButtons instanceof Element) {
 				sideButtons.append(
-					h("a", {
+					h("button", {
+						type: "button",
 						className: "btn btn-danger btn-sm",
 						textContent: translate("easyTest.restore"),
 						onclick: () => this.restore(),
@@ -10040,11 +11036,16 @@ summary {
 			);
 		}
 
-		changed() {
+		warn(detail) {
 			showActionWarning({
+				place: this.context.options.notification,
 				title: this.context.translate("easyTest.title"),
-				detail: this.context.translate("easyTest.submitChanged"),
+				detail: this.context.translate(detail),
 			});
+		}
+
+		changed() {
+			this.warn("easyTest.submitChanged");
 		}
 
 		async withPreparedRun(run) {
@@ -10053,7 +11054,7 @@ summary {
 			try {
 				const allowableError = this.panel.allowableError();
 				if (allowableError === null) {
-					window.alert(this.context.translate("easyTest.invalidAllowableError"));
+					this.warn("easyTest.invalidAllowableError");
 					return false;
 				}
 				if (!(await this.context.paste.settled()) || !this.hasSource()) return false;
@@ -10064,7 +11065,7 @@ summary {
 					return false;
 				}
 				if (!this.selection.candidates.some(({id}) => id === this.currentRunner)) {
-					window.alert(this.context.translate("easyTest.noEnvironment"));
+					this.warn("easyTest.noEnvironment");
 					return false;
 				}
 				return await run(this.snapshot(allowableError));
@@ -10096,7 +11097,7 @@ summary {
 
 		hasSource() {
 			if (this.site.sourceCode()) return true;
-			window.alert(this.context.translate("easyTest.noSource"));
+			this.warn("easyTest.noSource");
 			return false;
 		}
 
@@ -10123,7 +11124,7 @@ summary {
 		async runSamples(snapshot, onClose) {
 			const samples = await this.readSamples();
 			if (samples.length === 0) {
-				window.alert(this.context.translate("easyTest.noSamples"));
+				this.warn("easyTest.noSamples");
 				return false;
 			}
 			if (!this.matches(snapshot)) {
@@ -10166,7 +11167,7 @@ summary {
 			const {translate} = this.context;
 			const code = this.savedCodes.find(this.site.taskUri());
 			if (code === null) {
-				window.alert(translate("easyTest.noSavedCode"));
+				this.warn("easyTest.noSavedCode");
 			} else if (!this.site.sourceCode() || window.confirm(translate("easyTest.restoreConfirm"))) {
 				this.site.setSourceCode(code);
 			}
@@ -10185,6 +11186,105 @@ summary {
 		async start(context) {
 			const site = await context.judgeSite();
 			if (site) new EasyTest(site, context).start();
+		},
+	});
+
+	// CpToolkit/src/ui/dropdown/tab-menu.css
+	var tab_menu_default = `.cp-tab-menu {
+	max-height: 70vh;
+	overflow: visible auto;
+}
+`;
+
+	// CpToolkit/src/ui/dropdown/tab-menu.ts
+	var style = null;
+
+	function attachTabMenu(tab, menuClass) {
+		if (!style?.isConnected) style = injectStyle(tab_menu_default);
+		tab.append(h("span", {className: "caret"}));
+		const menu = h("ul", {className: `dropdown-menu cp-tab-menu ${menuClass}`});
+		const item = tab.parentElement;
+		item?.classList.add("dropdown");
+		item?.append(menu);
+		item?.addEventListener("mouseenter", () => item.classList.add("open"));
+		item?.addEventListener("mouseleave", () => item.classList.remove("open"));
+		return menu;
+	}
+
+	// CpToolkit/src/features/editorial-dropdown/editorial-index.ts
+	var TASK_HEADINGS = "#main-container > div.row > div:nth-child(2) > h3";
+
+	function parseEditorialIndex(html) {
+		const page = new DOMParser().parseFromString(html, "text/html");
+		return [...page.querySelectorAll(TASK_HEADINGS)].flatMap((heading) => {
+			const href = heading.querySelector('a[href*="/tasks/"]')?.getAttribute("href");
+			const taskId = href?.split("?")[0]?.split("/").at(-1);
+			if (!taskId || !heading.nextElementSibling?.querySelector("li")) return [];
+			return [{taskId, title: heading.textContent?.trim() || taskId}];
+		});
+	}
+
+	// CpToolkit/src/features/editorial-dropdown/index.ts
+	var LANGUAGE_PARAMETERS = ["lang", "editorialLang"];
+
+	function languageQuery() {
+		const current = new URLSearchParams(location.search);
+		const query = new URLSearchParams(
+			LANGUAGE_PARAMETERS.flatMap((name) => {
+				const value = current.get(name);
+				return value === null ? [] : [[name, value]];
+			}),
+		).toString();
+		return query === "" ? "" : `?${query}`;
+	}
+
+	function menuLink(href, text) {
+		return h("li", {}, h("a", {href, textContent: text}));
+	}
+
+	var editorialDropdown = defineFeature({
+		id: "editorial-dropdown",
+		title: "editorialDropdown.title",
+		description: "editorialDropdown.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:contest"],
+		phase: "ready",
+		options: {},
+		start({site, translate}) {
+			const contestId = contestIdOf(location.pathname);
+			const editorialPath = `/contests/${contestId}/editorial`;
+			const tab = [...document.querySelectorAll("#contest-nav-tabs a")].find((link) =>
+				link.getAttribute("href")?.split("?")[0]?.endsWith(editorialPath),
+			);
+			if (!contestId || !tab) return;
+			const query = languageQuery();
+			const menu = attachTabMenu(tab, "cp-editorial-menu");
+			const status = h("li", {className: "dropdown-header"});
+			menu.append(menuLink(`${editorialPath}${query}`, translate("editorialDropdown.all")), status);
+			const load = async () => {
+				const response = await site.send({url: `${editorialPath}${query}`});
+				if (response.status !== 200) throw new Error(`Failed to load ${editorialPath}`);
+				const tasks = parseEditorialIndex(response.text);
+				status.remove();
+				if (tasks.length === 0) return;
+				menu.append(
+					h("li", {className: "divider"}),
+					...tasks.map(({taskId, title}) => {
+						return menuLink(`/contests/${contestId}/tasks/${taskId}/editorial${query}`, title);
+					}),
+				);
+			};
+			let requested = false;
+			tab.parentElement?.addEventListener("mouseenter", () => {
+				if (requested) return;
+				requested = true;
+				status.textContent = translate("editorialDropdown.loading");
+				load().catch(() => {
+					status.textContent = translate("editorialDropdown.loadFailed");
+					requested = false;
+				});
+			});
 		},
 	});
 
@@ -10358,7 +11458,7 @@ pre code {tab-size: 4;}`;
 		title: "efficientLayout.title",
 		description: "efficientLayout.description",
 		category: "category.statement",
-		defaultEnabled: false,
+		defaultEnabled: true,
 		routes: ["atcoder:task", "atcoder:tasksPrint"],
 		phase: "ready",
 		options: {
@@ -10366,8 +11466,16 @@ pre code {tab-size: 4;}`;
 				{value: "auto", label: "efficientLayout.widthModeAuto"},
 				{value: "fixed", label: "efficientLayout.widthModeFixed"},
 			]),
-			sampleWidth: option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}),
-			maxSampleWidth: option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}),
+			sampleWidth: shownWhen(
+				option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}),
+				"widthMode",
+				"fixed",
+			),
+			maxSampleWidth: shownWhen(
+				option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}),
+				"widthMode",
+				"auto",
+			),
 		},
 		start({options, translate}) {
 			for (const ioStyle of document.querySelectorAll(".io-style")) {
@@ -10384,6 +11492,83 @@ ${efficient_layout_default}`);
 					row.style.width = `calc(var(--cp-sample-width) * ${row.children.length})`;
 				else row.style.setProperty("--cp-sample-count", String(row.children.length));
 			}
+		},
+	});
+
+	// CpToolkit/src/features/first-task-button/first-task-button.css
+	var first_task_button_default = `/* AC の色の仲間で、白い文字が読める濃い緑にする(コントラスト比 5.1:1) */
+.cp-first-task.btn-success {
+	border-color: #2e7d32;
+	background-color: #2e7d32;
+}
+
+.cp-first-task.btn-success:hover,
+.cp-first-task.btn-success:focus,
+.cp-first-task.btn-success:active {
+	border-color: #1b5e20;
+	background-color: #1b5e20;
+}
+
+.cp-first-task-failure {
+	margin-right: 10px;
+	color: #a94442;
+}
+`;
+
+	// CpToolkit/src/features/first-task-button/index.ts
+	var START_FOOTER = "#modal-contest-start .modal-footer";
+	var USER_MENU_LINKS = "#navbar-collapse .navbar-right > li > a";
+	var GUEST_PATTERN = /\(Guest\)\s*$/;
+
+	function isGuest() {
+		return [...document.querySelectorAll(USER_MENU_LINKS)].some((link) =>
+			GUEST_PATTERN.test(link.textContent ?? ""),
+		);
+	}
+
+	var firstTaskButton = defineFeature({
+		id: "first-task-button",
+		title: "firstTaskButton.title",
+		description: "firstTaskButton.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:contest"],
+		phase: "ready",
+		options: {},
+		live: true,
+		start({contestTasks, page, translate}) {
+			const footer = document.querySelector(START_FOOTER);
+			if (!footer || !page.isLoggedIn() || isGuest())
+				return () => {
+					return;
+				};
+			const style = injectStyle(first_task_button_default);
+			const failure = h("span", {
+				className: "cp-first-task-failure",
+				textContent: translate("firstTaskButton.failed"),
+				hidden: true,
+			});
+			const button = h("button", {
+				type: "button",
+				className: "btn btn-success cp-first-task",
+				textContent: translate("firstTaskButton.open"),
+			});
+			const open = async () => {
+				button.disabled = true;
+				failure.hidden = true;
+				const first = (await contestTasks())?.[0];
+				button.disabled = false;
+				if (first) location.assign(first.url);
+				else failure.hidden = false;
+			};
+			button.addEventListener("click", () => void open());
+			footer.prepend(failure);
+			footer.append(button);
+			return () => {
+				failure.remove();
+				button.remove();
+				style.remove();
+			};
 		},
 	});
 
@@ -10429,123 +11614,8 @@ ${efficient_layout_default}`);
 		},
 	});
 
-	// CpToolkit/src/domain/settings/shortcut.ts
-	var MODIFIERS2 = ["Ctrl", "Shift", "Alt", "Cmd"];
-	var MODIFIER_ALIASES = {
-		ctrl: "Ctrl",
-		shift: "Shift",
-		alt: "Alt",
-		option: "Alt",
-		cmd: "Cmd",
-		command: "Cmd",
-	};
-	var NAMED_KEYS = {
-		enter: "Enter",
-		escape: "Escape",
-		esc: "Escape",
-		space: " ",
-		tab: "Tab",
-		backspace: "Backspace",
-		delete: "Delete",
-		arrowleft: "ArrowLeft",
-		left: "ArrowLeft",
-		arrowright: "ArrowRight",
-		right: "ArrowRight",
-		arrowup: "ArrowUp",
-		up: "ArrowUp",
-		arrowdown: "ArrowDown",
-		down: "ArrowDown",
-	};
-	var NO_SHORTCUT = "none";
-
-	function normalizeShortcut(text) {
-		const parts = text.split("+").map((part) => part.trim());
-		const key = parts.pop() ?? "";
-		const modifiers = readModifiers(parts);
-		if (!modifiers) return null;
-		const named = NAMED_KEYS[key.toLowerCase()];
-		const normalizedKey =
-			named ??
-			(/^\S$/u.test(key) ? key.toUpperCase() : /^F([1-9]|1[0-2])$/i.test(key) ? key.toUpperCase() : null);
-		if (!normalizedKey) return null;
-		return [...modifiers, normalizedKey].join("+");
-	}
-
-	function readModifiers(parts) {
-		const modifiers = new Set();
-		for (const part of parts) {
-			const modifier = MODIFIER_ALIASES[part.toLowerCase()];
-			if (!modifier) return null;
-			modifiers.add(modifier);
-		}
-		return MODIFIERS2.filter((name) => modifiers.has(name));
-	}
-
-	function isShortcutSetting(text) {
-		return text === "" || text.toLowerCase() === NO_SHORTCUT || normalizeShortcut(text) !== null;
-	}
-
-	function normalizeModifiers(text) {
-		const modifiers = readModifiers(text.split("+").map((part) => part.trim()));
-		return modifiers && modifiers.length > 0 ? modifiers.join("+") : null;
-	}
-
-	function isModifierSetting(text) {
-		return text.toLowerCase() === NO_SHORTCUT || normalizeModifiers(text) !== null;
-	}
-
 	// CpToolkit/src/application/ports/code-editor.ts
 	var EDITOR_SETUP_DELAY_MS = 500;
-
-	// CpToolkit/src/ui/shortcuts.ts
-	var EDITOR_ELEMENTS = ".ace_editor, .monaco-editor, #editor, #editor-div";
-	var POSITIONAL_SYMBOLS = {Comma: ",", Period: "."};
-	var SHIFTED_SYMBOLS = {"{": "[", "}": "]"};
-	var IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
-	var shortcuts = new Map();
-	var listening2 = false;
-
-	function keyOf(event) {
-		if (/^Key[A-Z]$/.test(event.code)) return event.code.slice(3);
-		if (/^Digit[0-9]$/.test(event.code)) return event.code.slice(5);
-		const symbol = POSITIONAL_SYMBOLS[event.code] ?? (event.shiftKey ? SHIFTED_SYMBOLS[event.key] : undefined);
-		if (symbol) return symbol;
-		return event.key.length === 1 ? event.key.toUpperCase() : event.key;
-	}
-
-	function comboOf(event) {
-		const key = keyOf(event);
-		return [event.ctrlKey && "Ctrl", event.shiftKey && "Shift", event.altKey && "Alt", event.metaKey && "Cmd", key]
-			.filter(Boolean)
-			.join("+");
-	}
-
-	function isTextField(target) {
-		if (!(target instanceof HTMLElement)) return false;
-		const isEditable = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-		return isEditable && target.closest(EDITOR_ELEMENTS) === null;
-	}
-
-	function onKeyDown(event) {
-		if (!IS_MAC && event.ctrlKey && event.altKey && event.getModifierState("AltGraph")) return;
-		const shortcut = shortcuts.get(comboOf(event));
-		if (!shortcut || (!shortcut.inTextFields && isTextField(event.target))) return;
-		if (!shortcut.handler()) return;
-		event.preventDefault();
-		event.stopPropagation();
-	}
-
-	function registerShortcut(combo, handler, {inTextFields = false} = {}) {
-		if (!listening2) {
-			document.addEventListener("keydown", onKeyDown, true);
-			listening2 = true;
-		}
-		const shortcut = {handler, inTextFields};
-		shortcuts.set(combo, shortcut);
-		return () => {
-			if (shortcuts.get(combo) === shortcut) shortcuts.delete(combo);
-		};
-	}
 
 	// CpToolkit/src/features/keyboard-shortcuts/index.ts
 	var SHARE_URL = "https://x.com/intent/post";
@@ -10553,22 +11623,19 @@ ${efficient_layout_default}`);
 	var SAMPLE_NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 	var TASK_LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 	var SAMPLE_ROUTES = ["atcoder:task", "atcoder:submit", "codeforces:problem", "yukicoder:problem"];
-
-	function resolveKey(value) {
-		if (value.toLowerCase() === NO_SHORTCUT) return null;
-		return normalizeShortcut(value);
-	}
-
-	var shortcutOption = (defaultValue, label) =>
-		option.text(defaultValue, label, {
-			validate: isShortcutSetting,
-			invalidMessage: "keyboardShortcuts.invalidKey",
-		});
-	var modifierOption = (defaultValue, label) =>
-		option.text(defaultValue, label, {
-			validate: isModifierSetting,
-			invalidMessage: "keyboardShortcuts.invalidModifiers",
-		});
+	var GLOBAL = {title: "keyboardShortcuts.groupGlobal"};
+	var EDITOR = {title: "keyboardShortcuts.groupEditor"};
+	var PROBLEM = {
+		title: "keyboardShortcuts.groupProblem",
+		note: {message: "keyboardShortcuts.groupProblemNote", sites: ["atcoder"]},
+	};
+	var CONTEST = {title: "keyboardShortcuts.groupContest"};
+	var shortcutOption = (defaultValue, label, group) => {
+		return option.shortcut(defaultValue, label, {group});
+	};
+	var modifierOption = (defaultValue, label, group, suffixes) => {
+		return option.shortcut(defaultValue, label, {group, suffixes});
+	};
 	var PAGE_KEYS = {
 		openTasks: "tasks",
 		openMySubmissions: "mySubmissions",
@@ -10581,35 +11648,56 @@ ${efficient_layout_default}`);
 	var ATCODER = ["atcoder"];
 	var CONTEST_SITES = ["atcoder", "codeforces"];
 	var featureOptions3 = {
-		openSettings: shortcutOption("Ctrl+I", "keyboardShortcuts.openSettings"),
-		submit: shortcutOption("Ctrl+Shift+Enter", "keyboardShortcuts.submit"),
-		fold: onSites(shortcutOption("Ctrl+Shift+[", "keyboardShortcuts.fold"), NOT_YUKICODER),
-		unfold: onSites(shortcutOption("Ctrl+Shift+]", "keyboardShortcuts.unfold"), NOT_YUKICODER),
-		testAndSubmit: onSites(shortcutOption("Ctrl+Enter", "keyboardShortcuts.testAndSubmit"), EASY_TEST_SITES),
-		testAll: onSites(shortcutOption("Alt+Enter", "keyboardShortcuts.testAll"), EASY_TEST_SITES),
-		toggleEasyTest: onSites(
-			shortcutOption("Ctrl+Shift+Alt+D", "keyboardShortcuts.toggleEasyTest"),
+		openSettings: shortcutOption("Ctrl+I", "keyboardShortcuts.openSettings", GLOBAL),
+		submit: shortcutOption("Ctrl+Shift+Enter", "keyboardShortcuts.submit", EDITOR),
+		fold: onSites(shortcutOption("Ctrl+Shift+[", "keyboardShortcuts.fold", EDITOR), NOT_YUKICODER),
+		unfold: onSites(shortcutOption("Ctrl+Shift+]", "keyboardShortcuts.unfold", EDITOR), NOT_YUKICODER),
+		testAndSubmit: onSites(
+			shortcutOption("Ctrl+Enter", "keyboardShortcuts.testAndSubmit", PROBLEM),
 			EASY_TEST_SITES,
 		),
-		copyInput: onSites(modifierOption("Ctrl+Alt", "keyboardShortcuts.copyInput"), EASY_TEST_SITES),
-		copyOutput: onSites(modifierOption("Ctrl+Shift+Alt", "keyboardShortcuts.copyOutput"), EASY_TEST_SITES),
-		copyStatement: onSites(shortcutOption("Ctrl+Shift+Alt+P", "keyboardShortcuts.copyStatement"), ATCODER),
-		previousTask: onSites(shortcutOption("Ctrl+Shift+Alt+Left", "keyboardShortcuts.previousTask"), CONTEST_SITES),
-		nextTask: onSites(shortcutOption("Ctrl+Shift+Alt+Right", "keyboardShortcuts.nextTask"), CONTEST_SITES),
-		openTask: onSites(modifierOption("Ctrl+Alt", "keyboardShortcuts.openTask"), CONTEST_SITES),
-		openTasks: onSites(shortcutOption("Ctrl+Shift+Alt+T", "keyboardShortcuts.openTasks"), CONTEST_SITES),
-		openMySubmissions: onSites(
-			shortcutOption("Ctrl+Shift+Alt+S", "keyboardShortcuts.openMySubmissions"),
+		testAll: onSites(shortcutOption("Alt+Enter", "keyboardShortcuts.testAll", PROBLEM), EASY_TEST_SITES),
+		toggleEasyTest: onSites(
+			shortcutOption("Ctrl+Shift+Alt+D", "keyboardShortcuts.toggleEasyTest", PROBLEM),
+			EASY_TEST_SITES,
+		),
+		copyInput: onSites(
+			modifierOption("Ctrl+Alt", "keyboardShortcuts.copyInput", PROBLEM, SAMPLE_NUMBERS),
+			EASY_TEST_SITES,
+		),
+		copyOutput: onSites(
+			modifierOption("Ctrl+Shift+Alt", "keyboardShortcuts.copyOutput", PROBLEM, SAMPLE_NUMBERS),
+			EASY_TEST_SITES,
+		),
+		copyStatement: onSites(shortcutOption("Ctrl+Shift+Alt+P", "keyboardShortcuts.copyStatement", PROBLEM), ATCODER),
+		previousTask: onSites(
+			shortcutOption("Ctrl+Shift+Alt+Left", "keyboardShortcuts.previousTask", PROBLEM),
 			CONTEST_SITES,
 		),
-		openStandings: onSites(shortcutOption("Ctrl+Shift+Alt+R", "keyboardShortcuts.openStandings"), CONTEST_SITES),
-		openEditorial: onSites(shortcutOption("Ctrl+Shift+Alt+E", "keyboardShortcuts.openEditorial"), ATCODER),
-		openCustomTest: onSites(shortcutOption("Ctrl+Shift+Alt+C", "keyboardShortcuts.openCustomTest"), CONTEST_SITES),
-		acByTime: onSites(shortcutOption("Ctrl+Shift+Alt+F", "keyboardShortcuts.acByTime"), ATCODER),
-		acByLength: onSites(shortcutOption("Ctrl+Shift+Alt+L", "keyboardShortcuts.acByLength"), ATCODER),
-		acByCreated: onSites(shortcutOption("Ctrl+Shift+Alt+N", "keyboardShortcuts.acByCreated"), ATCODER),
-		acByMemory: onSites(shortcutOption("Ctrl+Shift+Alt+M", "keyboardShortcuts.acByMemory"), ATCODER),
-		share: shortcutOption("Ctrl+Shift+Alt+X", "keyboardShortcuts.share"),
+		nextTask: onSites(shortcutOption("Ctrl+Shift+Alt+Right", "keyboardShortcuts.nextTask", PROBLEM), CONTEST_SITES),
+		openTask: onSites(
+			modifierOption("Ctrl+Alt", "keyboardShortcuts.openTask", CONTEST, TASK_LETTERS),
+			CONTEST_SITES,
+		),
+		openTasks: onSites(shortcutOption("Ctrl+Shift+Alt+T", "keyboardShortcuts.openTasks", CONTEST), CONTEST_SITES),
+		openMySubmissions: onSites(
+			shortcutOption("Ctrl+Shift+Alt+S", "keyboardShortcuts.openMySubmissions", CONTEST),
+			CONTEST_SITES,
+		),
+		openStandings: onSites(
+			shortcutOption("Ctrl+Shift+Alt+R", "keyboardShortcuts.openStandings", CONTEST),
+			CONTEST_SITES,
+		),
+		openEditorial: onSites(shortcutOption("Ctrl+Shift+Alt+E", "keyboardShortcuts.openEditorial", CONTEST), ATCODER),
+		openCustomTest: onSites(
+			shortcutOption("Ctrl+Shift+Alt+C", "keyboardShortcuts.openCustomTest", CONTEST),
+			CONTEST_SITES,
+		),
+		acByTime: onSites(shortcutOption("Ctrl+Shift+Alt+F", "keyboardShortcuts.acByTime", PROBLEM), ATCODER),
+		acByLength: onSites(shortcutOption("Ctrl+Shift+Alt+L", "keyboardShortcuts.acByLength", PROBLEM), ATCODER),
+		acByCreated: onSites(shortcutOption("Ctrl+Shift+Alt+N", "keyboardShortcuts.acByCreated", PROBLEM), ATCODER),
+		acByMemory: onSites(shortcutOption("Ctrl+Shift+Alt+M", "keyboardShortcuts.acByMemory", PROBLEM), ATCODER),
+		share: shortcutOption("Ctrl+Shift+Alt+X", "keyboardShortcuts.share", GLOBAL),
 	};
 	var keyboardShortcuts = defineFeature({
 		id: "keyboard-shortcuts",
@@ -10627,11 +11715,11 @@ ${efficient_layout_default}`);
 			"yukicoder:problem",
 		],
 		phase: "ready",
-		options: featureOptions3,
+		options: {...featureOptions3, notification: featureToastPlaceOption},
 		start(services) {
 			const {options, judge, openSettings, shortcuts, isOnRoute, translate} = services;
 			const notice = (title, tone) => {
-				showToast({title, detail: "", tone, durationMs: NOTICE_DURATION_MS2});
+				showToast({place: options.notification, title, detail: "", tone, durationMs: NOTICE_DURATION_MS2});
 			};
 			const handlers = {};
 			const prefixHandlers = {};
@@ -10679,7 +11767,7 @@ ${efficient_layout_default}`);
 				};
 			}
 			for (const [name, id] of Object.entries(SHORTCUT_ACTIONS)) {
-				shortcuts.assign(id, resolveKey(options[name]));
+				shortcuts.assign(id, normalizeShortcut(options[name]));
 				handlers[name] = () => shortcuts.run(id);
 			}
 			handlers.openSettings = () => {
@@ -10691,14 +11779,14 @@ ${efficient_layout_default}`);
 				window.open(url, "_blank", "noopener");
 				return true;
 			};
-			const target = judge?.submission;
+			const target = SUBMISSION_ROUTES.some((route) => isOnRoute(route)) ? judge?.submission : undefined;
 			if (target) {
 				let form = null;
 				let editor = null;
 				services.submissionForm(target).then((ready) => {
 					form = ready;
 				});
-				const submitKey = resolveKey(options.submit);
+				const submitKey = normalizeShortcut(options.submit);
 				if (submitKey)
 					addTooltip(
 						() => form?.submitButton() ?? null,
@@ -10709,7 +11797,7 @@ ${efficient_layout_default}`);
 					button?.click();
 					return button !== null;
 				};
-				if (resolveKey(options.fold) || resolveKey(options.unfold)) {
+				if (normalizeShortcut(options.fold) || normalizeShortcut(options.unfold)) {
 					services.editors.locate(target, {delayMs: EDITOR_SETUP_DELAY_MS}).then((located) => {
 						editor = located;
 					});
@@ -10723,14 +11811,13 @@ ${efficient_layout_default}`);
 			};
 			for (const name of Object.keys(featureOptions3)) {
 				if (name === "copyInput" || name === "copyOutput" || name === "openTask") {
-					const value = options[name];
-					const modifiers = value.toLowerCase() === NO_SHORTCUT ? null : normalizeModifiers(value);
+					const modifiers = normalizeModifiers(options[name]);
 					const prefix = prefixHandlers[name];
 					if (modifiers && prefix)
 						for (const key of prefix.keys) bind(`${modifiers}+${key}`, () => prefix.handler(key));
 					continue;
 				}
-				const key = resolveKey(options[name]);
+				const key = normalizeShortcut(options[name]);
 				const handler = handlers[name];
 				if (key && handler) bind(key, handler);
 			}
@@ -10881,13 +11968,14 @@ ${efficient_layout_default}`);
 	var PASTE_ORDER = 10;
 	var LOCAL_RUNNER_GUIDE_URL = "https://github.com/nsubaru11/competitive-programming-tools/tree/main/local-runner";
 
-	function notifyTransformProblem(code, {family}, {failure, via}, options, translate) {
+	function notifyTransformProblem(code, {family}, {failure, via}, options, translate, place) {
 		const support = languageSupport(family);
 		if (failure) {
 			if (failure.notify === false) return;
 			const imports = support.unresolvedImports?.(failure.diagnosticSource ?? code, failure.items) ?? [];
 			const firstError = failure.items.find((item) => item.kind === "ERROR");
 			showActionWarning({
+				place,
 				title: translate(
 					via === "fallback"
 						? "submissionHelper.fallbackFailed"
@@ -10912,6 +12000,7 @@ ${efficient_layout_default}`);
 			});
 		} else if (via !== "localRunner" && support.needsLocalRunner?.(code, options)) {
 			showActionWarning({
+				place,
 				title: translate("submissionHelper.localRunnerRequired").replace("{package}", options.libraryPackage),
 				detail: translate("submissionHelper.localRunnerGuide"),
 				href: LOCAL_RUNNER_GUIDE_URL,
@@ -10925,16 +12014,7 @@ ${efficient_layout_default}`);
 		description: "submissionHelper.description",
 		category: "category.execution",
 		defaultEnabled: false,
-		routes: [
-			"atcoder:task",
-			"atcoder:submit",
-			"atcoder:customTest",
-			"codeforces:page",
-			"aoj:page",
-			"libraryChecker:page",
-			"paiza:page",
-			"yukicoder:problem",
-		],
+		routes: SUBMISSION_ROUTES,
 		phase: "ready",
 		options: {
 			debugFlag: sharedAcrossSites(
@@ -10950,6 +12030,7 @@ ${efficient_layout_default}`);
 				}),
 			),
 			foldOnPaste: option.boolean(false, "submissionHelper.foldOnPaste"),
+			notification: featureToastPlaceOption,
 		},
 		async start(services) {
 			const {options, judge, editors, localRunner, paste, translate, submissionForm} = services;
@@ -10957,7 +12038,11 @@ ${efficient_layout_default}`);
 			if (!target) return;
 			const form = await submissionForm(target);
 			form.holdSubmitWhile(paste, () =>
-				showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}),
+				showActionWarning({
+					place: options.notification,
+					title: translate("submissionHelper.submitChanged"),
+					detail: "",
+				}),
 			);
 			const languageOf = (editor) => {
 				const language = form.language(editor);
@@ -10980,7 +12065,7 @@ ${efficient_layout_default}`);
 					if (!language) return code;
 					const result = await transformSubmission(code, language, localRunner, fallbackOptions);
 					if (!isCurrent()) return code;
-					notifyTransformProblem(code, language, result, fallbackOptions, translate);
+					notifyTransformProblem(code, language, result, fallbackOptions, translate, options.notification);
 					if (result.failure) throw new Error(result.failure.diagnostics);
 					return result.sourceCode;
 				},
@@ -11452,7 +12537,10 @@ ${efficient_layout_default}`);
 		routes: ["atcoder:user"],
 		phase: "load",
 		options: {
-			recentByDefault: option.boolean(true, "ratingGraph.recentByDefault"),
+			recentByDefault: asButtons(option.boolean(true, "ratingGraph.recentByDefault"), {
+				off: "ratingGraph.showAll",
+				on: "ratingGraph.showRecent",
+			}),
 			recentRange: option.text("20", "ratingGraph.recentRange", {
 				validate: (value) => parseRecentRange(value) !== null,
 				invalidMessage: "ratingGraph.recentRangeInvalid",
@@ -11605,6 +12693,7 @@ ${efficient_layout_default}`);
 		phase: "ready",
 		options: {
 			desktop: option.boolean(true, "resultNotifier.desktop"),
+			notification: featureToastPlaceOption,
 		},
 		live: true,
 		start({options, isOnRoute, notifier, site, state, ticker}) {
@@ -11617,6 +12706,7 @@ ${efficient_layout_default}`);
 				const url = buildAtCoderSubmissionUrl(submission.contestId, submission.id);
 				const title = `${status}: ${submission.taskName}`;
 				showToast({
+					place: options.notification,
 					title,
 					detail,
 					tone: status === "AC" ? "success" : "warning",
@@ -12010,6 +13100,7 @@ ${efficient_layout_default}`);
 			setUnsupported(unsupported) {
 				if (unsupported && warning.hidden) {
 					showToast({
+						place: options.notification,
 						title: translate("sourceComments.notInserted"),
 						detail: translate("sourceComments.unsupported"),
 						tone: "warning",
@@ -12028,16 +13119,7 @@ ${efficient_layout_default}`);
 		description: "sourceComments.description",
 		category: "category.submission",
 		defaultEnabled: true,
-		routes: [
-			"atcoder:task",
-			"atcoder:submit",
-			"atcoder:customTest",
-			"codeforces:page",
-			"aoj:page",
-			"libraryChecker:page",
-			"paiza:page",
-			"yukicoder:problem",
-		],
+		routes: SUBMISSION_ROUTES,
 		phase: "ready",
 		options: {
 			style: option.select("line", "sourceComments.style", [
@@ -12055,6 +13137,7 @@ ${efficient_layout_default}`);
 					invalidMessage: "sourceComments.runnerHeaderNameInvalid",
 				}),
 			),
+			notification: featureToastPlaceOption,
 		},
 		async start(services) {
 			const {options, judge, localRunner, editors, paste, state, translate, submissionForm} = services;
@@ -12068,7 +13151,11 @@ ${efficient_layout_default}`);
 			const button = form.submitButton();
 			if (!mount && !button) return;
 			form.holdSubmitWhile(paste, () =>
-				showActionWarning({title: translate("submissionHelper.submitChanged"), detail: ""}),
+				showActionWarning({
+					place: options.notification,
+					title: translate("submissionHelper.submitChanged"),
+					detail: "",
+				}),
 			);
 			const comments = new SourceComments(state);
 			const defaultMultiline = options.style === "block";
@@ -12192,6 +13279,7 @@ ${efficient_layout_default}`);
 					if (error instanceof LocalRunnerError && error.status !== 0) {
 						if (context.isCurrent() && error.notify !== false)
 							showActionWarning({
+								place: options.notification,
 								title: translate("sourceComments.runnerHeaderFailed"),
 								detail: error.message,
 							});
@@ -12220,6 +13308,7 @@ ${efficient_layout_default}`);
 				translate,
 				task: form.task,
 				defaultMultiline,
+				notification: options.notification,
 				onChange: refresh,
 				onApply: () => {
 					paste.apply(editor, manual);
@@ -12241,9 +13330,128 @@ ${efficient_layout_default}`);
 		},
 	});
 
+	// CpToolkit/src/domain/contest/laps.ts
+	var ELAPSED_PATTERN = /^(\d+):(\d{2})$/;
+
+	function parseElapsed(text) {
+		const match = ELAPSED_PATTERN.exec(text);
+		return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+	}
+
+	function formatElapsed(seconds) {
+		return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+	}
+
+	function lapTimes(solvedAt) {
+		const order = solvedAt
+			.flatMap((time, index) => (time === null ? [] : [{time, index}]))
+			.toSorted((a, b) => a.time - b.time);
+		const laps = solvedAt.map(() => null);
+		let previous = 0;
+		for (const {time, index} of order) {
+			laps[index] = time - previous;
+			previous = time;
+		}
+		return laps;
+	}
+
+	// CpToolkit/src/features/standings-lap/standings-lap.css
+	var standings_lap_default = `.cp-lap {
+	margin-left: 4px;
+	color: #777;
+	font-weight: normal;
+	white-space: nowrap;
+}
+`;
+
+	// CpToolkit/src/features/standings-lap/index.ts
+	var ROWS = "#standings-tbody tr:not(.standings-fa):not(.standings-statistics)";
+	var LAP_CLASS = "cp-lap";
+	var UPDATE_DELAY_MS = 100;
+
+	function timeParagraphs(row) {
+		return [...row.querySelectorAll("td.standings-result")].slice(1).flatMap((cell) => {
+			const paragraph = [...cell.querySelectorAll("p")].at(-1);
+			return paragraph ? [paragraph] : [];
+		});
+	}
+
+	function solvedAt(paragraph) {
+		const texts = [...paragraph.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE);
+		return parseElapsed(
+			texts
+				.map((node) => node.textContent ?? "")
+				.join("")
+				.trim(),
+		);
+	}
+
+	function showLap(paragraph, lap) {
+		const shown = paragraph.querySelector(`.${LAP_CLASS}`);
+		if (lap === null) {
+			shown?.remove();
+			return;
+		}
+		const text = `(${formatElapsed(lap)})`;
+		if (!shown) paragraph.append(h("span", {className: LAP_CLASS, textContent: text}));
+		else if (shown.textContent !== text) shown.textContent = text;
+	}
+
+	function showLaps() {
+		for (const row of document.querySelectorAll(ROWS)) {
+			const paragraphs = timeParagraphs(row);
+			const laps = lapTimes(paragraphs.map(solvedAt));
+			paragraphs.forEach((paragraph, index) => showLap(paragraph, laps[index] ?? null));
+		}
+	}
+
+	var standingsLap = defineFeature({
+		id: "standings-lap",
+		title: "standingsLap.title",
+		description: "standingsLap.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:standings"],
+		phase: "ready",
+		options: {},
+		live: true,
+		start() {
+			const contestId = contestIdOf(location.pathname);
+			const excluded = contestCatalog.lapExcludedPrefixes.some((prefix) => contestId?.startsWith(prefix));
+			if (excluded)
+				return () => {
+					return;
+				};
+			const style = injectStyle(standings_lap_default);
+			let timer;
+			const schedule = () => {
+				if (timer !== undefined) return;
+				timer = setTimeout(() => {
+					timer = undefined;
+					showLaps();
+					observer.takeRecords();
+				}, UPDATE_DELAY_MS);
+			};
+			const observer = new MutationObserver(schedule);
+			observer.observe(document.getElementById("main-container") ?? document.body, {
+				childList: true,
+				subtree: true,
+				characterData: true,
+			});
+			schedule();
+			return () => {
+				observer.disconnect();
+				clearTimeout(timer);
+				for (const lap of document.querySelectorAll(`.${LAP_CLASS}`)) lap.remove();
+				style.remove();
+			};
+		},
+	});
+
 	// CpToolkit/src/features/statement-copy/index.ts
 	var COPIED_LABEL_MS = 1500;
-	var EXCLUDED_FROM_COPY = ".btn, .btn-copy, .btn-pre, .div-btn-copy, .pull-right, .cp-title-control";
+	var EXCLUDED_FROM_COPY =
+		".btn, .btn-copy, .btn-pre, .div-btn-copy, .source-code-for-copy, .pull-right, .cp-title-control";
 
 	function isSampleHeading(section) {
 		return isSampleTitle(statementCatalog.sampleHeadings, section.querySelector("h3")?.textContent ?? "");
@@ -12258,6 +13466,13 @@ ${efficient_layout_default}`);
 	function findVisibleStatement(container) {
 		const languages = [...container.querySelectorAll(".lang-ja, .lang-en")];
 		return languages.find((element) => getComputedStyle(element).display !== "none") ?? container;
+	}
+
+	function partsToCopy(statement) {
+		const sections = [...statement.querySelectorAll(".part section")];
+		const firstSample = sections.findIndex(isSampleHeading);
+		if (firstSample >= 0) return sections.slice(0, firstSample);
+		return statement.querySelector(".io-style") ? sections : [statement];
 	}
 
 	var statementCopy = defineFeature({
@@ -12312,11 +13527,9 @@ ${efficient_layout_default}`);
 			const title = document.querySelector(".h2") ?? document.querySelector("h2");
 			if (title) {
 				const copyAll = () => {
-					const sections = [...findVisibleStatement(container).querySelectorAll(".part section")];
 					const heading =
 						withoutControls(title).textContent?.trim() || translate("statementCopy.defaultTitle");
-					const firstSample = sections.findIndex(isSampleHeading);
-					const body = (firstSample < 0 ? sections : sections.slice(0, firstSample)).map(convert).join(`
+					const body = partsToCopy(findVisibleStatement(container)).map(convert).join(`
 
 `);
 					const prefix = options.format === "plain" ? heading : `# ${heading}`;
@@ -12418,9 +13631,14 @@ ${body}`.trim();
 	var TARGET_CLASS = "cp-statement-target";
 	var TIME_CLASS = "cp-time-limit";
 	var MEMORY_CLASS = "cp-memory-limit";
-	var SKIPPED_ANCESTORS = `.katex, var, .${NUMBER_CLASS}, .${TIME_CLASS}, .${MEMORY_CLASS}`;
+	var SKIPPED_ANCESTORS = [
+		...statementCatalog.skipTags.map((tag) => tag.toLowerCase()),
+		".katex",
+		`.${NUMBER_CLASS}`,
+		`.${TIME_CLASS}`,
+		`.${MEMORY_CLASS}`,
+	].join(", ");
 	var HIGHLIGHT_DELAY_MS = 100;
-	var SKIPPED_TAGS = new Set(statementCatalog.skipTags);
 
 	function collectTextNodes(root, accepts) {
 		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -12429,7 +13647,7 @@ ${body}`.trim();
 			const node = walker.currentNode;
 			if (!(node instanceof Text) || !accepts(node.data)) continue;
 			const parent = node.parentElement;
-			if (!parent || SKIPPED_TAGS.has(parent.tagName) || parent.closest(SKIPPED_ANCESTORS)) continue;
+			if (!parent || parent.closest(SKIPPED_ANCESTORS)) continue;
 			nodes.push(node);
 		}
 		return nodes;
@@ -12531,6 +13749,147 @@ ${statement_highlight_default}`);
 			return () => {
 				observer.disconnect();
 				clearTimeout(timer);
+				style.remove();
+			};
+		},
+	});
+
+	// CpToolkit/src/domain/statement/quote.ts
+	var NUMBER_PATTERN3 = /^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/;
+	var NONE = {before: "", after: ""};
+	var SINGLE = {before: "'", after: "'"};
+	var DOUBLE = {before: '"', after: '"'};
+
+	function textKindOf(text) {
+		if (NUMBER_PATTERN3.test(text)) return "number";
+		return text.length === 1 && text.charCodeAt(0) < 128 ? "character" : "string";
+	}
+
+	function wrapperOf(text, rules) {
+		const {style, custom} = rules[textKindOf(text)];
+		switch (style) {
+			case "none":
+				return NONE;
+			case "single":
+				return SINGLE;
+			case "double":
+				return DOUBLE;
+			case "mixed":
+				return /^\d$/.test(text) ? SINGLE : DOUBLE;
+			case "custom":
+				return custom;
+		}
+	}
+
+	// CpToolkit/src/features/string-copy/string-copy.css
+	var string_copy_default = `.cp-string::before {
+	content: attr(data-cp-before);
+}
+
+.cp-string::after {
+	content: attr(data-cp-after);
+}
+
+.cp-string-clickable {
+	cursor: pointer;
+}
+
+.cp-string-clickable:hover {
+	outline: 1px dashed rgba(0, 0, 0, .35);
+	outline-offset: 2px;
+}
+
+.cp-string-copied,
+.cp-string-copied:hover {
+	outline: 2px solid #2e7d32;
+	outline-offset: 2px;
+}
+`;
+
+	// CpToolkit/src/features/string-copy/index.ts
+	var CODES = "#task-statement code";
+	var CLASS = "cp-string";
+	var CLICKABLE_CLASS = "cp-string-clickable";
+	var COPIED_CLASS = "cp-string-copied";
+	var COPIED_MS = 500;
+	var CHOICES = [
+		{value: "none", label: "stringCopy.none"},
+		{value: "single", label: "stringCopy.single"},
+		{value: "double", label: "stringCopy.double"},
+		{value: "custom", label: "stringCopy.custom"},
+	];
+	var NUMBER_CHOICES = [...CHOICES, {value: "mixed", label: "stringCopy.mixed"}];
+
+	function isInlineText(code) {
+		return !code.closest("pre") && !code.querySelector(".katex, var") && (code.textContent ?? "") !== "";
+	}
+
+	var stringCopy = defineFeature({
+		id: "string-copy",
+		title: "stringCopy.title",
+		description: "stringCopy.description",
+		category: "category.statement",
+		defaultEnabled: true,
+		routes: ["atcoder:task"],
+		phase: "ready",
+		options: {
+			numberStyle: option.select("none", "stringCopy.numberStyle", NUMBER_CHOICES),
+			numberBefore: shownWhen(option.text("", "stringCopy.customBefore"), "numberStyle", "custom"),
+			numberAfter: shownWhen(option.text("", "stringCopy.customAfter"), "numberStyle", "custom"),
+			characterStyle: option.select("single", "stringCopy.characterStyle", CHOICES),
+			characterBefore: shownWhen(option.text("", "stringCopy.customBefore"), "characterStyle", "custom"),
+			characterAfter: shownWhen(option.text("", "stringCopy.customAfter"), "characterStyle", "custom"),
+			stringStyle: option.select("double", "stringCopy.stringStyle", CHOICES),
+			stringBefore: shownWhen(option.text("", "stringCopy.customBefore"), "stringStyle", "custom"),
+			stringAfter: shownWhen(option.text("", "stringCopy.customAfter"), "stringStyle", "custom"),
+			clickToCopy: option.boolean(true, "stringCopy.clickToCopy"),
+		},
+		live: true,
+		start({options, clipboard, translate}) {
+			const style = injectStyle(string_copy_default);
+			const controller = new AbortController();
+			const rules = {
+				number: {
+					style: options.numberStyle,
+					custom: {before: options.numberBefore, after: options.numberAfter},
+				},
+				character: {
+					style: options.characterStyle,
+					custom: {before: options.characterBefore, after: options.characterAfter},
+				},
+				string: {
+					style: options.stringStyle,
+					custom: {before: options.stringBefore, after: options.stringAfter},
+				},
+			};
+			const codes = [...document.querySelectorAll(CODES)].filter(isInlineText);
+			for (const code of codes) {
+				const {before, after} = wrapperOf(code.textContent ?? "", rules);
+				code.classList.add(CLASS);
+				code.dataset["cpBefore"] = before;
+				code.dataset["cpAfter"] = after;
+				if (!options.clickToCopy) continue;
+				code.classList.add(CLICKABLE_CLASS);
+				code.title = translate("stringCopy.hint");
+				code.addEventListener(
+					"click",
+					() => {
+						if (getSelection()?.isCollapsed === false) return;
+						clipboard.write(`${before}${code.textContent ?? ""}${after}`);
+						code.classList.add(COPIED_CLASS);
+						setTimeout(() => code.classList.remove(COPIED_CLASS), COPIED_MS);
+					},
+					{signal: controller.signal},
+				);
+			}
+			return () => {
+				controller.abort();
+				for (const code of codes) {
+					if (code.classList.contains(CLICKABLE_CLASS)) code.removeAttribute("title");
+					code.classList.remove(CLASS, CLICKABLE_CLASS, COPIED_CLASS);
+					delete code.dataset["cpBefore"];
+					delete code.dataset["cpAfter"];
+				}
 				style.remove();
 			};
 		},
@@ -12920,12 +14279,7 @@ button.primary {
 	}
 
 	// CpToolkit/src/features/task-dropdown/task-dropdown.css
-	var task_dropdown_default = `.cp-task-menu {
-	max-height: 70vh;
-	overflow: visible auto;
-}
-
-.cp-task-menu label {
+	var task_dropdown_default = `.cp-task-menu label {
 	width: 100%;
 	margin: 0;
 	padding: 3px 20px;
@@ -12956,14 +14310,7 @@ button.primary {
 		tab.setAttribute("role", "button");
 		tab.setAttribute("aria-haspopup", "true");
 		tab.setAttribute("aria-expanded", "false");
-		tab.append(h("span", {className: "caret"}));
-		const menu = h("ul", {className: "dropdown-menu cp-task-menu"});
-		const item = tab.parentElement;
-		item?.classList.add("dropdown");
-		item?.append(menu);
-		item?.addEventListener("mouseenter", () => item.classList.add("open"));
-		item?.addEventListener("mouseleave", () => item.classList.remove("open"));
-		return menu;
+		return attachTabMenu(tab, "cp-task-menu");
 	}
 
 	function createNewTabToggle(state, translate) {
@@ -13155,6 +14502,55 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 		},
 	});
 
+	// CpToolkit/src/domain/contest/title.ts
+	function parseSeriesList(text) {
+		return text
+			.toLowerCase()
+			.split(/[,、\s]+/)
+			.filter((prefix) => prefix !== "");
+	}
+
+	function contestLabelOf(contestId, targets, series) {
+		const id = contestId.toLowerCase();
+		const prefix = targets.find((target) => id.startsWith(target));
+		if (prefix === undefined) return null;
+		const numbered = series.some((entry) => entry.prefix === prefix && entry.numbered);
+		const number = numbered ? (/^\d*/.exec(id.slice(prefix.length))?.[0] ?? "") : "";
+		return `${prefix}${number}`.toUpperCase();
+	}
+
+	// CpToolkit/src/features/task-title/index.ts
+	var DEFAULT_SERIES = contestCatalog.titleSeries.map(({prefix}) => prefix).join(", ");
+	var taskTitle = defineFeature({
+		id: "task-title",
+		title: "taskTitle.title",
+		description: "taskTitle.description",
+		category: "category.contest",
+		defaultEnabled: true,
+		routes: ["atcoder:task"],
+		phase: "ready",
+		options: {
+			series: option.text(DEFAULT_SERIES, "taskTitle.series"),
+		},
+		live: true,
+		start({options}) {
+			const contestId = contestIdOf(location.pathname);
+			const label = contestId
+				? contestLabelOf(contestId, parseSeriesList(options.series), contestCatalog.titleSeries)
+				: null;
+			const original = document.title;
+			if (label === null || original.startsWith(`${label} `))
+				return () => {
+					return;
+				};
+			const titled = `${label} ${original}`;
+			document.title = titled;
+			return () => {
+				if (document.title === titled) document.title = original;
+			};
+		},
+	});
+
 	// CpToolkit/src/features/tessoku-difficulty/index.ts
 	var TASK_LIST = "#main-container > div.row > div:nth-child(2)";
 	var tessokuDifficulty = defineFeature({
@@ -13247,7 +14643,7 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 	// CpToolkit/src/features/variable-hover/index.ts
 	var VARIABLES = ".katex-html .mathnormal";
 	var LEAVES = ".katex-html .mord";
-	var NUMBER_PATTERN3 = /^\d+(\.\d+)?$/;
+	var NUMBER_PATTERN4 = /^\d+(\.\d+)?$/;
 	var HIGHLIGHT_CLASS = "cp-variable";
 	var PINNED_CLASS = "cp-variable-pinned";
 
@@ -13261,7 +14657,7 @@ li.cp-task-rejected > a:is(:hover, :focus) {
 	}
 
 	function isNumberLeaf(element) {
-		return isPlainLeaf(element) && NUMBER_PATTERN3.test(element.textContent ?? "");
+		return isPlainLeaf(element) && NUMBER_PATTERN4.test(element.textContent ?? "");
 	}
 
 	function containerOf(leaf) {
@@ -13601,6 +14997,7 @@ ${wide_layout_default}`);
 		statementHighlight,
 		variableHover,
 		statementCopy,
+		stringCopy,
 		efficientLayout,
 		submissionQuery,
 		submissionShortcuts,
@@ -13613,10 +15010,14 @@ ${wide_layout_default}`);
 		taskDropdown,
 		taskStatus,
 		editorialList,
+		editorialDropdown,
 		topLinks,
 		latestContests,
 		contestCalendar,
 		virtualTimer,
+		firstTaskButton,
+		taskTitle,
+		standingsLap,
 		tessokuDifficulty,
 		ratingGraph,
 		localRunner,
@@ -13645,7 +15046,11 @@ ${wide_layout_default}`);
 		const siteSettings = settings.forSite(page?.judge.id ?? null);
 		let panel = null;
 		const services = createServices(page, siteSettings, () => panel?.open());
-		configureToasts({region: host.name, close: () => services.translate("settings.close")});
+		configureToasts({
+			region: host.name,
+			close: () => services.translate("settings.close"),
+			defaultPlace: () => readToastPlace(siteSettings.storedOptions(TOAST_SETTINGS_ID)),
+		});
 		const runtime = new FeatureRuntime({
 			features,
 			page,

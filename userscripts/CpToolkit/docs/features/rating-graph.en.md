@@ -4,7 +4,7 @@
 
 > Overlay performance from rated contests on a user's rating graph.
 
-<p><img src="../images/rating-graph.png" alt="Performance on the rating graph"><br><sub>Performances of rated contests drawn on the rating graph.</sub></p>
+<p><img src="../images/rating-graph.png" alt="Performance on the rating graph"><br><sub>The red line is performance and the gray line is rating. “perf” in the box at the top is the performance of that contest.</sub></p>
 
 ## How it works
 
@@ -14,11 +14,9 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
 | Setting                                                                  | Default |
 |--------------------------------------------------------------------------|---------|
-| Show only recent results at first                                        | On      |
+| Default view                                                             | recent  |
 | Recent range (e.g. 20 for the last 20 contests, 50% for the latest half) | `20`    |
 
 ## Pages

@@ -71,14 +71,14 @@ export function decodeUnicodeEscapes(source: string): {text: string; offsets: nu
 	for (let i = 0; i < source.length;) {
 		const escape = source[i] === "\\" && backslashes % 2 === 0 ? UNICODE_ESCAPE.exec(source.slice(i, i + 32)) : null;
 		if (escape) {
-			chars.push(String.fromCharCode(Number.parseInt(escape[1]!, 16)));
+			chars.push(String.fromCharCode(Number.parseInt(escape[1], 16)));
 			offsets.push(i);
 			i += escape[0].length;
 			backslashes = 0;
 			continue;
 		}
 		backslashes = source[i] === "\\" ? backslashes + 1 : 0;
-		chars.push(source[i]!);
+		chars.push(source[i]);
 		offsets.push(i);
 		i++;
 	}

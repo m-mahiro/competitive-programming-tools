@@ -1,6 +1,7 @@
 import {buildAtCoderClarificationCountUrl, buildAtCoderClarificationsUrl, safeJsonParse} from "@atcoder-tools/shared";
 import {contestIdOf} from "@domain/page/route";
 import {option} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import {ClarificationCounter} from "@application/contest/clarification-counter";
 import {defineFeature} from "@application/feature/definition";
 import {showToast} from "@ui/toast/toast";
@@ -25,6 +26,7 @@ export const clarNotifier = defineFeature({
 	phase: "ready",
 	options: {
 		desktop: option.boolean(true, "clarNotifier.desktop"),
+		notification: featureToastPlaceOption,
 	},
 	live: true,
 	start({options, notifier, page, site, state, ticker, translate}) {
@@ -49,7 +51,7 @@ export const clarNotifier = defineFeature({
 			const url = buildAtCoderClarificationsUrl(contestId);
 			const title = translate("clarNotifier.arrived").replace("{count}", String(added));
 			const text = document.querySelector(".contest-title")?.textContent?.trim() ?? contestId;
-			showToast({title, detail: text, tone: "warning", href: url, durationMs: TOAST_DURATION_MS});
+			showToast({place: options.notification, title, detail: text, tone: "warning", href: url, durationMs: TOAST_DURATION_MS});
 			if (options.desktop && !document.hasFocus()) notifier.notify({title, text, url, tag: `clar-notifier:${contestId}:${count}`});
 		};
 

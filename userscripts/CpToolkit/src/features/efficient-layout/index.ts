@@ -1,5 +1,5 @@
 import {statementCatalog} from "@catalog/tables";
-import {option} from "@domain/settings/option";
+import {option, shownWhen} from "@domain/settings/option";
 import {isSampleTitle} from "@domain/statement/sample";
 import {defineFeature} from "@application/feature/definition";
 import type {Translate} from "@catalog/messages";
@@ -48,7 +48,7 @@ export const efficientLayout = defineFeature({
 	title: "efficientLayout.title",
 	description: "efficientLayout.description",
 	category: "category.statement",
-	defaultEnabled: false,
+	defaultEnabled: true,
 	routes: ["atcoder:task", "atcoder:tasksPrint"],
 	phase: "ready",
 	options: {
@@ -56,8 +56,8 @@ export const efficientLayout = defineFeature({
 			{value: "auto", label: "efficientLayout.widthModeAuto"},
 			{value: "fixed", label: "efficientLayout.widthModeFixed"},
 		]),
-		sampleWidth: option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}),
-		maxSampleWidth: option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}),
+		sampleWidth: shownWhen(option.number(23, "efficientLayout.sampleWidth", {min: 10, max: 100}), "widthMode", "fixed"),
+		maxSampleWidth: shownWhen(option.number(40, "efficientLayout.maxSampleWidth", {min: 10, max: 100}), "widthMode", "auto"),
 	},
 	start({options, translate}) {
 		for (const ioStyle of document.querySelectorAll(".io-style")) {

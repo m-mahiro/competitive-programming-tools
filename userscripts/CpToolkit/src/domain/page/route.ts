@@ -30,6 +30,18 @@ export type PageMatch = {
 	readonly routeIds: ReadonlySet<string>;
 };
 
+/** 提出欄かエディタのあるページ。AtCoder は3種類だけなので、順位表などで探し続けないように絞る。 */
+export const SUBMISSION_ROUTES = [
+	"atcoder:task",
+	"atcoder:submit",
+	"atcoder:customTest",
+	"codeforces:page",
+	"aoj:page",
+	"libraryChecker:page",
+	"paiza:page",
+	"yukicoder:problem",
+] as const;
+
 const PATH_AND_QUERY_PATTERN = /^[a-z]+:\/\/[^/?#]+([^#]*)/i;
 const CONTEST_PATH_PATTERN = /^\/contests\/([^/?#]+)/;
 

@@ -109,7 +109,7 @@ export function createResultRow(total: number, closeLabel: string, onClose: () =
 	return {
 		element,
 		track(result, onShow) {
-			const label = h("div", {className: "cp-et-label", textContent: "WJ", onclick: onShow});
+			const label = h("button", {type: "button", className: "cp-et-label", textContent: "WJ", onclick: onShow});
 			element.append(label);
 			void result.then(({status}) => {
 				label.textContent = status;
@@ -136,8 +136,9 @@ export type TestPanel = {
 	setRunnable(runnable: boolean): void;
 };
 
-function formRow(label: string, control: HTMLElement): HTMLElement {
-	return h("div", {className: "form-row"}, h("span", {className: "form-row-label", textContent: label}), control);
+/** 欄の名前と欄の1行。label で囲み、読み上げとクリックで名前と欄を結び付ける。 */
+function formRow(name: string, control: HTMLElement): HTMLElement {
+	return h("label", {className: "form-row"}, h("span", {className: "form-row-label", textContent: name}), control);
 }
 
 /** 任意の入力で実行するためのパネルを作る。 */
@@ -166,6 +167,16 @@ export function createTestPanel(
 		},
 	});
 	markAllowable();
+	// 許容誤差の行は欄が2つあるので、label で囲まず、それぞれに名前を付ける
+	const allowableName = translate("easyTest.allowableError");
+	useAllowable.ariaLabel = allowableName;
+	allowable.ariaLabel = allowableName;
+	const allowableRow = h(
+		"div",
+		{className: "form-row"},
+		h("span", {className: "form-row-label", textContent: allowableName}),
+		h("div", {className: "input-group"}, h("span", {className: "input-group-addon"}, useAllowable), allowable),
+	);
 	const runButton = h("button", {
 		type: "button",
 		className: "run-button",
@@ -188,10 +199,7 @@ export function createTestPanel(
 				"details",
 				{},
 				h("summary", {textContent: translate("easyTest.expectedOutput")}),
-				formRow(
-					translate("easyTest.allowableError"),
-					h("div", {className: "input-group"}, h("span", {className: "input-group-addon"}, useAllowable), allowable),
-				),
+				allowableRow,
 				formRow(translate("easyTest.expectedOutput"), expected),
 			),
 		),

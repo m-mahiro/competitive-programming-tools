@@ -1,0 +1,17 @@
+/* AC の色の仲間で、白い文字が読める濃い緑にする(コントラスト比 5.1:1) */
+.cp-first-task.btn-success {
+	border-color: #2e7d32;
+	background-color: #2e7d32;
+}
+
+.cp-first-task.btn-success:hover,
+.cp-first-task.btn-success:focus,
+.cp-first-task.btn-success:active {
+	border-color: #1b5e20;
+	background-color: #1b5e20;
+}
+
+.cp-first-task-failure {
+	margin-right: 10px;
+	color: #a94442;
+}

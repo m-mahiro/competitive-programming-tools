@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, mock, test} from "bun:test";
+import {describe, expect, mock, test} from "bun:test";
 import {LocalRunnerClient} from "@application/execution/local-runner";
 import {type CodeRunner, RunnerCatalogService} from "@application/execution/runner-catalog";
 import type {JudgeSite, SampleCase} from "@application/ports/judge-site";
@@ -7,7 +7,7 @@ import {PastePipeline} from "@application/source/paste-pipeline";
 import type {Translate} from "@catalog/messages";
 import type {JudgeLanguage, RunResult} from "@domain/execution/result";
 import {easyTest} from "@features/easy-test/index";
-import {createResultView} from "@features/easy-test/views";
+import {createResultView, createTestPanel} from "@features/easy-test/views";
 import {keyboardShortcuts} from "@features/keyboard-shortcuts/index";
 import {createFakeServices, FakeHttpClient, MemoryStore} from "../support/fakes";
 import {hover, pressKey, shadowRoots, tooltipText, wait} from "../support/dom";
@@ -77,6 +77,7 @@ describe("easyTest", () => {
 	const tabLabels = () => tabs().map(({firstChild}) => firstChild?.textContent);
 	const activeTab = () => tabs().find(({dataset}) => dataset.active === "true")?.firstChild?.textContent;
 	const row = () => document.querySelector<HTMLElement>(".cp-et-row");
+	const warnings = () => shadowRoots().flatMap((root) => [...root.querySelectorAll('.toast[data-tone="warning"]')]);
 
 	/** ショートカットキーの機能でキーを割り当ててから起動する。 */
 	async function startWithKeys(site: JudgeSite, run: CodeRunner["run"], keys: Record<string, string> = {}) {
@@ -219,41 +220,46 @@ describe("easyTest", () => {
 	});
 
 	describe("サンプルがないとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		for (const [name, samples] of [
 			["0件", async () => []],
 			["取得に失敗", () => Promise.reject(new Error("offline"))],
 		] as const) {
 			test(`${name}なら提出せず知らせる`, async () => {
-				const alert = mock(() => undefined);
-				window.alert = alert;
 				const site = createSite({samples});
 				await start(site, echo);
 				button("Test & Submit")?.click();
 				await wait(30);
 				expect(site.submit).not.toHaveBeenCalled();
-				expect(alert).toHaveBeenCalledTimes(1);
+				expect(warnings()).toHaveLength(1);
 				expect(row()).toBeNull();
 				expect(button("Test & Submit")?.classList.contains("btn-info")).toBe(true);
 			});
 		}
 	});
 
+	test("通知を表示しない設定では、知らせない", async () => {
+		await easyTest.run({notification: "off"}, createFakeServices({
+			judgeSite: async () => createSite(),
+			paste: new PastePipeline({locate: async () => null}),
+			openSettings: () => undefined,
+			runners: createRunners(echo),
+			localRunner: new LocalRunnerClient(new FakeHttpClient(() => ({status: 500, text: ""})), () => null),
+		}));
+		await wait();
+		button("Restore Last Code")?.click();
+		await wait();
+		expect(warnings()).toHaveLength(0);
+	});
+
+	test("保存したコードがないときは、画面の通知で知らせる", async () => {
+		await start(createSite(), echo);
+		button("Restore Last Code")?.click();
+		await wait();
+		expect(warnings()).toHaveLength(1);
+	});
+
 	describe("ソースが空のとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		test("実行も提出もせず知らせる", async () => {
-			const alert = mock(() => undefined);
-			window.alert = alert;
 			const run = mock(echo);
 			const site = createSite({sourceCode: () => ""});
 			await start(site, run);
@@ -261,22 +267,14 @@ describe("easyTest", () => {
 			await wait(30);
 			expect(run).not.toHaveBeenCalled();
 			expect(site.submit).not.toHaveBeenCalled();
-			expect(alert).toHaveBeenCalledTimes(1);
+			expect(warnings()).toHaveLength(1);
 			expect(row()).toBeNull();
 			expect(button("Test & Submit")?.classList.contains("btn-info")).toBe(true);
 		});
 	});
 
 	describe("許容誤差が数として読めないとき", () => {
-		const originalAlert = window.alert;
-
-		afterEach(() => {
-			window.alert = originalAlert;
-		});
-
 		test("欄を赤くし、実行も提出もせず知らせる", async () => {
-			const alert = mock(() => undefined);
-			window.alert = alert;
 			const run = mock(echo);
 			const site = createSite();
 			await start(site, run);
@@ -289,7 +287,7 @@ describe("easyTest", () => {
 			await wait(30);
 			expect(run).not.toHaveBeenCalled();
 			expect(site.submit).not.toHaveBeenCalled();
-			expect(alert).toHaveBeenCalledTimes(1);
+			expect(warnings()).toHaveLength(1);
 			expect(allowable.disabled).toBe(false);
 			allowable.value = "1e-6";
 			allowable.dispatchEvent(new Event("input"));
@@ -299,7 +297,6 @@ describe("easyTest", () => {
 		// 10 なら WA が AC に、読めない 10^-6 なら文字列の比較になって AC が WA に変わる
 		for (const [changed, expected, output, tone] of [["10", "1000.0", "1.0", "warning"], ["10^-6", "1.0", "1.0000001", "success"]] as const) {
 			test(`押した直後から許容誤差を固定し、スクリプトが欄を ${changed} に変えても当初の値で判定する`, async () => {
-				window.alert = mock(() => undefined);
 				const fetched = Promise.withResolvers<void>();
 				const release = Promise.withResolvers<void>();
 				// 起動時にもボタンを置くために読むので、Test & Submit が読む2回目で止める
@@ -505,7 +502,9 @@ describe("easyTest", () => {
 		await start(createSite(), echo);
 		button("Test All Samples")?.click();
 		await wait(30);
-		document.querySelectorAll<HTMLElement>(".cp-et-label")[1]?.click();
+		const label = document.querySelectorAll<HTMLButtonElement>(".cp-et-label")[1];
+		expect(label?.type).toBe("button");
+		label?.click();
 		expect(activeTab()).toBe("#2 Sample 2");
 		expect(dock()?.querySelector<HTMLElement>(".dock-panel")?.hidden).toBe(false);
 	});
@@ -562,7 +561,7 @@ describe("easyTest", () => {
 			await start(createSite({setSourceCode}), echo, {state});
 			button("Test All Samples")?.click();
 			await wait(30);
-			[...document.querySelectorAll<HTMLElement>("a")].find(({textContent}) => textContent === "Restore Last Code")?.click();
+			button("Restore Last Code")?.click();
 			expect(setSourceCode).toHaveBeenCalledWith("code");
 		} finally {
 			window.confirm = originalConfirm;
@@ -573,8 +572,26 @@ describe("easyTest", () => {
 		await start(createSite(), () => new Promise(() => undefined));
 		button("Test All Samples")?.click();
 		await wait();
-		const restore = [...document.querySelectorAll("a")].find(({textContent}) => textContent === "Restore Last Code");
+		const restore = button("Restore Last Code");
+		// キーボードで操作でき、提出のフォームは送らない
+		expect(restore?.type).toBe("button");
 		expect(restore?.classList.contains("disabled")).toBe(false);
+	});
+});
+
+describe("Easy Test の入力のパネル", () => {
+	test("どの欄も、読み上げられる名前を持つ", () => {
+		const {element} = createTestPanel(((key: string) => key) as Translate, "1e-6", {onRun: () => undefined, onOpenSettings: () => undefined});
+		const names = [...element.querySelectorAll<HTMLElement>("select, textarea, input")].map((control) => {
+			return control.ariaLabel ?? control.closest("label")?.querySelector(".form-row-label")?.textContent;
+		});
+		expect(names).toEqual([
+			"easyTest.environment",
+			"easyTest.standardInput",
+			"easyTest.allowableError",
+			"easyTest.allowableError",
+			"easyTest.expectedOutput",
+		]);
 	});
 });
 

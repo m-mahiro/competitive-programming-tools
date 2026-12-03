@@ -1,6 +1,7 @@
 import type {MessageKey} from "@catalog/messages";
 import {parseAllowableError, type RunOptions, type RunResult, type TestCase} from "@domain/execution/result";
 import {option} from "@domain/settings/option";
+import {featureToastPlaceOption} from "@domain/settings/toast-place";
 import type {CodeRunner} from "@application/execution/runner-catalog";
 import {type EnvironmentView, RunnerSelection} from "@application/execution/runner-selection";
 import {TestSession} from "@application/execution/test-session";
@@ -25,6 +26,7 @@ const featureOptions = {
 		validate: (value) => parseAllowableError(value) !== null,
 		invalidMessage: "easyTest.invalidAllowableError",
 	}),
+	notification: featureToastPlaceOption,
 };
 
 type Context = FeatureContext<typeof featureOptions>;
@@ -120,7 +122,8 @@ class EasyTest {
 			);
 		}
 		if (sideButtons instanceof Element) {
-			sideButtons.append(h("a", {
+			sideButtons.append(h("button", {
+				type: "button",
 				className: "btn btn-danger btn-sm",
 				textContent: translate("easyTest.restore"),
 				onclick: () => this.restore(),
@@ -223,8 +226,13 @@ class EasyTest {
 			&& current.explicit === snapshot.explicit && (!checkRunner || current.runner === snapshot.runner);
 	}
 
+	/** 実行、提出、コードの復元を進められない理由を、画面の隅の通知で知らせる。ブラウザのダイアログは、操作を止めるので使わない。 */
+	private warn(detail: MessageKey): void {
+		showActionWarning({place: this.context.options.notification, title: this.context.translate("easyTest.title"), detail: this.context.translate(detail)});
+	}
+
 	private changed(): void {
-		showActionWarning({title: this.context.translate("easyTest.title"), detail: this.context.translate("easyTest.submitChanged")});
+		this.warn("easyTest.submitChanged");
 	}
 
 	private async withPreparedRun<T>(run: (snapshot: RunSnapshot) => Promise<T>): Promise<T | false> {
@@ -233,7 +241,7 @@ class EasyTest {
 		try {
 			const allowableError = this.panel.allowableError();
 			if (allowableError === null) {
-				window.alert(this.context.translate("easyTest.invalidAllowableError"));
+				this.warn("easyTest.invalidAllowableError");
 				return false;
 			}
 			if (!await this.context.paste.settled() || !this.hasSource()) return false;
@@ -241,7 +249,7 @@ class EasyTest {
 			await this.refreshEnvironment();
 			if (!this.matches(before, false)) { this.changed(); return false; }
 			if (!this.selection.candidates.some(({id}) => id === this.currentRunner)) {
-				window.alert(this.context.translate("easyTest.noEnvironment"));
+				this.warn("easyTest.noEnvironment");
 				return false;
 			}
 			return await run(this.snapshot(allowableError));
@@ -267,7 +275,7 @@ class EasyTest {
 	/** ソースが空なら知らせる。サイトのエディタを読めなかったときに、空のコードを実行しないようにする。 */
 	private hasSource(): boolean {
 		if (this.site.sourceCode()) return true;
-		window.alert(this.context.translate("easyTest.noSource"));
+		this.warn("easyTest.noSource");
 		return false;
 	}
 
@@ -294,7 +302,7 @@ class EasyTest {
 	private async runSamples(snapshot: RunSnapshot, onClose?: () => void): Promise<boolean> {
 		const samples = await this.readSamples();
 		if (samples.length === 0) {
-			window.alert(this.context.translate("easyTest.noSamples"));
+			this.warn("easyTest.noSamples");
 			return false;
 		}
 		if (!this.matches(snapshot)) { this.changed(); return false; }
@@ -331,7 +339,7 @@ class EasyTest {
 		const {translate} = this.context;
 		const code = this.savedCodes.find(this.site.taskUri());
 		if (code === null) {
-			window.alert(translate("easyTest.noSavedCode"));
+			this.warn("easyTest.noSavedCode");
 		} else if (!this.site.sourceCode() || window.confirm(translate("easyTest.restoreConfirm"))) {
 			this.site.setSourceCode(code);
 		}

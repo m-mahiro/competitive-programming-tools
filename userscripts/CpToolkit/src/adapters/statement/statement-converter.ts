@@ -1,6 +1,7 @@
 import TurndownService from "turndown";
 import {gfm} from "turndown-plugin-gfm";
 import type {StatementConverter} from "@application/ports/services";
+import {preText} from "@adapters/page/pre-text";
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 
@@ -19,6 +20,15 @@ function displayMath(element: Element): string {
 	return `$$\n${texOf(element, "")}\n$$`;
 }
 
+/** コードの欄の中身。数式だけを元の TeX にして、ほかの文字はそのまま残す。 */
+function codeOf(pre: Node): string {
+	return preText(pre, (element) => {
+		if (element.classList.contains("katex-display")) return displayMath(element);
+		if (element.tagName !== "VAR" && !element.classList.contains("katex")) return null;
+		return inlineMath(element, element.textContent ?? "");
+	}).trim();
+}
+
 /** 別行立ての数式と、var の外にある数式は、KaTeX の描画結果だけが残っている。 */
 function hasClass(node: Node, className: string): boolean {
 	return isElement(node) && node.classList.contains(className);
@@ -27,6 +37,7 @@ function hasClass(node: Node, className: string): boolean {
 function createTurndown(): TurndownService {
 	const service = new TurndownService({headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-"});
 	service.use(gfm);
+	service.remove(["script", "style", "noscript"]);
 	service.addRule("math", {
 		filter: (node) => node.nodeName === "VAR" || hasClass(node, "katex"),
 		replacement: (content, node) => (isElement(node) ? inlineMath(node, content) : content),
@@ -37,7 +48,8 @@ function createTurndown(): TurndownService {
 	});
 	service.addRule("pre", {
 		filter: "pre",
-		replacement: (content) => `\n\`\`\`text\n${content.trim()}\n\`\`\`\n`,
+		// content は子を Markdown に変換した結果で、記号の打ち消しが混ざるので、要素から読み直す
+		replacement: (_content, node) => `\n\`\`\`text\n${codeOf(node)}\n\`\`\`\n`,
 	});
 	service.addRule("listItem", {
 		filter: "li",
@@ -67,7 +79,7 @@ function plainTextOf(node: Node): string {
 	if (hasClass(node, "katex-display")) return `\n${displayMath(node)}\n`;
 	if (tag === "VAR" || hasClass(node, "katex")) return inlineMath(node, node.textContent ?? "");
 	if (tag === "CODE") return `\`${node.textContent ?? ""}\``;
-	if (tag === "PRE") return `\n${(node.textContent ?? "").trim()}\n`;
+	if (tag === "PRE") return `\n${codeOf(node)}\n`;
 	const inner = [...node.childNodes].map(plainTextOf).join("");
 	if (tag === "H3") return `【${inner.trim()}】\n`;
 	if (tag === "LI") return `\n- ${inner.trim()}\n`;

@@ -2,7 +2,7 @@ import type {IndexedBlock, SamplePair, SubmitForm, Task} from "../types";
 import type {SourceLanguage} from "./language";
 import * as shared from "@atcoder-tools/shared";
 
-export function decodeHtmlEntities(text: string) {
+function decodeHtmlEntities(text: string) {
 	const named: Record<string, string> = {
 		amp: "&",
 		lt: "<",
@@ -154,7 +154,7 @@ export function findLanguageOptionByLabel(options: readonly LanguageOption[], te
 	return {option: null, similar};
 }
 
-export function chooseJavaLanguageIdFromOptions(options: Array<{value: string; label: string}>) {
+function chooseJavaLanguageIdFromOptions(options: Array<{value: string; label: string}>) {
 	if (!options.length) return "";
 	const normalized = options.map((o) => ({...o, lower: o.label.toLowerCase()}));
 	// 「JavaScript」を Java と取り違えないよう、語としての java だけを見る。
@@ -261,14 +261,14 @@ export function extractSubmitForm(submitPageHtml: string, task: Task): SubmitFor
 	return {actionUrl, formValues};
 }
 
-export type SubmissionRow = {id: string; taskScreenName: string};
+type SubmissionRow = {id: string; taskScreenName: string};
 
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** 提出一覧の表の行から、提出 ID と問題を読む。どちらかが読めない行は使わない。 */
-export function extractSubmissionRows(html: string, contestId: string): SubmissionRow[] {
+function extractSubmissionRows(html: string, contestId: string): SubmissionRow[] {
 	const contest = escapeRegExp(contestId);
 	const taskLink = new RegExp(`/contests/${contest}/tasks/([A-Za-z0-9_]+)`);
 	const submissionLink = new RegExp(`/contests/${contest}/submissions/(\\d+)(?![\\d/])`);
@@ -300,7 +300,7 @@ export function findNewestSubmissionId(html: string, contestId: string, taskScre
 	return newest;
 }
 
-export function stripTags(html: string) {
+function stripTags(html: string) {
 	return decodeHtmlEntities(html).replace(/\s+/g, " ").trim();
 }
 

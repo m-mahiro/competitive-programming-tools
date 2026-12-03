@@ -15,11 +15,16 @@ Easy Test+ is based on [AtCoder Easy Test v2](https://greasyfork.org/scripts/433
 ### Running tests and submitting
 
 - Click “Run” beside a sample to test that case, or “Test All Samples” to run them all. Use the bottom panel to enter your own input.
-- Starting a test locks the tolerance field and its checkbox. You can change them again once all pending tests have finished.
 - “Test & Submit” submits once every sample passes. A change to the tested source, task, language or environment cancels submission and keeps the results. Cancel the pending submission while the tests are running to keep the results without submitting.
-- If no samples are found, “Test All Samples” and “Test & Submit” skip testing and submission. You can set a tolerance for comparing output. The tolerance is used only when both tokens are integers or decimals to the end and at least one is a decimal. An exponent such as `1e3` is compared as text. Write the allowed error as a positive number such as `1e-6` or `0.001`. A value that is not a number, such as `10^-6`, marks the field as invalid and stops testing and submission.
+- If no samples are found, “Test All Samples” and “Test & Submit” skip testing and submission.
 - When Local Runner truncates the output at its limit, the result is `OLE` even if the beginning matches.
 - When Local Runner transforms the code (for example, adds imports for a Java library) and line numbers in errors are shifted from the editor, the error field starts with the number of shifted lines. This also applies to compile errors.
+
+### Comparing output
+
+- Enter a positive tolerance such as `1e-6` or `0.001`. An invalid value such as `10^-6` blocks testing and submission.
+- Tolerance applies only when both tokens are written entirely as integers or decimals and at least one is a decimal. Exponential notation such as `1e3` is compared as text.
+- Starting a test locks the tolerance field and its checkbox. You can change them again once all pending tests have finished.
 
 ### Execution environments
 
@@ -33,17 +38,16 @@ Easy Test+ is based on [AtCoder Easy Test v2](https://greasyfork.org/scripts/433
 - Easy Test+ keeps the last code you ran for each task, up to 10 tasks by default. Choose “Restore Last Code” to restore it for the current task.
 - Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to test and submit, <kbd>Alt</kbd>+<kbd>Enter</kbd> to test all samples, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd> to toggle the bottom panel. You can change the keys in the detailed settings of [Keyboard shortcuts](keyboard-shortcuts.en.md).
 
-<p><img src="../images/easy-test-panel.png" alt="Result for each sample"><br><sub>The bottom panel. Switch tabs to see the result of each sample.</sub></p>
+<p><img src="../images/easy-test-panel.png" alt="Result for each sample"><br><sub>The bottom panel. Switch samples with the tabs at the top. It shows the expected output, standard input, exit code, time, memory and standard output.</sub></p>
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
-
-| Setting                                  | Default |
-|------------------------------------------|---------|
-| Precompile edited code with Local Runner | On      |
-| Number of tasks to keep code for         | `10`    |
-| Allowed error                            | `1e-6`  |
+| Setting                                  | Default                |
+|------------------------------------------|------------------------|
+| Precompile edited code with Local Runner | On                     |
+| Number of tasks to keep code for         | `10`                   |
+| Allowed error                            | `1e-6`                 |
+| On-page notifications                    | Use the common setting |
 
 ## Pages
 

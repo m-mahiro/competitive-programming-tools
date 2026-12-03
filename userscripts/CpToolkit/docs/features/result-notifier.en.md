@@ -12,11 +12,12 @@
 
 ## Detailed settings
 
-Open this feature’s “Detailed settings” in CP Toolkit.
+| Setting                                                   | Default                |
+|-----------------------------------------------------------|------------------------|
+| Use desktop notifications while you are away from AtCoder | On                     |
+| On-page notifications                                     | Use the common setting |
 
-| Setting                                                   | Default |
-|-----------------------------------------------------------|---------|
-| Use desktop notifications while you are away from AtCoder | On      |
+<p><img src="../images/result-notifier.png" alt="Submission notification settings"><br><sub>The detailed settings of submission notifications.</sub></p>
 
 ## Pages
 

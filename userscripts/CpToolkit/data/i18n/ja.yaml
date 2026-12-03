@@ -14,11 +14,24 @@ settings.import: ファイルから設定を復元
 settings.importFailed: 設定ファイルを読み込めませんでした。
 settings.reset: 初期設定に戻す
 settings.resetConfirm: すべてのサイトの設定を初期設定に戻します。よろしいですか?
+settings.shortcutTitle: ショートカットキー
+settings.shortcutPrompt: 割り当てるキーを押してください。Esc で閉じます。
+settings.shortcutModifierPrompt: 修飾キーを押してください。Esc で閉じます。
+settings.shortcutSearch: キーで検索
+settings.shortcutSearchPrompt: 探すキーを押してください。Esc で閉じます。
+settings.shortcutSearching: 検索中
+settings.shortcutNoMatch: このキーを割り当てた操作はありません。
+settings.shortcutRemove: 削除
+settings.shortcutCancel: キャンセル
+settings.shortcutOk: OK
 
 update.check: 更新を確認
 update.install: 更新する
 update.upToDate: 最新です
 update.notice: 新しいバージョンがあります。上のリンクを押すと、更新の画面が開きます。
+update.changes: 変更内容
+update.changelog: 変更履歴を開く
+update.changelogUrl: https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.md
 
 status.disabled: 無効
 status.outOfScope: このページは対象外
@@ -33,6 +46,14 @@ category.submission: 提出
 category.contest: コンテスト
 category.rating: 成績
 category.execution: 実行・提出の補助
+category.notification: 通知
+toast.place: 画面内の通知
+toast.inherit: 共通の設定に従う
+toast.topLeft: 左上に表示
+toast.topRight: 右上に表示
+toast.bottomLeft: 左下に表示
+toast.bottomRight: 右下に表示
+toast.off: 表示しない
 
 wideLayout.title: ページ幅の拡張
 wideLayout.description: ページ本文の表示幅を指定できます。
@@ -58,6 +79,21 @@ statementCopy.copy: Copy
 statementCopy.copyAll: Copy All
 statementCopy.copied: 'Copied!'
 statementCopy.defaultTitle: 問題
+
+stringCopy.title: 文字列形式でコピー
+stringCopy.description: 問題文のコードを引用符などで囲んで表示し、クリックでコピーできるようにします。
+stringCopy.numberStyle: 数値の囲み方
+stringCopy.characterStyle: 1文字の囲み方
+stringCopy.stringStyle: そのほかの文字列の囲み方
+stringCopy.none: そのまま
+stringCopy.single: シングルクォーテーション（'）
+stringCopy.double: ダブルクォーテーション（"）
+stringCopy.mixed: 1桁は '、ほかは "
+stringCopy.custom: カスタム
+stringCopy.customBefore: 前に付ける文字列
+stringCopy.customAfter: 後ろに付ける文字列
+stringCopy.clickToCopy: クリックでコピーする
+stringCopy.hint: クリックでコピー
 
 efficientLayout.title: サンプルの横並び
 efficientLayout.description: 入出力例を横に並べ、幅は内容に合わせて自動で決めます。
@@ -158,6 +194,24 @@ taskDropdown.tabLimit: "※一度に開けるタブは {count} 個までです�
 editorialList.title: 解説の一覧表示
 editorialList.description: 解説一覧で、各解説の本文をリンクの下に展開します。
 
+editorialDropdown.title: 解説のドロップダウン
+editorialDropdown.description: 「解説」タブから、解説のある問題の解説ページへ移動できます。
+editorialDropdown.all: 解説一覧
+editorialDropdown.loading: "読み込み中..."
+editorialDropdown.loadFailed: （読み込み失敗）
+
+firstTaskButton.title: 最初の問題へのボタン
+firstTaskButton.description: コンテスト開始時のポップアップに、最初の問題を開くボタンを追加します。
+firstTaskButton.open: 最初の問題を開く
+firstTaskButton.failed: 問題を開けませんでした
+
+taskTitle.title: タブのタイトルにコンテスト名
+taskTitle.description: 問題ページのタイトルの先頭に、「ABC486」などのコンテスト名を追加します。
+taskTitle.series: 対象のコンテスト（コンテスト ID の先頭をカンマで区切る）
+
+standingsLap.title: 順位表のラップタイム
+standingsLap.description: 順位表の解いた時刻の横に、直前の AC からの時間を表示します。
+
 variableHover.title: ホバーした変数と数値の強調
 variableHover.description: 数式の変数や数値にマウスカーソルを重ねると、同じ問題内の同じ変数・数値を強調します。
 variableHover.variables: 変数を強調する
@@ -184,8 +238,8 @@ tessokuDifficulty.sortById: 問題番号順で並べ替え
 
 ratingGraph.title: レーティンググラフにパフォーマンスを表示
 ratingGraph.description: ユーザーページのレーティンググラフに、Rated 参加時のパフォーマンスを重ねて表示します。
-ratingGraph.recentByDefault: 最初は最近の結果だけを表示する
-ratingGraph.recentRange: "最近の結果の範囲（例：20 で直近20回、50% で直近の半分）"
+ratingGraph.recentByDefault: デフォルトの表示
+ratingGraph.recentRange: "直近の結果の範囲（例：20 で直近20回、50% で直近の半分）"
 ratingGraph.recentRangeInvalid: "1 以上の整数か、1% から 100% の割合を入力してください。"
 ratingGraph.togglePerformance: パフォーマンスの ON/OFF
 ratingGraph.showAll: all
@@ -199,7 +253,7 @@ localRunner.url: 接続先の URL
 submissionHelper.submitChanged: 提出準備が完了しなかったため、提出を取り消しました。
 submissionHelper.fallbackFailed: ブラウザで安全に変換できませんでした。
 keyboardShortcuts.title: ショートカットキー
-keyboardShortcuts.description: 提出、入出力例のコピー、問題の切り替え、ページを開く操作などを、好きなキーで行えます。キーは Ctrl+Shift+Enter のように書き、none で使わなくなります。
+keyboardShortcuts.description: 提出、入出力例のコピー、問題の切り替え、ページを開く操作などを、好きなキーで行えます。キーは詳細設定の操作をダブルクリックか右クリックして変更します。
 keyboardShortcuts.openSettings: CP Toolkit の設定を開く
 keyboardShortcuts.submit: 提出する
 keyboardShortcuts.fold: カーソルのあるブロックを折りたたむ
@@ -223,8 +277,11 @@ keyboardShortcuts.acByLength: AC の提出をコード長順に開く
 keyboardShortcuts.acByCreated: AC の提出を提出日時順に開く
 keyboardShortcuts.acByMemory: AC の提出をメモリ順に開く
 keyboardShortcuts.share: 表示中のページを X に投稿する画面を開く
-keyboardShortcuts.invalidKey: キーの書き方が正しくありません（例：Ctrl+Shift+Enter、Alt+S）。
-keyboardShortcuts.invalidModifiers: 修飾キーだけを + でつないで書いてください（例：Ctrl+Alt）。
+keyboardShortcuts.groupGlobal: 全ページ共通
+keyboardShortcuts.groupEditor: 提出欄とエディタ
+keyboardShortcuts.groupProblem: 問題ページ
+keyboardShortcuts.groupProblemNote: Easy Test+ と入出力例のコピーは、AtCoder の提出ページでも動きます。
+keyboardShortcuts.groupContest: コンテストのページ
 keyboardShortcuts.sampleInput: "入力例 {number}"
 keyboardShortcuts.sampleOutput: "出力例 {number}"
 keyboardShortcuts.sampleCopied: "{sample} をコピーしました"

@@ -47,7 +47,7 @@ export function insertHeader(code: string, block: string, syntax: CommentSyntax)
 	return `${code.slice(0, offset)}${block}${code.slice(offset)}`;
 }
 
-export function footerOffset(code: string, {trailer}: CommentSyntax): number {
+function footerOffset(code: string, {trailer}: CommentSyntax): number {
 	return (trailer === undefined ? null : new RegExp(trailer).exec(code))?.index ?? code.length;
 }
 

@@ -13,9 +13,11 @@
 	white-space: nowrap;
 }
 
-.cp-settings-entry::before {
-	content: "\2699\FE0E";
+/* 歯車は AtCoder が読み込む Bootstrap のアイコン。文字より大きいので小さくする。
+   上下の位置は、Bootstrap の指定(1px 下げる)で文字と揃う */
+.cp-settings-entry > .glyphicon {
 	margin-right: 4px;
+	font-size: 11px;
 }
 
 a:hover > .cp-settings-entry,

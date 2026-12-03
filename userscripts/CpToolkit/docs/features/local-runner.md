@@ -2,7 +2,7 @@
 
 [機能一覧へ戻る](../../README.md#4-機能一覧) ・ [English](local-runner.en.md)
 
-> Easy Test+ と提出補助で使うサーバーの接続先を設定します。
+> 提出補助、ヘッダーの取得、Easy Test+ で使うサーバーの接続先を設定します。
 
 ## 使い方
 
@@ -14,25 +14,25 @@ Easy Test+ の実行は Local Runner 1.x でも使えます。提出補助の変
 
 ## 詳細設定
 
-設定画面でこの機能の「詳細設定」を開きます。
-
 | 項目         | 既定値                  |
 |--------------|-------------------------|
 | 接続先の URL | `http://localhost:8080` |
+
+<p><img src="../images/local-runner.png" alt="接続先の URL の設定"><br><sub>設定画面の「詳細設定」にある、接続先の URL の欄。</sub></p>
 
 ## 自作のサーバーに必要な API
 
 - 詳細設定の URL へ、JSON の本文で `POST` します。応答も JSON で、HTTP のステータスは 200 番台で返します。
 - 要求の `mode` で処理を分けます。Easy Test+ だけを使うなら `list`、`precompile`、`run` の3つで足ります。
 
-| `mode`       | 使う機能                   | 要求の項目                                                                      | 応答                                                                                                                                                                               |
-|--------------|----------------------------|---------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `list`       | Easy Test+                 | なし                                                                            | `{language, compilerName, label}` の配列。`language` は言語名（例：`Java`、`C++`、`Python`）で、提出言語と同じ系統のものが実行環境の候補になります。`label` は画面に出す名前です。 |
-| `precompile` | Easy Test+                 | `sourceCode`、`compilerName`、`debug`                                           | `{status: "accepted"}`。要求を受け付けたら返し、バックグラウンドでコンパイルします。                                                                                               |
+| `mode`       | 使う機能                   | 要求の項目                                                                      | 応答                                                                                                                                                                                               |
+|--------------|----------------------------|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `list`       | Easy Test+                 | なし                                                                            | `{language, compilerName, label}` の配列。`language` は言語名（例：`Java`、`C++`、`Python`）で、提出言語と同じ系統のものが実行環境の候補になります。`label` は画面に出す名前です。                 |
+| `precompile` | Easy Test+                 | `sourceCode`、`compilerName`、`debug`                                           | `{status: "accepted"}`。要求を受け付けたら返し、バックグラウンドでコンパイルします。                                                                                                               |
 | `run`        | Easy Test+                 | `sourceCode`、`stdin`、`compilerName`、`debug`                                  | `status`、`exitCode`、`stdout`、`stderr`、`time`（ミリ秒）、`memory`（累積の割り当て量。KB。0 なら表示しません）、`peakMemory`（任意。使用量の最大値。KB）、`lineOffset`（任意。変換で増えた行数） |
-| `transform`  | 提出補助                   | `sourceCode`、`compilerName`、`header: false`、`debug: false`、`validate: true` | `status`（`success` または `compileError`）、`sourceCode`、`diagnostics`、`diagnosticItems`、`inlinedClasses`。import の診断には `importName` を含められます。                     |
-| `status`     | 提出補助・ヘッダー         | なし                                                                            | `{status: "running", version: "2.0.0"}`。実行中のサーバーのバージョンを返します。                                                                                                  |
-| `header`     | コードのヘッダーとフッター | `compilerName`、`header`                                                        | `{status: "success", header}`。`header` は提出物に付けるヘッダーの文で、無ければ `null` です。要求の `header` は、`true` なら言語の既定、文字列ならその名前のヘッダーです。        |
+| `transform`  | 提出補助                   | `sourceCode`、`compilerName`、`header: false`、`debug: false`、`validate: true` | `status`（`success` または `compileError`）、`sourceCode`、`diagnostics`、`diagnosticItems`、`inlinedClasses`。import の診断には `importName` を含められます。                                     |
+| `status`     | 提出補助・ヘッダー         | なし                                                                            | `{status: "running", version: "2.0.0"}`。実行中のサーバーのバージョンを返します。                                                                                                                  |
+| `header`     | コードのヘッダーとフッター | `compilerName`、`header`                                                        | `{status: "success", header}`。`header` は提出物に付けるヘッダーの文で、無ければ `null` です。要求の `header` は、`true` なら言語の既定、文字列ならその名前のヘッダーです。                        |
 
 - `compilerName` は `list` で返した値です。複数の言語を扱うサーバーは、これで言語を選びます。
 - `list` の各要素には、任意で `family` と `match` を付けられます。

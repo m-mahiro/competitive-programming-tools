@@ -1,6 +1,6 @@
 # local-runner/java — 常駐 Dispatcher（Java 側）
 
-Local Runner の **実行バックエンド**です。 JVM を 1 つ起動しっぱなしにして、TS デーモン（`local-runner/src/daemon`）から標準入出力経由でコマンドを受け、 **インプロセス javac でのコンパイル**と **コンパイル済みクラスの実行**を代行します。 毎回 `javac`/`java` を起動するコストを無くすのが目的です。
+Local Runner の **実行バックエンド**です。 JVM を 1 つ起動しっぱなしにして、TS デーモン（`local-runner/src/daemon`）から標準入出力経由でコマンドを受け、 **提出用ソースへの変換**、**インプロセス javac でのコンパイル**、**コンパイル済みクラスの実行**を代行します。 毎回 `javac`/`java` を起動するコストを無くすのが目的です。
 
 通信プロトコルの正典は [`src/PROTOCOL.md`](./src/PROTOCOL.md) です（ワイヤ形式・各メッセージ・メモリ/隔離フラグの意味）。
 
@@ -12,6 +12,8 @@ Local Runner の **実行バックエンド**です。 JVM を 1 つ起動しっ
 |------|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | app  | `Dispatcher`                               | エントリポイント。`受信→解析→（必要なら受理通知）→実行→応答` の配線のみ                                                                 |
 | 解析 | `JavaSourceTransformer`、`JavaBundleNames` | javac で依存型と参照先を特定し、提出用の `Main.java` を生成して名前解決を確かめます。                                                   |
+| 解析 | `JavaLibraryIndex`                         | ライブラリの構文木、型とファイルの対応、依存関係を保存します。                                                                          |
+| 解析 | `JavaAnalysisTask`                         | 検証した javac タスクを保持し、同じ全文のコンパイルではバイトコードの生成から進めます。                                                 |
 | 通信 | `MessageChannel`                           | 行 IO ＋ 型付きメッセージ ⇄ 行 の変換（`ProtocolCodec` へ委譲）。`send(Response)` / `receive():ParseOutcome`                            |
 | 変換 | `ProtocolCodec`                            | 文字列・Base64・タブ・コマンド名を扱う唯一の場所。`parse` / `encode`（`ParseOutcome`/`ValidRequest`/`ProtocolError` を含む）            |
 | 実行 | `Executor`                                 | 要求をサービスへ振り分ける薄いルーター（`handle(Request):Response`）                                                                    |
@@ -33,10 +35,10 @@ Local Runner の **実行バックエンド**です。 JVM を 1 つ起動しっ
 
 ## ビルド
 
-このディレクトリの Java は **TS デーモンが起動時にまとめてコンパイル**します（`src/daemon/compiler.ts` の `compileDispatcher`、`src` 配下の `*.java` を対象に外部 `javac` で 1 回ビルドし、ソース未変更ならキャッシュ再利用）。手動で確認する場合:
+配布用の実行ファイルは同梱の Dispatcher JAR を使います。ソースから起動するときは `src/daemon/javaTools.ts` が `WarmUp.java` を除く Dispatcher のソースを外部 `javac` でコンパイルし、ソースに更新がなければ既存のクラスを再利用します。手動でコンパイルするには次のコマンドを使います。
 
 ```bash
-javac -d /tmp/out "src/"*.java
+javac -encoding UTF-8 -d /tmp/out src/*.java
 ```
 
 Java 24 前提です（sealed interface・record パターン・`java.lang` の最新 API を使用）。

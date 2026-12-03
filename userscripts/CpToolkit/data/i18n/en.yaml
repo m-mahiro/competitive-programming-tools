@@ -13,11 +13,24 @@ settings.import: Restore settings from a file
 settings.importFailed: The settings file could not be read.
 settings.reset: Reset to defaults
 settings.resetConfirm: The settings of all sites will be reset to their defaults. Continue?
+settings.shortcutTitle: Keyboard shortcut
+settings.shortcutPrompt: Press the keys to assign. Esc closes this.
+settings.shortcutModifierPrompt: Press modifier keys. Esc closes this.
+settings.shortcutSearch: Find by shortcut
+settings.shortcutSearchPrompt: Press the keys to look for. Esc closes this.
+settings.shortcutSearching: Searching
+settings.shortcutNoMatch: No action uses this shortcut.
+settings.shortcutRemove: Remove
+settings.shortcutCancel: Cancel
+settings.shortcutOk: OK
 
 update.check: Check for updates
 update.install: Update to
 update.upToDate: Up to date
 update.notice: A new version is available. Click the link above to open the update page.
+update.changes: What's new
+update.changelog: Open the changelog
+update.changelogUrl: https://github.com/nsubaru11/competitive-programming-tools/blob/main/userscripts/CpToolkit/CHANGELOG.en.md
 
 status.disabled: "Off"
 status.outOfScope: Not on this page
@@ -32,6 +45,14 @@ category.submission: Submissions
 category.contest: Contest
 category.rating: Results
 category.execution: Testing and submission tools
+category.notification: Notifications
+toast.place: On-page notifications
+toast.inherit: Use the common setting
+toast.topLeft: Show at top left
+toast.topRight: Show at top right
+toast.bottomLeft: Show at bottom left
+toast.bottomRight: Show at bottom right
+toast.off: Do not show
 
 wideLayout.title: Wider page
 wideLayout.description: Set the width of the main content column.
@@ -57,6 +78,21 @@ statementCopy.copy: Copy
 statementCopy.copyAll: Copy All
 statementCopy.copied: 'Copied!'
 statementCopy.defaultTitle: Task
+
+stringCopy.title: Copy as string
+stringCopy.description: Show inline code in task statements with quotes or other wrappers, and copy it with a click.
+stringCopy.numberStyle: Wrapper for numbers
+stringCopy.characterStyle: Wrapper for single characters
+stringCopy.stringStyle: Wrapper for other strings
+stringCopy.none: None
+stringCopy.single: Single quotes (')
+stringCopy.double: Double quotes (")
+stringCopy.mixed: "' for one digit, \" otherwise"
+stringCopy.custom: Custom
+stringCopy.customBefore: Prefix
+stringCopy.customAfter: Suffix
+stringCopy.clickToCopy: Copy on click
+stringCopy.hint: Click to copy
 
 efficientLayout.title: Side-by-side samples
 efficientLayout.description: Show samples side by side, with each pair's width fitted to its contents automatically.
@@ -157,6 +193,24 @@ taskDropdown.tabLimit: "Note: up to {count} tabs can be opened at once."
 editorialList.title: All editorials
 editorialList.description: Read editorials directly below their links on the editorials page.
 
+editorialDropdown.title: Editorial dropdown
+editorialDropdown.description: Open the editorial page of a task that has editorials from the Editorial tab.
+editorialDropdown.all: All editorials
+editorialDropdown.loading: "Loading..."
+editorialDropdown.loadFailed: (Failed to load)
+
+firstTaskButton.title: First task button
+firstTaskButton.description: Add a button that opens the first task to the popup shown when a contest starts.
+firstTaskButton.open: Open the first task
+firstTaskButton.failed: Could not open the task
+
+taskTitle.title: Contest name in the tab title
+taskTitle.description: Prefix task page titles with a contest name such as "ABC486".
+taskTitle.series: Contests (comma-separated contest ID prefixes)
+
+standingsLap.title: Lap times in standings
+standingsLap.description: Show the time since the previous AC next to each solve time in the standings.
+
 variableHover.title: Highlight hovered variables and numbers
 variableHover.description: Hover over a variable or number in a formula to highlight matching occurrences in the same task.
 variableHover.variables: Highlight variables
@@ -183,7 +237,7 @@ tessokuDifficulty.sortById: Sort by task number
 
 ratingGraph.title: Performance on the rating graph
 ratingGraph.description: Overlay performance from rated contests on a user's rating graph.
-ratingGraph.recentByDefault: Show only recent results at first
+ratingGraph.recentByDefault: Default view
 ratingGraph.recentRange: "Recent range (e.g. 20 for the last 20 contests, 50% for the latest half)"
 ratingGraph.recentRangeInvalid: "Enter a whole number of 1 or more, or a percentage from 1% to 100%."
 ratingGraph.togglePerformance: Toggle performance
@@ -198,7 +252,7 @@ localRunner.url: Server URL
 submissionHelper.submitChanged: Submission canceled because preparation could not finish.
 submissionHelper.fallbackFailed: The browser could not safely transform this source.
 keyboardShortcuts.title: Keyboard shortcuts
-keyboardShortcuts.description: "Submit, copy samples, switch tasks, open pages and more with keys you choose. Write keys like Ctrl+Shift+Enter, or none to turn one off."
+keyboardShortcuts.description: "Submit, copy samples, switch tasks, open pages and more with keys you choose. Double-click or right-click an action in the options to change its key."
 keyboardShortcuts.openSettings: Open the CP Toolkit settings
 keyboardShortcuts.submit: Submit
 keyboardShortcuts.fold: Fold the block at the cursor
@@ -222,8 +276,11 @@ keyboardShortcuts.acByLength: Open AC submissions by code length
 keyboardShortcuts.acByCreated: Open AC submissions by submission time
 keyboardShortcuts.acByMemory: Open AC submissions by memory
 keyboardShortcuts.share: Open a post to X for the current page
-keyboardShortcuts.invalidKey: "This key combination is not valid (e.g. Ctrl+Shift+Enter, Alt+S)."
-keyboardShortcuts.invalidModifiers: Write only modifier keys joined with + (e.g. Ctrl+Alt).
+keyboardShortcuts.groupGlobal: Global
+keyboardShortcuts.groupEditor: Submission & Editor
+keyboardShortcuts.groupProblem: Problem Page
+keyboardShortcuts.groupProblemNote: Easy Test+ and sample copying also work on the AtCoder submit page.
+keyboardShortcuts.groupContest: Contest Pages
 keyboardShortcuts.sampleInput: "Sample input {number}"
 keyboardShortcuts.sampleOutput: "Sample output {number}"
 keyboardShortcuts.sampleCopied: "Copied {sample}"
